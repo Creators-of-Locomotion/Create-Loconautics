@@ -33,6 +33,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import com.lycoris.loconautics.content.buffer.BufferContactManager;
 
 
 import static com.lycoris.loconautics.foundation.LogFormat.shortId;
@@ -141,8 +142,7 @@ public final class CarriageCollisions {
                     }
                     SubLevelContacts.Pair key = SubLevelContacts.Pair.of(a.sub().getUniqueId(), b.sub().getUniqueId());
                     if (a.coupled().contains(b.sub().getUniqueId())
-                            || com.lycoris.loconautics.content.buffer.BufferContactManager.engaged(
-                                    a.sub().getUniqueId(), b.sub().getUniqueId())) {
+                            || BufferContactManager.engaged(a.sub(), b.sub())) {
                         handedOver.add(key);
                         continue;
                     }
@@ -205,7 +205,7 @@ public final class CarriageCollisions {
         if (a.coupled().contains(b.sub().getUniqueId())) {
             return;
         }
-        if (com.lycoris.loconautics.content.buffer.BufferContactManager.engaged(a.sub().getUniqueId(), b.sub().getUniqueId())) {
+        if (BufferContactManager.engaged(a.sub(), b.sub())) {
             return;
         }
         if (SubLevelMergeWatcher.mergingPair(a.sub().getLevel(), a.sub().getUniqueId(), b.sub().getUniqueId())) {

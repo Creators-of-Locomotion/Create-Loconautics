@@ -142,13 +142,13 @@ public final class BogeyEditTrace {
         if (train == null || train.car() == null) {
             return;
         }
-        long now = System.currentTimeMillis();
+        ServerLevel level = train.level();
+        long now = level.getGameTime();
         Long last = LAST.get(train.id());
-        if (last != null && now - last < 1000L) {
+        if (last != null && now - last < 20L) {
             return;
         }
         LAST.put(train.id(), now);
-        ServerLevel level = train.level();
         SableTrain.Car car = train.car();
         ServerSubLevel sub = SubLevelData.resolve(level, car.subLevelId());
         StringBuilder out = new StringBuilder();

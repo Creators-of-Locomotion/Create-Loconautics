@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.Objects;
 
 import static com.lycoris.loconautics.foundation.LogFormat.shortId;
 
@@ -471,7 +472,7 @@ public final class KnuckleRailCoupler {
                 ServerSubLevel subA = railed.get(i);
                 ServerSubLevel subB = railed.get(j);
                 SubLevelOverlap.Hit hit = SubLevelOverlap.test(subA, subB);
-                if (hit == null || BufferContactManager.engaged(subA.getUniqueId(), subB.getUniqueId())
+                if (hit == null || BufferContactManager.engaged(subA, subB)
                         || TrainConsist.neighbours(level, subA.getUniqueId()).contains(subB.getUniqueId())) {
                     continue;
                 }
@@ -550,7 +551,7 @@ public final class KnuckleRailCoupler {
     // logs only when a car starts or stops being held, so one run shows what froze it and when
     private static void traceHold(UUID id, String why) {
         String before = why == null ? HELD_WHY.remove(id) : HELD_WHY.put(id, why);
-        if (KnuckleTuning.trace && !java.util.Objects.equals(before, why)) {
+        if (KnuckleTuning.trace && !Objects.equals(before, why)) {
             LoconauticsConstants.LOGGER.info("[knuckle] hold " + shortId(id) + " " + before + " to " + why);
         }
     }

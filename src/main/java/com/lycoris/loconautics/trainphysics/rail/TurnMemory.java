@@ -34,7 +34,7 @@ public final class TurnMemory {
         }
     }
 
-    private static final long LIFETIME_MILLIS = 150_000L;
+    private static final long LIFETIME_TICKS = 3000L;
 
     private final Map<Junction, Pick> picks = new HashMap<>();
     private int total = 1;
@@ -82,9 +82,9 @@ public final class TurnMemory {
                                                    Map.Entry<TrackNode, TrackEdge> own,
                                                    @Nullable Map.Entry<TrackNode, TrackEdge> planned, BogeyId id) {
         Junction key = new Junction(leaving.node1.getLocation(), leaving.node2.getLocation(), forward);
-        long now = System.currentTimeMillis();
+        long now = planTick;
         Pick pick = picks.get(key);
-        if (pick != null && now - pick.stamp > LIFETIME_MILLIS) {
+        if (pick != null && now - pick.stamp > LIFETIME_TICKS) {
             picks.remove(key);
             pick = null;
         }
