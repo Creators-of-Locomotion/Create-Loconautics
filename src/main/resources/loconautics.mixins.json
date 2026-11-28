@@ -52,6 +52,7 @@
     "sable.SubLevelTrackingLevelMixin",
     "sable.HoldingReadyMixin",
     "sable.SubLevelHoldingChunkMapAccessor",
+    "sable.RopePhysicsObjectAccessor",
     "sable.portal.PortalTwinForcesMixin",
     "sable.ChunkWaitTraceMixin",
     "ServerLevelCollisionParticleMixin",

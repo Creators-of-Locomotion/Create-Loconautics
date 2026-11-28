@@ -15,6 +15,13 @@ import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
+import com.simibubi.create.content.fluids.potion.PotionFluid;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.alchemy.PotionContents;
 
 public final class VanillaHoseSprayInteractions {
 
@@ -92,46 +99,41 @@ public final class VanillaHoseSprayInteractions {
     private static void registerHoney() {
         HoseSprayInteractions.register(
                 f -> {
-                    net.minecraft.resources.ResourceLocation id =
-                            net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(f);
+                    ResourceLocation id =
+                            BuiltInRegistries.FLUID.getKey(f);
                     return id.getNamespace().equals("create") && id.getPath().contains("honey");
                 },
                 new HoseSprayInteraction() {
                     @Override
                     public void onEntity(ServerLevel level, Entity entity, FluidStack fluid, float power,
                                          @Nullable LivingEntity attacker) {
-                        if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
-                            living.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                                    net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 1, false, true));
+                        if (entity instanceof LivingEntity living) {
+                            living.addEffect(new MobEffectInstance(
+                                    MobEffects.MOVEMENT_SLOWDOWN, 40, 1, false, true));
                         }
                     }
                 });
     }
 
     private static void registerPotion() {
-        try {
-            Class.forName("com.simibubi.create.content.fluids.potion.PotionFluid");
-        } catch (ClassNotFoundException e) {
-            return;
-        }
         HoseSprayInteractions.register(
-                f -> f instanceof com.simibubi.create.content.fluids.potion.PotionFluid,
+                f -> f instanceof PotionFluid,
                 new HoseSprayInteraction() {
             @Override
             public void onEntity(ServerLevel level, Entity entity, FluidStack fluid, float power,
                                  @Nullable LivingEntity attacker) {
-                if (!(entity instanceof net.minecraft.world.entity.LivingEntity living)) {
+                if (!(entity instanceof LivingEntity living)) {
                     return;
                 }
-                net.minecraft.world.item.alchemy.PotionContents contents = fluid.getOrDefault(
-                        net.minecraft.core.component.DataComponents.POTION_CONTENTS,
-                        net.minecraft.world.item.alchemy.PotionContents.EMPTY);
-                for (net.minecraft.world.effect.MobEffectInstance effect : contents.getAllEffects()) {
+                PotionContents contents = fluid.getOrDefault(
+                        DataComponents.POTION_CONTENTS,
+                        PotionContents.EMPTY);
+                for (MobEffectInstance effect : contents.getAllEffects()) {
                     if (effect.getEffect().value().isInstantenous()) {
                         effect.getEffect().value().applyInstantenousEffect(null, null, living, effect.getAmplifier(),
                                 1.0);
                     } else {
-                        living.addEffect(new net.minecraft.world.effect.MobEffectInstance(effect));
+                        living.addEffect(new MobEffectInstance(effect));
                     }
                 }
             }

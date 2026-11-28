@@ -6,10 +6,10 @@ import com.lycoris.loconautics.content.hose.rope.HoseRopeManager;
 import com.lycoris.loconautics.content.hose.winch.HoseWinchBlockEntity;
 import com.lycoris.loconautics.common.sable.SubLevelBlocks;
 import dev.ryanhcode.sable.Sable;
-import dev.ryanhcode.sable.api.physics.object.rope.RopePhysicsObject;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import com.lycoris.loconautics.common.strand.StrandKind;
+import com.lycoris.loconautics.mixin.sable.RopePhysicsObjectAccessor;
 import com.lycoris.loconautics.network.packets.attachment.StrandPointsPacket;
 import net.neoforged.neoforge.network.PacketDistributor;
 import com.lycoris.loconautics.LoconauticsConstants;
@@ -41,7 +41,6 @@ import org.joml.Vector3d;
 
 import it.unimi.dsi.fastutil.objects.ObjectList;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -105,9 +104,6 @@ public final class TeleportStrands {
             return ropes.size() + cables.size() + screws.size() + hoses.size();
         }
     }
-
-    @Nullable
-    private static Field pointsField;
 
     private TeleportStrands() {
     }
@@ -352,8 +348,7 @@ public final class TeleportStrands {
                                      ServerLevel fallback, Map<UUID, Shift> shifts) {
         RopeShape shape = joint.shape();
         ServerRopeStrand strand = from.getOwnedStrand();
-        Field field = pointsField();
-        if (shape == null || strand == null || field == null || strand.isActive()) {
+        if (shape == null || strand == null || strand.isActive()) {
             return;
         }
         ServerSubLevel a = StrandEndpoints.subLevel(SubLevelContainer.getContainer(where.getOrDefault(joint.subA(), fallback)),
@@ -372,15 +367,9 @@ public final class TeleportStrands {
                     new Vector3d());
             points.add(atA.lerp(atB, count < 2 ? 0.0 : i / (double) (count - 1)));
         }
-        try {
-            @SuppressWarnings("unchecked")
-            ObjectList<Vector3d> live = (ObjectList<Vector3d>) field.get(strand);
-            live.clear();
-            live.addAll(points);
-        } catch (IllegalAccessException e) {
-            LoconauticsConstants.LOGGER.warn("[teleport] could not put the rope shape back, it stays straight", e);
-            return;
-        }
+        ObjectList<Vector3d> live = ((RopePhysicsObjectAccessor) strand).loconautics$points();
+        live.clear();
+        live.addAll(points);
         strand.updateFirstSegmentExtension(shape.extension());
     }
 
@@ -388,20 +377,6 @@ public final class TeleportStrands {
         Shift shift = shifts.get(sub);
         Vector3d copy = new Vector3d(local);
         return shift == null ? copy : shift.apply(copy);
-    }
-
-    @Nullable
-    private static Field pointsField() {
-        if (pointsField == null) {
-            try {
-                Field field = RopePhysicsObject.class.getDeclaredField("points");
-                field.setAccessible(true);
-                pointsField = field;
-            } catch (NoSuchFieldException | RuntimeException e) {
-                LoconauticsConstants.LOGGER.warn("[teleport] rope points field is not reachable", e);
-            }
-        }
-        return pointsField;
     }
 
     private static void respawnCable(SteelCableStrand strand, Map<UUID, ServerLevel> where, ServerLevel fallback,
