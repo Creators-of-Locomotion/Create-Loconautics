@@ -6,10 +6,13 @@ import com.lycoris.loconautics.content.controls.panelgauge.GaugeBlockEntity.Gaug
 import com.lycoris.loconautics.content.controls.panelgauge.GaugePartRenderer;
 import com.lycoris.loconautics.content.controls.panellever.LeverPart;
 import com.lycoris.loconautics.content.controls.panellever.LeverPartRenderer;
+import com.lycoris.loconautics.content.controls.panelswitch.SwitchPart;
+import com.lycoris.loconautics.content.controls.panelswitch.SwitchPartRenderer;
 import com.lycoris.loconautics.content.controls.panelvalve.ValvePart;
 import com.lycoris.loconautics.content.controls.panelvalve.ValvePartRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -26,6 +29,7 @@ public class PanelRenderer<T extends PanelBlockEntity> implements BlockEntityRen
     @Override
     public void render(T panel, float partialTick, PoseStack ms, MultiBufferSource buffers,
                        int packedLight, int packedOverlay) {
+        if (VisualizationManager.supportsVisualization(panel.getLevel())) return;
         BlockState state = panel.getBlockState();
 
         for (PanelSlot slot : PanelSlot.values()) {
@@ -50,9 +54,8 @@ public class PanelRenderer<T extends PanelBlockEntity> implements BlockEntityRen
                 case LeverPart lever -> LeverPartRenderer.render(animation, ms, buffers, packedLight, state,
                         lever.body(), lever.knobColor(), lever.style(), lever.shownOptions(),
                         panel.bulbGlow(slot, partialTick));
-                case com.lycoris.loconautics.content.controls.panelswitch.SwitchPart flip ->
-                        com.lycoris.loconautics.content.controls.panelswitch.SwitchPartRenderer.render(
-                                animation, ms, buffers, packedLight, state, flip.body(), flip.knobColor(), flip.style(), flip.shownOptions(),
+                case SwitchPart flip -> SwitchPartRenderer.render(animation, ms, buffers, packedLight, state,
+                        flip.body(), flip.knobColor(), flip.style(), flip.shownOptions(),
                         panel.bulbGlow(slot, partialTick));
                 default -> {
                 }
