@@ -19,13 +19,17 @@ import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 public final class LateParticles {
 
-    private static final List<Particle> LIVE = new ArrayList<>();
+    private static final int STALE_TICKS = 20;
+
+    private static final Map<Particle, Long> LIVE_LAST_TICKED = new HashMap<>();
     private static final Queue<Particle> PENDING = new ConcurrentLinkedQueue<>();
 
     private static volatile int liveCount;
@@ -44,9 +48,13 @@ public final class LateParticles {
         PENDING.add(particle);
     }
 
+    public static void ticked(Particle particle, long gameTime) {
+        LIVE_LAST_TICKED.replace(particle, gameTime);
+    }
+
     public static void clear() {
         PENDING.clear();
-        LIVE.clear();
+        LIVE_LAST_TICKED.clear();
     }
 
     private static double distanceSqr(Particle particle, Vec3 eye) {
@@ -58,21 +66,22 @@ public final class LateParticles {
     }
 
     public static void renderAll(Camera camera, Matrix4f modelView, float partialTick) {
+        Minecraft minecraft = Minecraft.getInstance();
+        long now = minecraft.level == null ? 0L : minecraft.level.getGameTime();
         for (Particle added = PENDING.poll(); added != null; added = PENDING.poll()) {
-            LIVE.add(added);
+            LIVE_LAST_TICKED.put(added, now);
         }
-        LIVE.removeIf(particle -> !particle.isAlive());
-        liveCount = LIVE.size();
-        if (LIVE.isEmpty()) {
+        LIVE_LAST_TICKED.entrySet().removeIf(entry -> !entry.getKey().isAlive() || now - entry.getValue() > STALE_TICKS);
+        liveCount = LIVE_LAST_TICKED.size();
+        if (LIVE_LAST_TICKED.isEmpty()) {
             return;
         }
         Vec3 eye = camera.getPosition();
-        List<Ranked> ranked = new ArrayList<>(LIVE.size());
-        for (Particle particle : LIVE) {
+        List<Ranked> ranked = new ArrayList<>(LIVE_LAST_TICKED.size());
+        for (Particle particle : LIVE_LAST_TICKED.keySet()) {
             ranked.add(new Ranked(particle, distanceSqr(particle, eye)));
         }
         ranked.sort(Comparator.comparingDouble(entry -> -entry.distanceSqr()));
-        Minecraft minecraft = Minecraft.getInstance();
         var modelViewStack = RenderSystem.getModelViewStack();
         modelViewStack.pushMatrix();
         modelViewStack.set(modelView);

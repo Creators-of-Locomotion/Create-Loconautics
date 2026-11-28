@@ -97,6 +97,7 @@ public class SmokeParticle extends TextureSheetParticle {
         this.zo = this.z;
         this.oRoll = this.roll;
         this.oQuadSize = this.quadSize;
+        LateParticles.ticked(this, this.level.getGameTime());
 
         if (this.age++ >= this.lifetime) {
             this.remove();

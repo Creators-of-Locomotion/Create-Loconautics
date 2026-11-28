@@ -99,6 +99,7 @@ public class HoseSprayParticle extends TextureSheetParticle {
 
     @Override
     public void tick() {
+        LateParticles.ticked(this, this.level.getGameTime());
         if (suck) {
             tickSuck();
         } else {
