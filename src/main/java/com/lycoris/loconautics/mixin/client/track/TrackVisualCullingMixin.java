@@ -65,10 +65,11 @@ public abstract class TrackVisualCullingMixin implements SimpleDynamicVisual {
                 loconautics$bounds = loconautics$bounds == null ? b : loconautics$bounds.minmax(b);
             }
         }
-        AABB bounds = loconautics$bounds;
-        if (bounds == null) {
+        if (loconautics$bounds == null) {
             return;
         }
+        // margin stops rebuilds at the screen edge
+        AABB bounds = loconautics$bounds.inflate(4);
 
         int roX = pos.getX() - visualPos.getX();
         int roY = pos.getY() - visualPos.getY();
@@ -79,6 +80,8 @@ public abstract class TrackVisualCullingMixin implements SimpleDynamicVisual {
 
         if (visible) {
             if (loconautics$culled || visuals.isEmpty()) {
+                // update may rebuild while culled
+                _delete();
                 collectConnections();
                 loconautics$culled = false;
             }
