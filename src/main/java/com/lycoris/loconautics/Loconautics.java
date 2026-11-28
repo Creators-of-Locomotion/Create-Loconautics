@@ -1,239 +1,344 @@
 package com.lycoris.loconautics;
 
+import com.lycoris.loconautics.common.ConnectorDetachers;
+import com.lycoris.loconautics.common.experimental.ExperimentalCondition;
+import com.lycoris.loconautics.common.generated.ColorVariantPack;
+import com.lycoris.loconautics.common.railway.PointOverrides;
+import com.lycoris.loconautics.common.railway.SignalOverrides;
+import com.lycoris.loconautics.common.strand.RemovedSubLevels;
+import com.lycoris.loconautics.common.strand.RopeManager;
+import com.lycoris.loconautics.common.strand.StrandKind;
+import com.lycoris.loconautics.common.strand.StrandRemap;
+import com.lycoris.loconautics.common.strand.StrandTrackingSystem;
+import com.lycoris.loconautics.common.turntable.TurntableRegistry;
+import com.lycoris.loconautics.compat.cbc.CbcRecoilHandler;
+import com.lycoris.loconautics.compat.computercraft.LoconauticsCCPlugin;
+import com.lycoris.loconautics.compat.create.CreateStickerExtension;
+import com.lycoris.loconautics.compat.create.ManeuverEditorInstruction;
+import com.lycoris.loconautics.compat.create.patch.PloughWorldActor;
+import com.lycoris.loconautics.compat.create.patch.RollerWorldActor;
+import com.lycoris.loconautics.compat.simulated.SpringTwistLinks;
+import com.lycoris.loconautics.config.ExperimentalConfig;
 import com.lycoris.loconautics.config.LoconauticsConfig;
+import com.lycoris.loconautics.content.bearingaxle.BogeyShaftPlacement;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
+import com.lycoris.loconautics.content.boiler.BoilerBodyInlet;
 import com.lycoris.loconautics.content.boiler.BoilerContributions;
 import com.lycoris.loconautics.content.boiler.BoilerTags;
+import com.lycoris.loconautics.content.boiler.FuelGrades;
+import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyStyles;
 import com.lycoris.loconautics.content.boiler.slant.SlantPlacement;
+import com.lycoris.loconautics.content.buffer.BufferBlocks;
+import com.lycoris.loconautics.content.buffer.BufferContactManager;
+import com.lycoris.loconautics.content.cerisene.CeriseneBlocks;
+import com.lycoris.loconautics.content.combustion.CombustionFuelLoader;
+import com.lycoris.loconautics.content.combustion.SmallEngineBlocks;
+import com.lycoris.loconautics.content.conductorshat.ConductorsGoggles;
+import com.lycoris.loconautics.content.conductorshat.ConductorsHats;
+import com.lycoris.loconautics.content.controls.panel.PanelDriveBus;
+import com.lycoris.loconautics.content.controls.panel.target.PanelSignals;
+import com.lycoris.loconautics.content.controls.panel.target.RedstoneTargets;
+import com.lycoris.loconautics.content.dashboard.DashboardBlocks;
+import com.lycoris.loconautics.content.hatch.HullsteelSocketBridge;
+import com.lycoris.loconautics.content.hose.HoseStrandRemap;
 import com.lycoris.loconautics.content.hose.rope.HoseRopeManager;
 import com.lycoris.loconautics.content.hose.spray.HoseSprayLoader;
 import com.lycoris.loconautics.content.hose.spray.entity.HoseSprayEntities;
 import com.lycoris.loconautics.content.hose.spray.interaction.HoseSprayInteractions;
 import com.lycoris.loconautics.content.hose.spray.interaction.VanillaHoseSprayInteractions;
+import com.lycoris.loconautics.content.industrial.IndustrialBlocks;
+import com.lycoris.loconautics.content.knuckle.KnuckleBlockEntity;
+import com.lycoris.loconautics.content.knuckle.KnuckleConnectionManager;
+import com.lycoris.loconautics.content.knuckle.KnuckleDetacher;
+import com.lycoris.loconautics.content.knuckle.KnuckleJoint;
+import com.lycoris.loconautics.content.locomotiveready.LocomotiveReadyWorld;
+import com.lycoris.loconautics.content.schedule.SableScheduleRuntime;
+import com.lycoris.loconautics.content.schedule.map.ChunkColorSamplerHandler;
+import com.lycoris.loconautics.content.schedule.map.MapColorStorage;
+import com.lycoris.loconautics.content.screwlink.ScrewLinkStrandRemap;
+import com.lycoris.loconautics.content.screwlink.rope.ScrewLinkRopeManager;
+import com.lycoris.loconautics.content.smokestack.SmokestackPlacement;
+import com.lycoris.loconautics.content.steelcable.SteelCableStrandRemap;
+import com.lycoris.loconautics.content.steelcable.rope.SteelCableRope;
+import com.lycoris.loconautics.content.steelcable.rope.SteelCableRopeManager;
+import com.lycoris.loconautics.content.turntablebearing.TurntableCogPlacement;
+import com.lycoris.loconautics.content.variantpicker.data.VariantFamilyLoader;
+import com.lycoris.loconautics.foundation.LoconauticsStress;
+import com.lycoris.loconautics.foundation.debug.DebugLogFilter;
+import com.lycoris.loconautics.network.packets.attachment.HoseSprayColorSyncPacket;
+import com.lycoris.loconautics.network.packets.boiler.BoilerContributionsSyncPacket;
+import com.lycoris.loconautics.network.packets.variantpicker.VariantFamilySyncPacket;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
+import com.lycoris.loconautics.registry.LoconauticsSounds;
+import com.lycoris.loconautics.trainphysics.TrainConsist;
+import com.lycoris.loconautics.trainphysics.coupling.BlockEntityCouplingProvider;
+import com.lycoris.loconautics.trainphysics.coupling.CouplerTwist;
+import com.lycoris.loconautics.trainphysics.coupling.RopeCouplingProvider;
+import com.lycoris.loconautics.trainphysics.coupling.ScrewLinkCouplingProvider;
+import com.lycoris.loconautics.trainphysics.coupling.SteelCableCouplingProvider;
+import com.lycoris.loconautics.trainphysics.debug.RailDebug;
+import com.lycoris.loconautics.trainphysics.debug.force.ForceTrace;
+import com.lycoris.loconautics.trainphysics.drive.CarriageCollisions;
+import com.lycoris.loconautics.trainphysics.drive.ExternalForceDerail;
 import com.lycoris.loconautics.trainphysics.drive.SableTrainDriver;
+import com.lycoris.loconautics.trainphysics.drive.SeatBlend;
+import com.lycoris.loconautics.trainphysics.drive.TrainDerailment;
+import com.lycoris.loconautics.trainphysics.glue.CarriageRoll;
+import com.lycoris.loconautics.trainphysics.glue.RailGlue;
+import com.lycoris.loconautics.trainphysics.glue.RailSnap;
+import com.lycoris.loconautics.trainphysics.glue.WheelSupports;
+import com.lycoris.loconautics.trainphysics.portal.TrainPortalCrossing;
+import com.lycoris.loconautics.trainphysics.spawn.RerailApproach;
+import com.lycoris.loconautics.trainphysics.spawn.RerailBalance;
+import com.lycoris.loconautics.trainphysics.spawn.SubLevelSplitWatcher;
+import com.lycoris.loconautics.trainphysics.state.CartLifecycle;
+import com.lycoris.loconautics.trainphysics.state.CreateTrainShadow;
+import com.lycoris.loconautics.trainphysics.state.GhostCreateStep;
+import com.lycoris.loconautics.trainphysics.state.StationChunkTickets;
+import com.lycoris.loconautics.trainphysics.state.TrainResidency;
+import com.lycoris.loconautics.trainphysics.state.TravelSignSeed;
+import com.lycoris.loconautics.trainphysics.sublevel.SubLevelContacts;
+import com.lycoris.loconautics.trainphysics.wheels.GhostWheelBodies;
+import com.lycoris.loconautics.trainphysics.wheels.GhostWheelProfiles;
+import com.simibubi.create.content.contraptions.chassis.StickerBlockEntity;
+import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
+import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.platform.SableEventPlatform;
+import dev.simulated_team.simulated.content.blocks.docking_connector.DockingConnectorBlockEntity;
+import dev.simulated_team.simulated.content.blocks.spring.SpringBlockEntity;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 @Mod(LoconauticsConstants.MOD_ID)
 public final class Loconautics {
 
     public Loconautics(IEventBus modEventBus, ModContainer modContainer) {
-        com.lycoris.loconautics.foundation.debug.DebugLogFilter.install();
+        DebugLogFilter.install();
         LoconauticsRegistries.register(modEventBus);
-        com.lycoris.loconautics.common.experimental.ExperimentalCondition.register(modEventBus);
+        ExperimentalCondition.register(modEventBus);
         BoilerBlocks.register(modEventBus);
-        com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyStyles.init();
-        com.lycoris.loconautics.content.cerisene.CeriseneBlocks.register(modEventBus);
+        BoilerBogeyStyles.init();
+        CeriseneBlocks.register(modEventBus);
         HoseSprayEntities.register(modEventBus);
-        com.lycoris.loconautics.content.locomotiveready.LocomotiveReadyWorld.register(modEventBus);
-        com.lycoris.loconautics.content.industrial.IndustrialBlocks.init();
-        com.lycoris.loconautics.content.dashboard.DashboardBlocks.init();
-        com.lycoris.loconautics.content.buffer.BufferBlocks.init();
-        com.lycoris.loconautics.content.combustion.SmallEngineBlocks.init();
-        com.lycoris.loconautics.content.conductorshat.ConductorsHats.init();
-        com.lycoris.loconautics.content.conductorshat.ConductorsGoggles.init();
-        com.lycoris.loconautics.registry.LoconauticsSounds.register(modEventBus);
+        LocomotiveReadyWorld.register(modEventBus);
+        IndustrialBlocks.init();
+        DashboardBlocks.init();
+        BufferBlocks.init();
+        SmallEngineBlocks.init();
+        ConductorsHats.init();
+        ConductorsGoggles.init();
+        LoconauticsSounds.register(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::registerCapabilities);
-        modEventBus.addListener(com.lycoris.loconautics.content.controls.panel.target.RedstoneTargets::register);
-        modEventBus.addListener(com.lycoris.loconautics.content.boiler.FuelGrades::register);
-        modEventBus.addListener(com.lycoris.loconautics.trainphysics.wheels.GhostWheelProfiles::register);
+        modEventBus.addListener(RedstoneTargets::register);
+        modEventBus.addListener(FuelGrades::register);
+        modEventBus.addListener(GhostWheelProfiles::register);
         modEventBus.addListener(this::onAddPackFinders);
         modEventBus.addListener(
-                com.lycoris.loconautics.trainphysics.state.StationChunkTickets::register);
+                StationChunkTickets::register);
 
         modContainer.registerConfig(ModConfig.Type.SERVER, LoconauticsConfig.SERVER_SPEC);
-        modContainer.registerConfig(ModConfig.Type.COMMON, com.lycoris.loconautics.config.ExperimentalConfig.SPEC, "loconautics-experimental.toml");
+        modContainer.registerConfig(ModConfig.Type.COMMON, ExperimentalConfig.SPEC, "loconautics-experimental.toml");
 
         NeoForge.EVENT_BUS.addListener(this::onServerStopped);
         NeoForge.EVENT_BUS.addListener(this::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(this::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(SlantPlacement::onUse);
-        NeoForge.EVENT_BUS.register(new com.lycoris.loconautics.content.schedule.map.ChunkColorSamplerHandler());
+        NeoForge.EVENT_BUS.register(new ChunkColorSamplerHandler());
     }
 
-    private void registerCapabilities(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) {
+    private void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(
-                net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+                Capabilities.FluidHandler.BLOCK,
                 LoconauticsRegistries.HOSE_WINCH_BE.get(),
                 (be, side) -> side == null || side == be.fluidInputSide()
                         ? be.getHoseFluidHandler() : null);
         event.registerBlockEntity(
-                net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+                Capabilities.FluidHandler.BLOCK,
                 LoconauticsRegistries.HOSE_CONNECTOR_BE.get(),
                 (be, side) -> side == null || side == be.plateSide() ? be.getLinkHandler() : null);
         event.registerBlockEntity(
-                net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
-                com.lycoris.loconautics.content.boiler.BoilerBlocks.BARREL_PIPE_CONNECTOR_BE.get(),
+                Capabilities.FluidHandler.BLOCK,
+                BoilerBlocks.BARREL_PIPE_CONNECTOR_BE.get(),
                 (be, side) -> be.getFluidHandler());
-        for (net.minecraft.world.level.block.Block block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+        for (Block block : BuiltInRegistries.BLOCK) {
             event.registerBlock(
-                    net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+                    Capabilities.FluidHandler.BLOCK,
                     (level, pos, state, be, side) -> state.is(BoilerTags.BOILER_BODY)
                             || state.is(BoilerTags.BOILER_FIREBOX)
-                            ? new com.lycoris.loconautics.content.boiler.BoilerBodyInlet(level, pos) : null,
+                            ? new BoilerBodyInlet(level, pos) : null,
                     block);
         }
         event.registerBlockEntity(
-                net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
-                com.lycoris.loconautics.content.combustion.SmallEngineBlocks.ENGINE_BE.get(),
+                Capabilities.FluidHandler.BLOCK,
+                SmallEngineBlocks.ENGINE_BE.get(),
                 (be, side) -> be.fluidHandler(side));
         event.registerBlockEntity(
-                net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
-                com.lycoris.loconautics.content.boiler.BoilerBlocks.FIREBOX_STOCKER_BE.get(),
+                Capabilities.ItemHandler.BLOCK,
+                BoilerBlocks.FIREBOX_STOCKER_BE.get(),
                 (be, side) -> be.isPrimary() ? be.inputHandler() : null);
-        if (net.neoforged.fml.ModList.get().isLoaded("hullsteel")) {
-            com.lycoris.loconautics.content.hatch.HullsteelSocketBridge.registerCapabilities(event);
+        if (ModList.get().isLoaded("hullsteel")) {
+            HullsteelSocketBridge.registerCapabilities(event);
         }
-        if (net.neoforged.fml.ModList.get().isLoaded("computercraft")) {
-            com.lycoris.loconautics.compat.computercraft.LoconauticsCCPlugin.onRegisterCapabilities(event);
+        if (ModList.get().isLoaded("computercraft")) {
+            LoconauticsCCPlugin.onRegisterCapabilities(event);
         }
     }
 
-    private static void onSubLevelContainerReady(net.minecraft.world.level.Level level,
-                                                 dev.ryanhcode.sable.api.sublevel.SubLevelContainer container) {
-        if (container instanceof dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer serverContainer) {
+    private static void onSubLevelContainerReady(Level level,
+                                                 SubLevelContainer container) {
+        if (container instanceof ServerSubLevelContainer serverContainer) {
             serverContainer.trackingSystem().addTrackingPlugin(
-                    new com.lycoris.loconautics.common.strand.StrandTrackingSystem<>(
+                    new StrandTrackingSystem<>(
                             serverContainer.getLevel(),
-                            com.lycoris.loconautics.content.steelcable.rope.SteelCableRope::kind,
-                            com.lycoris.loconautics.content.steelcable.rope.SteelCableRopeManager::get));
+                            SteelCableRope::kind,
+                            SteelCableRopeManager::get));
             serverContainer.trackingSystem().addTrackingPlugin(
-                    new com.lycoris.loconautics.common.strand.StrandTrackingSystem<>(
+                    new StrandTrackingSystem<>(
                             serverContainer.getLevel(),
-                            rope -> com.lycoris.loconautics.common.strand.StrandKind.WINCH_HOSE,
+                            rope -> StrandKind.WINCH_HOSE,
                             HoseRopeManager::get));
-            com.lycoris.loconautics.content.knuckle.KnuckleConnectionManager.watch(serverContainer);
-            com.lycoris.loconautics.content.buffer.BufferContactManager.watch(serverContainer);
-            com.lycoris.loconautics.common.strand.RemovedSubLevels.watch(serverContainer);
+            KnuckleConnectionManager.watch(serverContainer);
+            BufferContactManager.watch(serverContainer);
+            RemovedSubLevels.watch(serverContainer);
         }
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
         LoconauticsConstants.LOGGER.info("Loconautics common setup");
-        com.lycoris.loconautics.content.bearingaxle.BogeyShaftPlacement.init();
-        com.lycoris.loconautics.content.smokestack.SmokestackPlacement.init();
-        com.lycoris.loconautics.foundation.LoconauticsStress.register();
-        event.enqueueWork(com.lycoris.loconautics.content.conductorshat.ConductorsGoggles::registerWearing);
-        if (net.neoforged.fml.ModList.get().isLoaded("hullsteel")) {
-            com.lycoris.loconautics.content.hatch.HullsteelSocketBridge.install();
+        BogeyShaftPlacement.init();
+        SmokestackPlacement.init();
+        LoconauticsStress.register();
+        event.enqueueWork(ConductorsGoggles::registerWearing);
+        if (ModList.get().isLoaded("hullsteel")) {
+            HullsteelSocketBridge.install();
         }
-        if (net.neoforged.fml.ModList.get().isLoaded("computercraft")) {
-            com.lycoris.loconautics.compat.computercraft.LoconauticsCCPlugin.install();
+        if (ModList.get().isLoaded("computercraft")) {
+            LoconauticsCCPlugin.install();
         }
-        com.lycoris.loconautics.trainphysics.debug.force.ForceTrace.register();
-        com.lycoris.loconautics.trainphysics.state.CartLifecycle.register(
-                com.lycoris.loconautics.trainphysics.glue.RailGlue.STORE,
-                com.lycoris.loconautics.trainphysics.glue.WheelSupports.STORE,
-                com.lycoris.loconautics.trainphysics.glue.CarriageRoll.STORE,
-                com.lycoris.loconautics.trainphysics.glue.RailSnap.STORE,
-                com.lycoris.loconautics.trainphysics.drive.SeatBlend.STORE,
-                com.lycoris.loconautics.trainphysics.coupling.CouplerTwist.STORE,
-                com.lycoris.loconautics.trainphysics.spawn.RerailApproach.STORE,
-                com.lycoris.loconautics.trainphysics.spawn.RerailBalance.STORE,
-                com.lycoris.loconautics.trainphysics.drive.ExternalForceDerail.STORE,
-                com.lycoris.loconautics.trainphysics.drive.TrainDerailment.STORE,
-                com.lycoris.loconautics.trainphysics.wheels.GhostWheelBodies.STORE,
-                com.lycoris.loconautics.trainphysics.spawn.SubLevelSplitWatcher.IGNORED_STORE,
-                new com.lycoris.loconautics.trainphysics.state.TravelSignSeed(),
-                com.lycoris.loconautics.trainphysics.state.GhostCreateStep.STORE,
-                com.lycoris.loconautics.trainphysics.state.TrainResidency.STORE,
-                com.lycoris.loconautics.content.schedule.SableScheduleRuntime.REPLAN_ON_RESEAT,
-                com.lycoris.loconautics.trainphysics.portal.TrainPortalCrossing.STORE);
-        com.lycoris.loconautics.common.strand.StrandRemap.register(
-                com.lycoris.loconautics.content.steelcable.SteelCableStrandRemap.INSTANCE);
-        com.lycoris.loconautics.common.strand.StrandRemap.register(
-                com.lycoris.loconautics.content.hose.HoseStrandRemap.INSTANCE);
-        com.lycoris.loconautics.common.strand.StrandRemap.register(
-                com.lycoris.loconautics.content.screwlink.ScrewLinkStrandRemap.INSTANCE);
-        event.enqueueWork(com.lycoris.loconautics.content.turntablebearing.TurntableCogPlacement::register);
-        event.enqueueWork(com.lycoris.loconautics.compat.create.ManeuverEditorInstruction::register);
+        ForceTrace.register();
+        CartLifecycle.register(
+                RailGlue.STORE,
+                WheelSupports.STORE,
+                CarriageRoll.STORE,
+                RailSnap.STORE,
+                SeatBlend.STORE,
+                CouplerTwist.STORE,
+                RerailApproach.STORE,
+                RerailBalance.STORE,
+                ExternalForceDerail.STORE,
+                TrainDerailment.STORE,
+                GhostWheelBodies.STORE,
+                SubLevelSplitWatcher.IGNORED_STORE,
+                new TravelSignSeed(),
+                GhostCreateStep.STORE,
+                TrainResidency.STORE,
+                SableScheduleRuntime.REPLAN_ON_RESEAT,
+                TrainPortalCrossing.STORE);
+        StrandRemap.register(
+                SteelCableStrandRemap.INSTANCE);
+        StrandRemap.register(
+                HoseStrandRemap.INSTANCE);
+        StrandRemap.register(
+                ScrewLinkStrandRemap.INSTANCE);
+        event.enqueueWork(TurntableCogPlacement::register);
+        event.enqueueWork(ManeuverEditorInstruction::register);
         SableTrainDriver.register();
-        com.lycoris.loconautics.common.strand.RopeManager.register(HoseRopeManager::get);
-        com.lycoris.loconautics.common.strand.RopeManager.register(
-                com.lycoris.loconautics.content.steelcable.rope.SteelCableRopeManager::get);
-        com.lycoris.loconautics.common.strand.RopeManager.register(
-                com.lycoris.loconautics.content.screwlink.rope.ScrewLinkRopeManager::get);
-        dev.ryanhcode.sable.platform.SableEventPlatform.INSTANCE.onPhysicsTick(
+        RopeManager.register(HoseRopeManager::get);
+        RopeManager.register(
+                SteelCableRopeManager::get);
+        RopeManager.register(
+                ScrewLinkRopeManager::get);
+        SableEventPlatform.INSTANCE.onPhysicsTick(
                 HoseRopeManager::onPhysicsTick);
-        dev.ryanhcode.sable.platform.SableEventPlatform.INSTANCE.onPhysicsTick(
-                com.lycoris.loconautics.content.steelcable.rope.SteelCableRopeManager::onPhysicsTick);
-        dev.ryanhcode.sable.platform.SableEventPlatform.INSTANCE.onPhysicsTick(
-                com.lycoris.loconautics.content.screwlink.rope.ScrewLinkRopeManager::onPhysicsTick);
-        dev.ryanhcode.sable.platform.SableEventPlatform.INSTANCE.onPhysicsTick(
-                com.lycoris.loconautics.compat.create.patch.RollerWorldActor::onPhysicsTick);
-        dev.ryanhcode.sable.platform.SableEventPlatform.INSTANCE.onPhysicsTick(
-                com.lycoris.loconautics.compat.create.patch.PloughWorldActor::onPhysicsTick);
-        dev.ryanhcode.sable.platform.SableEventPlatform.INSTANCE.onSubLevelContainerReady(
+        SableEventPlatform.INSTANCE.onPhysicsTick(
+                SteelCableRopeManager::onPhysicsTick);
+        SableEventPlatform.INSTANCE.onPhysicsTick(
+                ScrewLinkRopeManager::onPhysicsTick);
+        SableEventPlatform.INSTANCE.onPhysicsTick(
+                RollerWorldActor::onPhysicsTick);
+        SableEventPlatform.INSTANCE.onPhysicsTick(
+                PloughWorldActor::onPhysicsTick);
+        SableEventPlatform.INSTANCE.onSubLevelContainerReady(
                 Loconautics::onSubLevelContainerReady);
-        com.lycoris.loconautics.trainphysics.spawn.SubLevelSplitWatcher.registerSplitListener();
+        SubLevelSplitWatcher.registerSplitListener();
         HoseSprayInteractions.setBuiltin(VanillaHoseSprayInteractions::register);
         HoseSprayInteractions.rebuild(() -> {});
-        com.lycoris.loconautics.trainphysics.TrainConsist.registerProvider(
-                new com.lycoris.loconautics.trainphysics.coupling.RopeCouplingProvider());
-        com.lycoris.loconautics.trainphysics.TrainConsist.registerProvider(
-                new com.lycoris.loconautics.trainphysics.coupling.BlockEntityCouplingProvider<>(
-                        dev.simulated_team.simulated.content.blocks.spring.SpringBlockEntity.class,
-                        dev.simulated_team.simulated.content.blocks.spring.SpringBlockEntity::getPartnerSubLevelID,
+        TrainConsist.registerProvider(
+                new RopeCouplingProvider());
+        TrainConsist.registerProvider(
+                new BlockEntityCouplingProvider<>(
+                        SpringBlockEntity.class,
+                        SpringBlockEntity::getPartnerSubLevelID,
                         spring -> true)
-                        .twist(com.lycoris.loconautics.compat.simulated.SpringTwistLinks::link));
-        com.lycoris.loconautics.trainphysics.TrainConsist.registerProvider(
-                new com.lycoris.loconautics.trainphysics.coupling.BlockEntityCouplingProvider<>(
-                        com.lycoris.loconautics.content.knuckle.KnuckleBlockEntity.class,
-                        com.lycoris.loconautics.content.knuckle.KnuckleBlockEntity::getPartnerSubLevelId,
-                        com.lycoris.loconautics.content.knuckle.KnuckleBlockEntity::isConnected)
+                        .twist(SpringTwistLinks::link));
+        TrainConsist.registerProvider(
+                new BlockEntityCouplingProvider<>(
+                        KnuckleBlockEntity.class,
+                        KnuckleBlockEntity::getPartnerSubLevelId,
+                        KnuckleBlockEntity::isConnected)
                         .twist((own, knuckle) -> knuckle.twistLink(own)));
-        com.lycoris.loconautics.trainphysics.TrainConsist.registerProvider(
-                new com.lycoris.loconautics.trainphysics.coupling.BlockEntityCouplingProvider<>(
-                        dev.simulated_team.simulated.content.blocks.docking_connector.DockingConnectorBlockEntity.class,
+        TrainConsist.registerProvider(
+                new BlockEntityCouplingProvider<>(
+                        DockingConnectorBlockEntity.class,
                         connector -> connector.otherConnectorSubLevelId,
-                        dev.simulated_team.simulated.content.blocks.docking_connector.DockingConnectorBlockEntity::hasOtherConnector)
-                        .welded(dev.simulated_team.simulated.content.blocks.docking_connector.DockingConnectorBlockEntity::isLocked));
-        com.lycoris.loconautics.trainphysics.TrainConsist.registerProvider(
-                new com.lycoris.loconautics.trainphysics.coupling.BlockEntityCouplingProvider<>(
-                        com.simibubi.create.content.contraptions.chassis.StickerBlockEntity.class,
-                        sticker -> ((com.lycoris.loconautics.compat.create.CreateStickerExtension) sticker)
+                        DockingConnectorBlockEntity::hasOtherConnector)
+                        .welded(DockingConnectorBlockEntity::isLocked));
+        TrainConsist.registerProvider(
+                new BlockEntityCouplingProvider<>(
+                        StickerBlockEntity.class,
+                        sticker -> ((CreateStickerExtension) sticker)
                                 .loconautics$getPartnerSubLevelId(),
                         sticker -> true)
                         .welded(sticker -> true));
-        com.lycoris.loconautics.trainphysics.TrainConsist.registerProvider(
-                new com.lycoris.loconautics.trainphysics.coupling.SteelCableCouplingProvider());
-        com.lycoris.loconautics.trainphysics.TrainConsist.registerProvider(
-                new com.lycoris.loconautics.trainphysics.coupling.ScrewLinkCouplingProvider());
-        com.lycoris.loconautics.common.ConnectorDetachers.register(
-                new com.lycoris.loconautics.content.knuckle.KnuckleDetacher());
+        TrainConsist.registerProvider(
+                new SteelCableCouplingProvider());
+        TrainConsist.registerProvider(
+                new ScrewLinkCouplingProvider());
+        ConnectorDetachers.register(
+                new KnuckleDetacher());
 
-        if (net.neoforged.fml.ModList.get().isLoaded("createbigcannons")) {
+        if (ModList.get().isLoaded("createbigcannons")) {
             NeoForge.EVENT_BUS.addListener(
-                    com.lycoris.loconautics.compat.cbc.CbcRecoilHandler::onEntityJoinLevel);
+                    CbcRecoilHandler::onEntityJoinLevel);
         }
     }
 
     private void onServerStopped(ServerStoppedEvent event) {
-        runStopHook("PanelDriveBus", com.lycoris.loconautics.content.controls.panel.PanelDriveBus::clear);
-        runStopHook("PanelSignals", com.lycoris.loconautics.content.controls.panel.target.PanelSignals::clear);
-        runStopHook("MapColorStorage", com.lycoris.loconautics.content.schedule.map.MapColorStorage::closeAll);
-        runStopHook("ForceTrace", com.lycoris.loconautics.trainphysics.debug.force.ForceTrace::reset);
-        runStopHook("RailDebug", com.lycoris.loconautics.trainphysics.debug.RailDebug::clearSelections);
-        runStopHook("RerailApproach", com.lycoris.loconautics.trainphysics.spawn.RerailApproach::clearAll);
-        runStopHook("TurntableRegistry", com.lycoris.loconautics.common.turntable.TurntableRegistry::clear);
-        runStopHook("SignalOverrides", com.lycoris.loconautics.common.railway.SignalOverrides::clear);
-        runStopHook("PointOverrides", com.lycoris.loconautics.common.railway.PointOverrides::clearAll);
+        runStopHook("PanelDriveBus", PanelDriveBus::clear);
+        runStopHook("PanelSignals", PanelSignals::clear);
+        runStopHook("MapColorStorage", MapColorStorage::closeAll);
+        runStopHook("ForceTrace", ForceTrace::reset);
+        runStopHook("RailDebug", RailDebug::clearSelections);
+        runStopHook("RerailApproach", RerailApproach::clearAll);
+        runStopHook("TurntableRegistry", TurntableRegistry::clear);
+        runStopHook("SignalOverrides", SignalOverrides::clear);
+        runStopHook("PointOverrides", PointOverrides::clearAll);
         // every one of these holds a constraint handle or a body from a rapier scene that is about to go away
-        runStopHook("GhostWheelBodies", com.lycoris.loconautics.trainphysics.wheels.GhostWheelBodies::clear);
-        runStopHook("KnuckleJoint", com.lycoris.loconautics.content.knuckle.KnuckleJoint::clear);
-        runStopHook("SubLevelContacts",com.lycoris.loconautics.trainphysics.sublevel.SubLevelContacts::clear);
-        runStopHook("CarriageCollisions", com.lycoris.loconautics.trainphysics.drive.CarriageCollisions::clear);
-        runStopHook("CreateTrainShadow", com.lycoris.loconautics.trainphysics.state.CreateTrainShadow::clear);
-        runStopHook("SableTrainDriver", com.lycoris.loconautics.trainphysics.drive.SableTrainDriver::clearAll);
-        runStopHook("TrainResidency", com.lycoris.loconautics.trainphysics.state.TrainResidency::clear);
+        runStopHook("GhostWheelBodies", GhostWheelBodies::clear);
+        runStopHook("KnuckleJoint", KnuckleJoint::clear);
+        runStopHook("SubLevelContacts",SubLevelContacts::clear);
+        runStopHook("CarriageCollisions", CarriageCollisions::clear);
+        runStopHook("CreateTrainShadow", CreateTrainShadow::clear);
+        runStopHook("SableTrainDriver", SableTrainDriver::clearAll);
+        runStopHook("TrainResidency", TrainResidency::clear);
     }
 
     private void runStopHook(String name, Runnable hook) {
@@ -244,34 +349,34 @@ public final class Loconautics {
         }
     }
 
-    private void onAddPackFinders(net.neoforged.neoforge.event.AddPackFindersEvent event) {
-        net.minecraft.server.packs.PackType type = event.getPackType();
+    private void onAddPackFinders(AddPackFindersEvent event) {
+        PackType type = event.getPackType();
         event.addRepositorySource(accept -> accept.accept(
-                com.lycoris.loconautics.common.generated.ColorVariantPack.create(type)));
+                ColorVariantPack.create(type)));
     }
 
-    private void onAddReloadListeners(net.neoforged.neoforge.event.AddReloadListenerEvent event) {
+    private void onAddReloadListeners(AddReloadListenerEvent event) {
         event.addListener(new HoseSprayLoader());
         event.addListener(new BoilerContributions());
-        event.addListener(new com.lycoris.loconautics.content.combustion.CombustionFuelLoader());
-        event.addListener(new com.lycoris.loconautics.content.variantpicker.data.VariantFamilyLoader());
+        event.addListener(new CombustionFuelLoader());
+        event.addListener(new VariantFamilyLoader());
     }
 
-    private void onDatapackSync(net.neoforged.neoforge.event.OnDatapackSyncEvent event) {
-        var sprayColors = new com.lycoris.loconautics.network.packets.attachment.HoseSprayColorSyncPacket(
+    private void onDatapackSync(OnDatapackSyncEvent event) {
+        var sprayColors = new HoseSprayColorSyncPacket(
                 HoseSprayLoader.loadedColors());
-        var families = new com.lycoris.loconautics.network.packets.variantpicker.VariantFamilySyncPacket(
-                com.lycoris.loconautics.content.variantpicker.data.VariantFamilyLoader.loaded());
-        var boilerStats = new com.lycoris.loconautics.network.packets.boiler.BoilerContributionsSyncPacket(
+        var families = new VariantFamilySyncPacket(
+                VariantFamilyLoader.loaded());
+        var boilerStats = new BoilerContributionsSyncPacket(
                 BoilerContributions.snapshot());
         if (event.getPlayer() != null) {
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(event.getPlayer(), sprayColors);
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(event.getPlayer(), families);
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(event.getPlayer(), boilerStats);
+            PacketDistributor.sendToPlayer(event.getPlayer(), sprayColors);
+            PacketDistributor.sendToPlayer(event.getPlayer(), families);
+            PacketDistributor.sendToPlayer(event.getPlayer(), boilerStats);
         } else {
-            net.neoforged.neoforge.network.PacketDistributor.sendToAllPlayers(sprayColors);
-            net.neoforged.neoforge.network.PacketDistributor.sendToAllPlayers(families);
-            net.neoforged.neoforge.network.PacketDistributor.sendToAllPlayers(boilerStats);
+            PacketDistributor.sendToAllPlayers(sprayColors);
+            PacketDistributor.sendToAllPlayers(families);
+            PacketDistributor.sendToAllPlayers(boilerStats);
         }
     }
 }
