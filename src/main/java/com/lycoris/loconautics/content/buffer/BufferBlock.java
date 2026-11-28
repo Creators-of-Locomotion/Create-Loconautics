@@ -279,7 +279,7 @@ public class BufferBlock extends HorizontalDirectionalBlock
         if (!state.is(newState.getBlock()) && !(newState.getBlock() instanceof BufferBlock) && !movedByPiston) {
             CopycatBlockLogic.popConsumed(level, pos);
         }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        IBE.onRemove(state, level, pos, newState);
     }
 
     @Override

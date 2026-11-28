@@ -1,6 +1,8 @@
 package com.lycoris.loconautics.content.boiler.firebox;
 
 
+import net.minecraft.core.Direction;
+import com.mojang.serialization.MapCodec;
 import com.lycoris.loconautics.common.ShiftPlacement;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
@@ -18,16 +20,16 @@ import net.minecraft.world.level.block.state.StateDefinition;
 
 public class FireboxStockerBlock extends HorizontalDirectionalBlock implements IWrenchable, IBE<FireboxStockerBlockEntity> {
 
-    public static final com.mojang.serialization.MapCodec<FireboxStockerBlock> CODEC =
+    public static final MapCodec<FireboxStockerBlock> CODEC =
             simpleCodec(FireboxStockerBlock::new);
 
     public FireboxStockerBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(FACING, net.minecraft.core.Direction.NORTH));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
     }
 
     @Override
-    protected com.mojang.serialization.MapCodec<? extends HorizontalDirectionalBlock> codec() {
+    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
         return CODEC;
     }
 
@@ -47,7 +49,7 @@ public class FireboxStockerBlock extends HorizontalDirectionalBlock implements I
                 && level.getBlockEntity(pos) instanceof FireboxStockerBlockEntity be) {
             Containers.dropContents(level, pos, be.dropContents());
         }
-        super.onRemove(state, level, pos, newState, moving);
+        IBE.onRemove(state, level, pos, newState);
     }
 
     @Override

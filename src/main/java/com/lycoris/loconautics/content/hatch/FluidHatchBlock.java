@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.hatch;
 
+import net.minecraft.world.level.block.RenderShape;
 import com.lycoris.loconautics.content.boiler.BoilerShapes;
 import com.lycoris.loconautics.content.boiler.BoilerAttach;
 import com.lycoris.loconautics.content.boiler.slant.SlantShapes;
@@ -210,8 +211,8 @@ public class FluidHatchBlock extends Block implements IBE<FluidHatchBlockEntity>
     }
 
     @Override
-    protected net.minecraft.world.level.block.RenderShape getRenderShape(BlockState state) {
-        return net.minecraft.world.level.block.RenderShape.ENTITYBLOCK_ANIMATED;
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.ENTITYBLOCK_ANIMATED;
     }
 
     @Override
@@ -257,6 +258,11 @@ public class FluidHatchBlock extends Block implements IBE<FluidHatchBlockEntity>
     @Override
     public Class<FluidHatchBlockEntity> getBlockEntityClass() {
         return FluidHatchBlockEntity.class;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        IBE.onRemove(state, level, pos, newState);
     }
 
     @Override

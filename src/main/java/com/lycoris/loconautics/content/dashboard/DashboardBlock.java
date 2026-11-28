@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.dashboard;
 
+import com.mojang.serialization.MapCodec;
 import com.lycoris.loconautics.common.ShiftPlacement;
 import com.lycoris.loconautics.client.connected.ConnectedBlock;
 import com.lycoris.loconautics.client.connected.ConnectionBounds;
@@ -95,7 +96,7 @@ public class DashboardBlock extends HorizontalDirectionalBlock
     }
 
     @Override
-    protected com.mojang.serialization.MapCodec<? extends HorizontalDirectionalBlock> codec() {
+    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
         return simpleCodec(properties -> new DashboardBlock(properties, color));
     }
 
@@ -408,7 +409,7 @@ public class DashboardBlock extends HorizontalDirectionalBlock
         if (!level.isClientSide && !(newState.getBlock() instanceof DashboardBlock)) {
             setNeighborJoin(level, pos, state, false);
         }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        IBE.onRemove(state, level, pos, newState);
         refreshRun(level, state, pos);
     }
 

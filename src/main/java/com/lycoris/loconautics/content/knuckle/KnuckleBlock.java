@@ -338,7 +338,7 @@ public class KnuckleBlock extends HorizontalDirectionalBlock
                 CopycatBlockLogic.popConsumed(level, pos);
             }
         }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        IBE.onRemove(state, level, pos, newState);
     }
 
     @Override

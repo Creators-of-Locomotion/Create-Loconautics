@@ -144,7 +144,7 @@ public class CopycatHeadstockBlock extends DirectionalBlock
         if (!state.is(newState.getBlock()) && !movedByPiston) {
             CopycatBlockLogic.popConsumed(level, pos);
         }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        IBE.onRemove(state, level, pos, newState);
     }
 
     @Override

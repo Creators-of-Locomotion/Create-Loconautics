@@ -50,6 +50,11 @@ public class BallBlock extends Block implements IBE<BallBlockEntity>, BlockSubLe
     }
 
     @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        IBE.onRemove(state, level, pos, newState);
+    }
+
+    @Override
     public BlockEntityType<? extends BallBlockEntity> getBlockEntityType() {
         return LoconauticsRegistries.BALL_BE.get();
     }

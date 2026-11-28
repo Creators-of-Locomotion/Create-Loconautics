@@ -1,5 +1,7 @@
 package com.lycoris.loconautics.content.hose.nozzle;
 
+import com.lycoris.loconautics.common.SubLevelAssemblyUtil;
+import dev.ryanhcode.sable.api.block.BlockSubLevelCollisionShape;
 import com.lycoris.loconautics.common.strand.RopeContactFilter;
 import com.lycoris.loconautics.common.strand.StrandRemap;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -34,7 +36,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 
 public class HoseNozzleBlock extends Block
-        implements IWrenchable, IBE<HoseNozzleBlockEntity>, dev.ryanhcode.sable.api.block.BlockSubLevelCollisionShape,
+        implements IWrenchable, IBE<HoseNozzleBlockEntity>, BlockSubLevelCollisionShape,
         BlockSubLevelAssemblyListener, SimpleWaterloggedBlock, BlockWithSubLevelCollisionCallback {
 
     private static final VoxelShape SHAPE = Shapes.or(
@@ -97,7 +99,7 @@ public class HoseNozzleBlock extends Block
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        com.lycoris.loconautics.common.SubLevelAssemblyUtil.assembleSingleBlock(serverLevel, pos, "[hose]");
+        SubLevelAssemblyUtil.assembleSingleBlock(serverLevel, pos, "[hose]");
     }
 
     @Override
@@ -109,6 +111,11 @@ public class HoseNozzleBlock extends Block
     @Override
     public Class<HoseNozzleBlockEntity> getBlockEntityClass() {
         return HoseNozzleBlockEntity.class;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        IBE.onRemove(state, level, pos, newState);
     }
 
     @Override

@@ -93,6 +93,11 @@ public class ScrewLinkBlock extends HorizontalDirectionalBlock
     }
 
     @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        IBE.onRemove(state, level, pos, newState);
+    }
+
+    @Override
     public BlockEntityType<? extends ScrewLinkBlockEntity> getBlockEntityType() {
         return LoconauticsRegistries.SCREW_LINK_BE.get();
     }

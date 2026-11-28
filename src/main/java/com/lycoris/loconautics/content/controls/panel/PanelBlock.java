@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.content.controls.panel;
 
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
+import com.simibubi.create.foundation.block.IBE;
 import dev.ryanhcode.sable.api.block.BlockSubLevelAssemblyListener;
 import net.createmod.catnip.math.AngleHelper;
 import net.createmod.catnip.math.VecHelper;
@@ -240,7 +241,7 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock
             PanelBlockEntity panel = panelAt(level, pos);
             if (panel != null) panel.releaseParts();
         }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        IBE.onRemove(state, level, pos, newState);
     }
 
     @Override
