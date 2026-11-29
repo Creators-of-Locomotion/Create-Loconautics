@@ -2,6 +2,7 @@ package com.lycoris.loconautics.content.casingpicker;
 
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.common.BogeyGroundDrop;
+import com.lycoris.loconautics.compat.Mods;
 import com.lycoris.loconautics.compat.railways.RailwaysBogeyChoice;
 import com.lycoris.loconautics.foundation.ui.GuiCroppedItem;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
@@ -27,7 +28,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 public class BogeyItem extends Item implements GuiCroppedItem {
@@ -62,7 +62,7 @@ public class BogeyItem extends Item implements GuiCroppedItem {
         BlockPos clicked = context.getClickedPos();
         BlockState clickedState = level.getBlockState(clicked);
         BogeyChoice choice = choiceOf(stack);
-        if (clickedState.getBlock() instanceof ITrackBlock fitted && ModList.get().isLoaded("railways")) {
+        if (clickedState.getBlock() instanceof ITrackBlock fitted && Mods.RAILWAYS.isLoaded()) {
             choice = fittedToTrack(choice, fitted);
         }
         Placement placement = clickedState.getBlock() instanceof ITrackBlock track

@@ -1,9 +1,9 @@
 package com.lycoris.loconautics.compat.crn;
 
 import com.lycoris.loconautics.LoconauticsConstants;
+import com.lycoris.loconautics.compat.Mods;
 import com.simibubi.create.content.trains.entity.Train;
 import com.simibubi.create.content.trains.station.GlobalStation;
-import net.neoforged.fml.ModList;
 
 import java.lang.reflect.Method;
 import java.util.List;
@@ -24,7 +24,7 @@ public final class CrnTrainEvents {
     }
 
     private static Hooks resolve() {
-        if (!ModList.get().isLoaded("createrailwaysnavigator")) {
+        if (!Mods.CREATE_RAILWAYS_NAVIGATOR.isLoaded()) {
             return null;
         }
         try {

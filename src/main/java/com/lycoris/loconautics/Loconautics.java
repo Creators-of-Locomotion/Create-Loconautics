@@ -11,6 +11,7 @@ import com.lycoris.loconautics.common.strand.StrandKind;
 import com.lycoris.loconautics.common.strand.StrandRemap;
 import com.lycoris.loconautics.common.strand.StrandTrackingSystem;
 import com.lycoris.loconautics.common.turntable.TurntableRegistry;
+import com.lycoris.loconautics.compat.Mods;
 import com.lycoris.loconautics.compat.cbc.CbcRecoilHandler;
 import com.lycoris.loconautics.compat.computercraft.LoconauticsCCPlugin;
 import com.lycoris.loconautics.compat.create.CreateStickerExtension;
@@ -112,7 +113,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -194,10 +194,10 @@ public final class Loconautics {
                 Capabilities.ItemHandler.BLOCK,
                 BoilerBlocks.FIREBOX_STOCKER_BE.get(),
                 (be, side) -> be.isPrimary() ? be.inputHandler() : null);
-        if (ModList.get().isLoaded("hullsteel")) {
+        if (Mods.HULLSTEEL.isLoaded()) {
             HullsteelSocketBridge.registerCapabilities(event);
         }
-        if (ModList.get().isLoaded("computercraft")) {
+        if (Mods.COMPUTERCRAFT.isLoaded()) {
             LoconauticsCCPlugin.onRegisterCapabilities(event);
         }
     }
@@ -227,10 +227,10 @@ public final class Loconautics {
         SmokestackPlacement.init();
         LoconauticsStress.register();
         event.enqueueWork(ConductorsGoggles::registerWearing);
-        if (ModList.get().isLoaded("hullsteel")) {
+        if (Mods.HULLSTEEL.isLoaded()) {
             HullsteelSocketBridge.install();
         }
-        if (ModList.get().isLoaded("computercraft")) {
+        if (Mods.COMPUTERCRAFT.isLoaded()) {
             LoconauticsCCPlugin.install();
         }
         ForceTrace.register();
@@ -315,7 +315,7 @@ public final class Loconautics {
         ConnectorDetachers.register(
                 new KnuckleDetacher());
 
-        if (ModList.get().isLoaded("createbigcannons")) {
+        if (Mods.CREATE_BIG_CANNONS.isLoaded()) {
             NeoForge.EVENT_BUS.addListener(
                     CbcRecoilHandler::onEntityJoinLevel);
         }

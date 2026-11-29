@@ -1,8 +1,8 @@
 package com.lycoris.loconautics.compat.railways;
 
+import com.lycoris.loconautics.compat.Mods;
 import com.simibubi.create.content.trains.entity.TravellingPoint;
 import com.simibubi.create.content.trains.graph.TrackEdge;
-import net.neoforged.fml.ModList;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -13,25 +13,17 @@ public final class RailwaysSwitches {
     private RailwaysSwitches() {
     }
 
-    private static Boolean loaded;
 
     public static void beginTravel(TravellingPoint front, TravellingPoint rear) {
-        if (railwaysLoaded()) {
+        if (Mods.RAILWAYS.isLoaded()) {
             Flag.set(true, Flag.onClosedLeg(front) || Flag.onClosedLeg(rear));
         }
     }
 
     public static void endTravel() {
-        if (railwaysLoaded()) {
+        if (Mods.RAILWAYS.isLoaded()) {
             Flag.set(false, false);
         }
-    }
-
-    private static boolean railwaysLoaded() {
-        if (loaded == null) {
-            loaded = ModList.get().isLoaded("railways");
-        }
-        return loaded;
     }
 
     // railways opens the unselected leg only while this is set, carriage.travel sets it, and our followers never call that

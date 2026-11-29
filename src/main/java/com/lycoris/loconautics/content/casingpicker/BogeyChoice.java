@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.casingpicker;
 
+import com.lycoris.loconautics.compat.Mods;
 import com.lycoris.loconautics.compat.railways.RailwaysBogeyChoice;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -10,7 +11,6 @@ import com.simibubi.create.content.trains.bogey.BogeyStyle;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.fml.ModList;
 
 import java.util.UUID;
 
@@ -29,7 +29,7 @@ public record BogeyChoice(BogeyStyle style, BogeySizes.BogeySize size) {
             BogeyChoice::fromIds);
 
     public static BogeyChoice of(UUID player) {
-        return ModList.get().isLoaded("railways") ? RailwaysBogeyChoice.selected(player) : CREATE_STANDARD;
+        return Mods.RAILWAYS.isLoaded() ? RailwaysBogeyChoice.selected(player) : CREATE_STANDARD;
     }
 
     private static BogeyChoice fromIds(ResourceLocation styleId, ResourceLocation sizeId) {

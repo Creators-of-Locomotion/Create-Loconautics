@@ -1,7 +1,7 @@
 package com.lycoris.loconautics.foundation.particle;
 
-import net.neoforged.fml.ModList;
 
+import com.lycoris.loconautics.compat.Mods;
 import java.lang.reflect.Method;
 
 public final class ShaderPacks {
@@ -12,7 +12,7 @@ public final class ShaderPacks {
     static {
         Object api = null;
         Method inUse = null;
-        if (ModList.get().isLoaded("iris")) {
+        if (Mods.IRIS.isLoaded()) {
             try {
                 Class<?> type = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
                 api = type.getMethod("getInstance").invoke(null);

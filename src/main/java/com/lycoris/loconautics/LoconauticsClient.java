@@ -6,6 +6,7 @@ import com.lycoris.loconautics.client.LoconauticsSpriteShifts;
 import com.lycoris.loconautics.client.StationParkingFlagClient;
 import com.lycoris.loconautics.client.gui.LoconauticsConfigScreen;
 import com.lycoris.loconautics.client.ponder.LoconauticsPonderPlugin;
+import com.lycoris.loconautics.compat.Mods;
 import com.lycoris.loconautics.config.LoconauticsConfig;
 import com.lycoris.loconautics.content.analogcontroller.AnalogControllerClientHandler;
 import com.lycoris.loconautics.content.analogcontroller.AnalogControllerHUD;
@@ -159,7 +160,6 @@ import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.EventPriority;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
@@ -218,7 +218,7 @@ public final class LoconauticsClient {
     // railways already writes the casing summary, a second one would fight it over pack order
     private void onAddPackFinders(AddPackFindersEvent event) {
         if (event.getPackType() != PackType.CLIENT_RESOURCES
-                || ModList.get().isLoaded("railways")) {
+                || Mods.RAILWAYS.isLoaded()) {
             return;
         }
         event.addPackFinders(LoconauticsConstants.id("resourcepacks/casing_tooltip"),

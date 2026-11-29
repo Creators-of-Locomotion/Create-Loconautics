@@ -1,7 +1,7 @@
 package com.lycoris.loconautics.config;
 
 import com.lycoris.loconautics.LoconauticsConstants;
-import net.neoforged.fml.ModList;
+import com.lycoris.loconautics.compat.Mods;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -494,7 +494,7 @@ public final class LoconauticsConfig {
         BUILDER.pop();
         BUILDER.pop();
 
-        if (ModList.get().isLoaded("createbigcannons")) {
+        if (Mods.CREATE_BIG_CANNONS.isLoaded()) {
             BUILDER.translation(TRANSLATION_PREFIX + "compat").push("compat");
             BUILDER.push("createbigcannons");
             BUILDER.push("derailment");

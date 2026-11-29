@@ -1,12 +1,12 @@
 package com.lycoris.loconautics.content.conductorshat;
 
+import com.lycoris.loconautics.compat.Mods;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import net.minecraft.world.entity.EquipmentSlot;
 import com.lycoris.loconautics.foundation.ColorOrder;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.Collections;
@@ -28,7 +28,7 @@ public final class ConductorsGoggles {
     public static void registerWearing() {
         GogglesItem.addIsWearingPredicate(player ->
                 player.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof ConductorsGogglesItem);
-        if (ModList.get().isLoaded("curios")) {
+        if (Mods.CURIOS.isLoaded()) {
             GogglesItem.addIsWearingPredicate(CuriosConductorsGoggles::isWorn);
         }
     }

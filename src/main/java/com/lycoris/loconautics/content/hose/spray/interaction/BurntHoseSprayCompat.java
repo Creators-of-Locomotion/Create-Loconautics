@@ -1,19 +1,19 @@
 package com.lycoris.loconautics.content.hose.spray.interaction;
 
 import com.lycoris.loconautics.LoconauticsConstants;
+import com.lycoris.loconautics.compat.Mods;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.fml.ModList;
 
 import java.lang.reflect.Method;
 
 final class BurntHoseSprayCompat {
 
-    static final boolean LOADED = ModList.get().isLoaded("burnt");
+    static final boolean LOADED = Mods.BURNT.isLoaded();
 
     private static final Method EXTINGUISH;
 
