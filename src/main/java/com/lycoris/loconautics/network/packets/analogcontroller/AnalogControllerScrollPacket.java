@@ -30,8 +30,8 @@ public record AnalogControllerScrollPacket(int delta, BlockPos pos)
     public static void handle(AnalogControllerScrollPacket packet, IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player)) return;
         context.enqueueWork(() -> {
-            AnalogControllerBlockEntity ace = PacketTargets.blockEntity(
-                    player.level(), packet.pos(), AnalogControllerBlockEntity.class);
+            AnalogControllerBlockEntity ace = PacketTargets.usable(
+                    player, packet.pos(), AnalogControllerBlockEntity.class);
             if (ace != null)
                 ace.onScroll(player.getUUID(), packet.delta());
         });

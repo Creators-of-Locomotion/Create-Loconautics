@@ -21,12 +21,30 @@ public final class PacketTargets {
     // a controller mounted on a train lives in a sable sub level, so the real world lookup misses it
     @Nullable
     public static <T extends BlockEntity> T blockEntity(Level level, BlockPos pos, Class<T> type) {
-        BlockEntity be = level.getBlockEntity(pos);
+        BlockEntity be = level.isLoaded(pos) ? level.getBlockEntity(pos) : null;
         if (!type.isInstance(be)) {
             SubLevel subLevel = Sable.HELPER.getContaining(level, pos);
             be = subLevel == null ? null : subLevel.getLevel().getBlockEntity(pos);
         }
         return type.isInstance(be) ? type.cast(be) : null;
+    }
+
+    // the four checks create runs on its config packets, adventure players can still use what they cannot edit
+    @Nullable
+    public static <T extends BlockEntity> T usable(ServerPlayer player, BlockPos pos, Class<T> type) {
+        return target(player, pos, type, false);
+    }
+
+    @Nullable
+    public static <T extends BlockEntity> T editable(ServerPlayer player, BlockPos pos, Class<T> type) {
+        return target(player, pos, type, true);
+    }
+
+    @Nullable
+    private static <T extends BlockEntity> T target(ServerPlayer player, BlockPos pos, Class<T> type, boolean edit) {
+        if (player.isSpectator() || edit && AdventureUtil.isAdventure(player)) return null;
+        T be = blockEntity(player.level(), pos, type);
+        return be != null && withinReach(player, be) ? be : null;
     }
 
     public static boolean finite(float v) {

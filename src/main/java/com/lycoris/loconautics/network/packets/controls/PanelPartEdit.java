@@ -20,6 +20,16 @@ public final class PanelPartEdit {
 
     public static <T extends PanelPart> void run(IPayloadContext context, BlockPos panelPos, int slotIndex,
                                                  Class<T> partType, Action<T> action) {
+        apply(context, panelPos, slotIndex, partType, action, true);
+    }
+
+    public static <T extends PanelPart> void use(IPayloadContext context, BlockPos panelPos, int slotIndex,
+                                                 Class<T> partType, Action<T> action) {
+        apply(context, panelPos, slotIndex, partType, action, false);
+    }
+
+    private static <T extends PanelPart> void apply(IPayloadContext context, BlockPos panelPos, int slotIndex,
+                                                    Class<T> partType, Action<T> action, boolean edit) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) {
                 return;
@@ -27,8 +37,9 @@ public final class PanelPartEdit {
             if (slotIndex < 0 || slotIndex >= PanelSlot.values().length) {
                 return;
             }
-            PanelBlockEntity panel = PacketTargets.blockEntity(player.level(), panelPos, PanelBlockEntity.class);
-            if (panel == null || !PacketTargets.withinReach(player, panel)) {
+            PanelBlockEntity panel = edit ? PacketTargets.editable(player, panelPos, PanelBlockEntity.class)
+                    : PacketTargets.usable(player, panelPos, PanelBlockEntity.class);
+            if (panel == null) {
                 return;
             }
             PanelSlot slot = PanelSlot.values()[slotIndex];

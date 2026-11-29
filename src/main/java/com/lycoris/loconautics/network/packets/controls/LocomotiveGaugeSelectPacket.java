@@ -47,9 +47,8 @@ public record LocomotiveGaugeSelectPacket(BlockPos gaugePos, int slot, GaugeMetr
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
             if (packet.slot() < 0 || packet.slot() >= PanelSlot.values().length) return;
-            GaugeBlockEntity gauge = PacketTargets.blockEntity(
-                    player.level(), packet.gaugePos(), GaugeBlockEntity.class);
-            if (gauge == null || !PacketTargets.withinReach(player, gauge)) return;
+            GaugeBlockEntity gauge = PacketTargets.editable(player, packet.gaugePos(), GaugeBlockEntity.class);
+            if (gauge == null) return;
             gauge.configure(PanelSlot.values()[packet.slot()], packet.metric(),
                     packet.background(), packet.front(), packet.needleColor(), packet.options());
         });

@@ -15,8 +15,6 @@ import java.util.List;
 
 public record TurntableConfigurePacket(BlockPos pos, List<TurntableInstruction> instructions) implements CustomPacketPayload {
 
-    private static final double MAX_REACH_SQUARED = 64.0;
-
     public static final CustomPacketPayload.Type<TurntableConfigurePacket> TYPE =
             new CustomPacketPayload.Type<>(LoconauticsConstants.id("turntable_configure"));
 
@@ -35,10 +33,8 @@ public record TurntableConfigurePacket(BlockPos pos, List<TurntableInstruction> 
     public static void handle(TurntableConfigurePacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
-            if (player.isSpectator()) return;
-            if (player.distanceToSqr(packet.pos().getCenter()) > MAX_REACH_SQUARED) return;
-            TurntableBearingBlockEntity bearing = PacketTargets.blockEntity(
-                    player.level(), packet.pos(), TurntableBearingBlockEntity.class);
+            TurntableBearingBlockEntity bearing = PacketTargets.editable(
+                    player, packet.pos(), TurntableBearingBlockEntity.class);
             if (bearing == null) return;
             bearing.applyConfiguration(packet.instructions());
         });
