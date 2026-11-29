@@ -25,7 +25,7 @@ import org.joml.Quaterniond;
 
 import java.util.List;
 
-public class FluidHatchBlockEntity extends SmartBlockEntity implements IDockable, BoilerWaterSource {
+public class NozzleSocketBlockEntity extends SmartBlockEntity implements IDockable, BoilerWaterSource {
 
     private boolean docked;
 
@@ -37,9 +37,9 @@ public class FluidHatchBlockEntity extends SmartBlockEntity implements IDockable
 
     public final LerpedFloat lid = LerpedFloat.linear().startWithValue(0);
 
-    public FluidHatchBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+    public NozzleSocketBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
-        lid.startWithValue(state.getValue(FluidHatchBlock.OPEN) ? 1 : 0);
+        lid.startWithValue(state.getValue(NozzleSocketBlock.OPEN) ? 1 : 0);
         this.tank = new FluidTank(LoconauticsConfig.INJECTOR_TANK_CAPACITY.get(),
                 stack -> stack.getFluid() == Fluids.WATER) {
             @Override
@@ -48,8 +48,8 @@ public class FluidHatchBlockEntity extends SmartBlockEntity implements IDockable
             }
         };
         this.socket = new HatchWaterSocket(this,
-                () -> getBlockState().getValue(FluidHatchBlock.FACING),
-                () -> getBlockState().getValue(FluidHatchBlock.RAISED),
+                () -> getBlockState().getValue(NozzleSocketBlock.FACING),
+                () -> getBlockState().getValue(NozzleSocketBlock.RAISED),
                 this::dockSeatOffset, tank, () -> getBlockState().getValue(SlantSide.SLANT));
     }
 
@@ -58,7 +58,7 @@ public class FluidHatchBlockEntity extends SmartBlockEntity implements IDockable
     }
 
     public boolean isOpen() {
-        return getBlockState().getValue(FluidHatchBlock.OPEN);
+        return getBlockState().getValue(NozzleSocketBlock.OPEN);
     }
 
     public boolean isDocked() {

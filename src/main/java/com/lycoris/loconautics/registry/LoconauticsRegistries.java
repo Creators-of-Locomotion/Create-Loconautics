@@ -498,8 +498,8 @@ public final class LoconauticsRegistries {
                     .of(LoconauticsRegistries::createHoseConnectorBE, HOSE_CONNECTOR.get())
                     .build(null));
 
-    public static final DeferredHolder<Block, com.lycoris.loconautics.content.hatch.FluidHatchBlock> FLUID_HATCH =
-            BLOCKS.register("fluid_hatch_gray", () -> new com.lycoris.loconautics.content.hatch.FluidHatchBlock(
+    public static final DeferredHolder<Block, com.lycoris.loconautics.content.hatch.NozzleSocketBlock> NOZZLE_SOCKET =
+            BLOCKS.register("fluid_hatch_gray", () -> new com.lycoris.loconautics.content.hatch.NozzleSocketBlock(
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .strength(3.5f)
@@ -508,15 +508,15 @@ public final class LoconauticsRegistries {
                             .requiresCorrectToolForDrops()
             ));
 
-    public static final DeferredHolder<Item, BlockItem> FLUID_HATCH_ITEM =
+    public static final DeferredHolder<Item, BlockItem> NOZZLE_SOCKET_ITEM =
             ITEMS.register("fluid_hatch_gray", () ->
-                    new BlockItem(FLUID_HATCH.get(), new Item.Properties().stacksTo(64)));
+                    new BlockItem(NOZZLE_SOCKET.get(), new Item.Properties().stacksTo(64)));
 
     public static final DeferredHolder<BlockEntityType<?>,
-            BlockEntityType<com.lycoris.loconautics.content.hatch.FluidHatchBlockEntity>>
-            FLUID_HATCH_BE = BLOCK_ENTITIES.register("fluid_hatch", () ->
+            BlockEntityType<com.lycoris.loconautics.content.hatch.NozzleSocketBlockEntity>>
+            NOZZLE_SOCKET_BE = BLOCK_ENTITIES.register("fluid_hatch", () ->
             BlockEntityType.Builder
-                    .of(LoconauticsRegistries::createFluidHatchBE, FLUID_HATCH.get())
+                    .of(LoconauticsRegistries::createNozzleSocketBE, NOZZLE_SOCKET.get())
                     .build(null));
 
     public static final DeferredHolder<Item, com.lycoris.loconautics.content.hose.HoseItem> HOSE =
@@ -586,7 +586,7 @@ public final class LoconauticsRegistries {
                         output.accept(HOSE.get());
                         output.accept(HOSE_NOZZLE_ITEM.get());
                         output.accept(HOSE_CONNECTOR_ITEM.get());
-                        output.accept(FLUID_HATCH_ITEM.get());
+                        output.accept(NOZZLE_SOCKET_ITEM.get());
 
                         com.lycoris.loconautics.content.conductorshat.ConductorsHats.HATS
                                 .forEach((color, item) -> output.accept(new net.minecraft.world.item.ItemStack(item.get()),
@@ -700,8 +700,8 @@ public final class LoconauticsRegistries {
         return new com.lycoris.loconautics.content.hose.nozzle.HoseNozzleBlockEntity(HOSE_NOZZLE_BE.get(), pos, state);
     }
 
-    static com.lycoris.loconautics.content.hatch.FluidHatchBlockEntity createFluidHatchBE(BlockPos pos, BlockState state) {
-        return new com.lycoris.loconautics.content.hatch.FluidHatchBlockEntity(FLUID_HATCH_BE.get(), pos, state);
+    static com.lycoris.loconautics.content.hatch.NozzleSocketBlockEntity createNozzleSocketBE(BlockPos pos, BlockState state) {
+        return new com.lycoris.loconautics.content.hatch.NozzleSocketBlockEntity(NOZZLE_SOCKET_BE.get(), pos, state);
     }
 
     private LoconauticsRegistries() {

@@ -15,36 +15,36 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 
-public class HatchRenderer extends SafeBlockEntityRenderer<FluidHatchBlockEntity> {
+public class NozzleSocketRenderer extends SafeBlockEntityRenderer<NozzleSocketBlockEntity> {
 
     private static final float OPEN_DEGREES = 105.0f;
 
-    public HatchRenderer(BlockEntityRendererProvider.Context context) {
+    public NozzleSocketRenderer(BlockEntityRendererProvider.Context context) {
     }
 
-    protected PartialModel baseModel(FluidHatchBlockEntity be) {
+    protected PartialModel baseModel(NozzleSocketBlockEntity be) {
         return LoconauticsPartialModels.HATCH_FLUID_BASE;
     }
 
-    protected PartialModel lidModel(FluidHatchBlockEntity be) {
+    protected PartialModel lidModel(NozzleSocketBlockEntity be) {
         return LoconauticsPartialModels.HATCH_FLUID_LID;
     }
 
     @Override
-    protected void renderSafe(FluidHatchBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
+    protected void renderSafe(NozzleSocketBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
                               int light, int overlay) {
         float angle = ease(be.lid.getValue(partialTicks)) * OPEN_DEGREES;
-        Direction facing = be.getBlockState().getValue(FluidHatchBlock.FACING);
+        Direction facing = be.getBlockState().getValue(NozzleSocketBlock.FACING);
 
         ms.pushPose();
         SlantSide slant = be.getBlockState().getValue(SlantSide.SLANT);
         if (slant.isSlanted()) ms.mulPose(SlantFrame.of(slant).partToMount());
         ms.translate(0.0, BoilerAttach.lift(be.getBlockState()), 0.0);
-        if (be.getBlockState().getValue(FluidHatchBlock.RAISED)) {
+        if (be.getBlockState().getValue(NozzleSocketBlock.RAISED)) {
             Direction dome = facing.getOpposite();
-            ms.translate(dome.getStepX() * FluidHatchBlock.BARREL_BULGE,
-                    dome.getStepY() * FluidHatchBlock.BARREL_BULGE,
-                    dome.getStepZ() * FluidHatchBlock.BARREL_BULGE);
+            ms.translate(dome.getStepX() * NozzleSocketBlock.BARREL_BULGE,
+                    dome.getStepY() * NozzleSocketBlock.BARREL_BULGE,
+                    dome.getStepZ() * NozzleSocketBlock.BARREL_BULGE);
         }
 
         SuperByteBuffer base = CachedBuffers.partial(baseModel(be), be.getBlockState());
@@ -53,7 +53,7 @@ public class HatchRenderer extends SafeBlockEntityRenderer<FluidHatchBlockEntity
 
         SuperByteBuffer lid = CachedBuffers.partial(lidModel(be), be.getBlockState());
         orient(lid, facing);
-        int hinge = be.getBlockState().getValue(FluidHatchBlock.LID_HINGE);
+        int hinge = be.getBlockState().getValue(NozzleSocketBlock.LID_HINGE);
         float hingeDeg = hinge * 90.0f + (facing == Direction.SOUTH ? 180.0f : 0.0f);
         if (hingeDeg != 0) {
             lid.center().rotateYDegrees(hingeDeg).uncenter();

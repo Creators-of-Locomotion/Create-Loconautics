@@ -46,7 +46,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-public class FluidHatchBlock extends Block implements IBE<FluidHatchBlockEntity>, IWrenchable, SimpleWaterloggedBlock, OversizeShape {
+public class NozzleSocketBlock extends Block implements IBE<NozzleSocketBlockEntity>, IWrenchable, SimpleWaterloggedBlock, OversizeShape {
 
     public static final EnumProperty<Direction> FACING =
             EnumProperty.create("facing", Direction.class, d -> true);
@@ -79,7 +79,7 @@ public class FluidHatchBlock extends Block implements IBE<FluidHatchBlockEntity>
         }
     }
 
-    public FluidHatchBlock(BlockBehaviour.Properties properties) {
+    public NozzleSocketBlock(BlockBehaviour.Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any()
                 .setValue(FACING, Direction.DOWN).setValue(OPEN, false).setValue(LID_HINGE, 0)
@@ -98,7 +98,7 @@ public class FluidHatchBlock extends Block implements IBE<FluidHatchBlockEntity>
 
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
-        FluidHatchBlockEntity be = getBlockEntity(context.getLevel(), context.getClickedPos());
+        NozzleSocketBlockEntity be = getBlockEntity(context.getLevel(), context.getClickedPos());
         if (be != null && be.isDocked()) {
             return InteractionResult.PASS;
         }
@@ -150,7 +150,7 @@ public class FluidHatchBlock extends Block implements IBE<FluidHatchBlockEntity>
         return face.getAxis().isVertical() ? context.getHorizontalDirection() : Direction.UP;
     }
 
-    // the rotations mirror HatchRenderer, the lid hinge sits on the model's +z edge before they run
+    // the rotations mirror NozzleSocketRenderer, the lid hinge sits on the model's +z edge before they run
     public static Direction hingeSide(Direction facing, int hinge) {
         double h = Math.toRadians(hinge * 90.0 + (facing == Direction.SOUTH ? 180.0 : 0.0));
         double[] v = {Math.sin(h), 0.0, Math.cos(h)};
@@ -236,7 +236,7 @@ public class FluidHatchBlock extends Block implements IBE<FluidHatchBlockEntity>
                                                BlockHitResult hit) {
         boolean open = !state.getValue(OPEN);
         if (!open) {
-            FluidHatchBlockEntity be = getBlockEntity(level, pos);
+            NozzleSocketBlockEntity be = getBlockEntity(level, pos);
             if (be != null && be.isDocked()) {
                 return InteractionResult.CONSUME;
             }
@@ -256,8 +256,8 @@ public class FluidHatchBlock extends Block implements IBE<FluidHatchBlockEntity>
     }
 
     @Override
-    public Class<FluidHatchBlockEntity> getBlockEntityClass() {
-        return FluidHatchBlockEntity.class;
+    public Class<NozzleSocketBlockEntity> getBlockEntityClass() {
+        return NozzleSocketBlockEntity.class;
     }
 
     @Override
@@ -266,7 +266,7 @@ public class FluidHatchBlock extends Block implements IBE<FluidHatchBlockEntity>
     }
 
     @Override
-    public BlockEntityType<? extends FluidHatchBlockEntity> getBlockEntityType() {
-        return LoconauticsRegistries.FLUID_HATCH_BE.get();
+    public BlockEntityType<? extends NozzleSocketBlockEntity> getBlockEntityType() {
+        return LoconauticsRegistries.NOZZLE_SOCKET_BE.get();
     }
 }

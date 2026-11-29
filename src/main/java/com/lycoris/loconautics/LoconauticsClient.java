@@ -104,7 +104,7 @@ import com.lycoris.loconautics.content.ghostwheel.GhostWheelBlock;
 import com.lycoris.loconautics.content.grab.GrabClientHandler;
 import com.lycoris.loconautics.content.grab.GrabCrosshair;
 import com.lycoris.loconautics.content.grab.GrabHandRenderer;
-import com.lycoris.loconautics.content.hatch.HatchRenderer;
+import com.lycoris.loconautics.content.hatch.NozzleSocketRenderer;
 import com.lycoris.loconautics.content.hose.HoseInteractionHandler;
 import com.lycoris.loconautics.content.hose.link.HoseConnectorRenderer;
 import com.lycoris.loconautics.content.hose.nozzle.HoseNozzleRenderer;
@@ -539,8 +539,8 @@ public final class LoconauticsClient {
                 HoseNozzleRenderer::new
         );
         event.registerBlockEntityRenderer(
-                LoconauticsRegistries.FLUID_HATCH_BE.get(),
-                HatchRenderer::new
+                LoconauticsRegistries.NOZZLE_SOCKET_BE.get(),
+                NozzleSocketRenderer::new
         );
         event.registerBlockEntityRenderer(
                 BoilerBlocks.FIREBOX_BE.get(),
