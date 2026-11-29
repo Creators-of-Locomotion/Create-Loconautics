@@ -45,6 +45,11 @@ public final class StationTrackRebind {
     private StationTrackRebind() {
     }
 
+    public static void clear() {
+        PENDING.clear();
+        MOVED.clear();
+    }
+
     // later tracks of an assembly are already out of the graph
     public static void capture(ServerLevel level, BlockPos oldTrack, BlockPos newTrack) {
         MOVED.put(oldTrack.immutable(), newTrack.immutable());

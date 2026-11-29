@@ -32,6 +32,10 @@ final class ConsistTurns {
         MEMORIES.keySet().retainAll(liveSubLevels);
     }
 
+    static void clear() {
+        MEMORIES.clear();
+    }
+
     static Set<UUID> members(SableTrain train) {
         Set<UUID> ids = new HashSet<>(train.consistCache());
         ids.add(train.car().subLevelId());

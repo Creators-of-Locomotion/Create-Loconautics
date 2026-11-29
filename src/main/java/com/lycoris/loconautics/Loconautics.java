@@ -5,11 +5,13 @@ import com.lycoris.loconautics.common.experimental.ExperimentalCondition;
 import com.lycoris.loconautics.common.generated.ColorVariantPack;
 import com.lycoris.loconautics.common.railway.PointOverrides;
 import com.lycoris.loconautics.common.railway.SignalOverrides;
+import com.lycoris.loconautics.common.sable.StationTrackRebind;
 import com.lycoris.loconautics.common.strand.RemovedSubLevels;
 import com.lycoris.loconautics.common.strand.RopeManager;
 import com.lycoris.loconautics.common.strand.StrandKind;
 import com.lycoris.loconautics.common.strand.StrandRemap;
 import com.lycoris.loconautics.common.strand.StrandTrackingSystem;
+import com.lycoris.loconautics.common.train.TrainStatusChat;
 import com.lycoris.loconautics.common.turntable.TurntableRegistry;
 import com.lycoris.loconautics.compat.Mods;
 import com.lycoris.loconautics.compat.cbc.CbcRecoilHandler;
@@ -332,6 +334,9 @@ public final class Loconautics {
         runStopHook("CreateTrainShadow", CreateTrainShadow::clear);
         runStopHook("SableTrainDriver", SableTrainDriver::clearAll);
         runStopHook("TrainResidency", TrainResidency::clear);
+        runStopHook("TrainStatusChat", TrainStatusChat::clear);
+        runStopHook("StationTrackRebind", StationTrackRebind::clear);
+        runStopHook("BufferContactManager", BufferContactManager::clear);
     }
 
     private void runStopHook(String name, Runnable hook) {

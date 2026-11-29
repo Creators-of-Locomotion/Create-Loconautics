@@ -82,6 +82,12 @@ public class TrainStatusChat {
         PENDING.keySet().retainAll(live);
     }
 
+    public static void clear() {
+        STATES.clear();
+        PENDING.clear();
+        PARTIAL_TOLD.clear();
+    }
+
     public static void maneuverDeadEnd(SableTrain train, String destinationName, @Nullable Component why) {
         CcEvents.queue(train, "train_maneuver_dead_end", destinationName);
         SableScheduleRuntime runtime = SableScheduleRuntime.get(train.id());

@@ -27,6 +27,10 @@ public final class BufferContactManager {
         return seen != null && a.getLevel().getGameTime() - seen < ENGAGED_TICKS;
     }
 
+    public static void clear() {
+        ENGAGED.clear();
+    }
+
     public static void watch(ServerSubLevelContainer container) {
         container.addObserver(new Watcher());
     }
@@ -50,6 +54,8 @@ public final class BufferContactManager {
             if ((ticks++ % BufferTuning.SCAN_INTERVAL) != 0) {
                 return;
             }
+            long now = container.getLevel().getGameTime();
+            ENGAGED.values().removeIf(seen -> now - seen >= ENGAGED_TICKS);
             for (Head head : heads) {
                 pair(head, heads);
             }

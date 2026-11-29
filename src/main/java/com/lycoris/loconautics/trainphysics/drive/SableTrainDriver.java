@@ -737,6 +737,7 @@ public final class SableTrainDriver {
         DockGroups.clear();
         DockApproach.clear();
         RailGlue.clearAll();
+        ConsistTurns.clear();
     }
 
     static void clearCrossState(UUID id) {
