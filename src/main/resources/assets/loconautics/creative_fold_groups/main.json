@@ -4,6 +4,7 @@
     "loconautics:creative_fold/analog_controllers",
     "loconautics:creative_fold/dashboards",
     "loconautics:creative_fold/buffers",
+    "loconautics:creative_fold/nozzle_sockets",
     "loconautics:creative_fold/conductors_hats",
     "loconautics:creative_fold/conductors_goggles",
     "loconautics:creative_fold/fireboxes",

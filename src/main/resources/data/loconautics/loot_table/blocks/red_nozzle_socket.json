@@ -11,11 +11,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "loconautics:fluid_hatch_gray"
+          "name": "loconautics:red_nozzle_socket"
         }
       ],
       "rolls": 1.0
     }
   ],
-  "random_sequence": "loconautics:blocks/fluid_hatch_gray"
+  "random_sequence": "loconautics:blocks/red_nozzle_socket"
 }

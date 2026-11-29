@@ -1,6 +1,5 @@
 package com.lycoris.loconautics.content.hatch;
 
-import com.lycoris.loconautics.content.boiler.BoilerShapes;
 import com.lycoris.loconautics.content.boiler.BoilerAttach;
 import com.lycoris.loconautics.content.boiler.slant.SlantFrame;
 import com.lycoris.loconautics.content.boiler.slant.SlantSide;
@@ -22,12 +21,10 @@ public class NozzleSocketRenderer extends SafeBlockEntityRenderer<NozzleSocketBl
     public NozzleSocketRenderer(BlockEntityRendererProvider.Context context) {
     }
 
-    protected PartialModel baseModel(NozzleSocketBlockEntity be) {
-        return LoconauticsPartialModels.HATCH_FLUID_BASE;
-    }
-
-    protected PartialModel lidModel(NozzleSocketBlockEntity be) {
-        return LoconauticsPartialModels.HATCH_FLUID_LID;
+    private static PartialModel baseModel(NozzleSocketBlockEntity be, String color) {
+        boolean powered = be.getLevel() != null && be.getLevel().hasNeighborSignal(be.getBlockPos());
+        return (powered ? LoconauticsPartialModels.SOCKET_BASES_POWERED : LoconauticsPartialModels.SOCKET_BASES)
+                .get(color);
     }
 
     @Override
@@ -47,11 +44,12 @@ public class NozzleSocketRenderer extends SafeBlockEntityRenderer<NozzleSocketBl
                     dome.getStepZ() * NozzleSocketBlock.BARREL_BULGE);
         }
 
-        SuperByteBuffer base = CachedBuffers.partial(baseModel(be), be.getBlockState());
+        String color = ((NozzleSocketBlock) be.getBlockState().getBlock()).colorName();
+        SuperByteBuffer base = CachedBuffers.partial(baseModel(be, color), be.getBlockState());
         orient(base, facing);
         base.light(light).renderInto(ms, buffer.getBuffer(RenderType.cutout()));
 
-        SuperByteBuffer lid = CachedBuffers.partial(lidModel(be), be.getBlockState());
+        SuperByteBuffer lid = CachedBuffers.partial(LoconauticsPartialModels.SOCKET_LIDS.get(color), be.getBlockState());
         orient(lid, facing);
         int hinge = be.getBlockState().getValue(NozzleSocketBlock.LID_HINGE);
         float hingeDeg = hinge * 90.0f + (facing == Direction.SOUTH ? 180.0f : 0.0f);

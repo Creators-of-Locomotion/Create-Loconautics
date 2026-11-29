@@ -1433,6 +1433,90 @@
         "copper",
         "zinc"
       ]
+    },
+    {
+      "path": "assets/loconautics/blockstates/{color}_nozzle_socket.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/hatch/{color}/base.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/hatch/{color}/base_powered.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/hatch/{color}/item.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/hatch/{color}/lid.json"
+    },
+    {
+      "path": "assets/loconautics/models/item/{color}_nozzle_socket.json"
+    },
+    {
+      "path": "data/loconautics/loot_table/blocks/{color}_nozzle_socket.json"
+    },
+    {
+      "path": "assets/loconautics/blockstates/{color}_nozzle_socket.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/hatch/{color}/base.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/hatch/{color}/base_powered.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/hatch/{color}/item.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/hatch/{color}/lid.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/item/{color}_nozzle_socket.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "data/loconautics/loot_table/blocks/{color}_nozzle_socket.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "data/loconautics/recipe/{color}_nozzle_socket_with_dye.json",
+      "parent": "black",
+      "colors": [
+        "white",
+        "red",
+        "light_gray",
+        "gray",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink"
+      ]
     }
   ],
   "tags": [

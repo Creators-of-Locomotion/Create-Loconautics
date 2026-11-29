@@ -228,7 +228,55 @@
     "loconautics:hose_winch": {
       "kind": "analog"
     },
-    "loconautics:fluid_hatch_gray": {
+    "loconautics:white_nozzle_socket": {
+      "kind": "binary"
+    },
+    "loconautics:light_gray_nozzle_socket": {
+      "kind": "binary"
+    },
+    "loconautics:gray_nozzle_socket": {
+      "kind": "binary"
+    },
+    "loconautics:black_nozzle_socket": {
+      "kind": "binary"
+    },
+    "loconautics:brown_nozzle_socket": {
+      "kind": "binary"
+    },
+    "loconautics:red_nozzle_socket": {
+      "kind": "binary"
+    },
+    "loconautics:orange_nozzle_socket": {
+      "kind": "binary"
+    },
+    "loconautics:yellow_nozzle_socket": {
+      "kind": "binary"
+    },
+    "loconautics:lime_nozzle_socket": {
+      "kind": "binary"
+    },
+    "loconautics:green_nozzle_socket": {
+      "kind": "binary"
+    },
+    "loconautics:cyan_nozzle_socket": {
+      "kind": "binary"
+    },
+    "loconautics:light_blue_nozzle_socket": {
+      "kind": "binary"
+    },
+    "loconautics:blue_nozzle_socket": {
+      "kind": "binary"
+    },
+    "loconautics:purple_nozzle_socket": {
+      "kind": "binary"
+    },
+    "loconautics:magenta_nozzle_socket": {
+      "kind": "binary"
+    },
+    "loconautics:pink_nozzle_socket": {
+      "kind": "binary"
+    },
+    "loconautics:industrial_nozzle_socket": {
       "kind": "binary"
     },
     "loconautics:smokestack": {

@@ -1,6 +1,22 @@
 {
   "replace": false,
   "values": [
-    "loconautics:fluid_hatch_gray"
+    "loconautics:white_nozzle_socket",
+    "loconautics:light_gray_nozzle_socket",
+    "loconautics:gray_nozzle_socket",
+    "loconautics:black_nozzle_socket",
+    "loconautics:brown_nozzle_socket",
+    "loconautics:red_nozzle_socket",
+    "loconautics:orange_nozzle_socket",
+    "loconautics:yellow_nozzle_socket",
+    "loconautics:lime_nozzle_socket",
+    "loconautics:green_nozzle_socket",
+    "loconautics:cyan_nozzle_socket",
+    "loconautics:light_blue_nozzle_socket",
+    "loconautics:blue_nozzle_socket",
+    "loconautics:purple_nozzle_socket",
+    "loconautics:magenta_nozzle_socket",
+    "loconautics:pink_nozzle_socket",
+    "loconautics:industrial_nozzle_socket"
   ]
 }

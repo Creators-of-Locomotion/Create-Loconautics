@@ -42,6 +42,7 @@ import com.lycoris.loconautics.content.controls.panel.PanelDriveBus;
 import com.lycoris.loconautics.content.controls.panel.target.PanelSignals;
 import com.lycoris.loconautics.content.controls.panel.target.RedstoneTargets;
 import com.lycoris.loconautics.content.dashboard.DashboardBlocks;
+import com.lycoris.loconautics.content.hatch.NozzleSockets;
 import com.lycoris.loconautics.content.hose.HoseStrandRemap;
 import com.lycoris.loconautics.content.hose.rope.HoseRopeManager;
 import com.lycoris.loconautics.content.hose.spray.HoseSprayLoader;
@@ -141,6 +142,7 @@ public final class Loconautics {
         IndustrialBlocks.init();
         DashboardBlocks.init();
         BufferBlocks.init();
+        NozzleSockets.init();
         SmallEngineBlocks.init();
         ConductorsHats.init();
         ConductorsGoggles.init();

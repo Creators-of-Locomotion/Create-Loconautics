@@ -1,17 +1,39 @@
 package com.lycoris.loconautics.registry;
 
 import com.lycoris.loconautics.LoconauticsConstants;
+import com.lycoris.loconautics.common.experimental.ExperimentalFeature;
 import com.lycoris.loconautics.content.analogcontroller.AnalogControllerBlockEntity;
+import com.lycoris.loconautics.content.analogcontroller.AnalogControllerBlocks;
 import com.lycoris.loconautics.content.analogcontroller.AnalogControllerMenu;
+import com.lycoris.loconautics.content.ball.BallBlock;
+import com.lycoris.loconautics.content.ball.BallBlockEntity;
 import com.lycoris.loconautics.content.bearingaxle.BearingAxleBlock;
 import com.lycoris.loconautics.content.bearingaxle.BearingAxleBlockEntity;
 import com.lycoris.loconautics.content.bearingaxle.BearingAxleMenu;
+import com.lycoris.loconautics.content.boiler.BoilerBlocks;
+import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyMenu;
+import com.lycoris.loconautics.content.buffer.BufferBlocks;
+import com.lycoris.loconautics.content.cerisene.CeriseneBlocks;
+import com.lycoris.loconautics.content.combustion.SmallEngineBlocks;
+import com.lycoris.loconautics.content.conductorshat.ConductorsGoggles;
+import com.lycoris.loconautics.content.conductorshat.ConductorsHats;
 import com.lycoris.loconautics.content.controls.panel.PanelFrequencyMenu;
 import com.lycoris.loconautics.content.controls.panelgauge.GaugeMetric;
+import com.lycoris.loconautics.content.dashboard.DashboardBlocks;
 import com.lycoris.loconautics.content.ghostwheel.GhostWheelBlock;
 import com.lycoris.loconautics.content.brakes.HandbrakeBlock;
+import com.lycoris.loconautics.content.hatch.NozzleSockets;
 import com.lycoris.loconautics.content.headstock.CopycatHeadstockBlock;
 import com.lycoris.loconautics.content.headstock.CopycatHeadstockBlockEntity;
+import com.lycoris.loconautics.content.hose.HoseItem;
+import com.lycoris.loconautics.content.hose.link.HoseConnectorBlock;
+import com.lycoris.loconautics.content.hose.link.HoseConnectorBlockEntity;
+import com.lycoris.loconautics.content.hose.nozzle.HoseNozzleBlock;
+import com.lycoris.loconautics.content.hose.nozzle.HoseNozzleBlockEntity;
+import com.lycoris.loconautics.content.hose.spray.HoseSprayOptions;
+import com.lycoris.loconautics.content.hose.winch.HoseWinchBlock;
+import com.lycoris.loconautics.content.hose.winch.HoseWinchBlockEntity;
+import com.lycoris.loconautics.content.industrial.IndustrialBlocks;
 import com.lycoris.loconautics.content.knuckle.KnuckleBlock;
 import com.lycoris.loconautics.content.knuckle.KnuckleBlockEntity;
 import com.lycoris.loconautics.content.casingpicker.BogeyChoice;
@@ -19,6 +41,8 @@ import com.lycoris.loconautics.content.casingpicker.BogeyItem;
 import com.lycoris.loconautics.content.relocator.CreativeTrainRelocatorItem;
 import com.lycoris.loconautics.content.screwlink.ScrewLinkBlock;
 import com.lycoris.loconautics.content.screwlink.ScrewLinkBlockEntity;
+import com.lycoris.loconautics.content.smokestack.SmokestackBlock;
+import com.lycoris.loconautics.content.smokestack.SmokestackBlockEntity;
 import com.lycoris.loconautics.content.turntablebearing.TurntableBearingBlock;
 import com.lycoris.loconautics.content.turntablebearing.TurntableBearingBlockEntity;
 import com.lycoris.loconautics.content.turntablebearing.TurntablePlateBlock;
@@ -27,14 +51,26 @@ import com.lycoris.loconautics.content.steelcable.SteelCableItem;
 import com.lycoris.loconautics.content.transmission.TransmissionBlock;
 import com.lycoris.loconautics.content.transmission.TransmissionBlockEntity;
 import com.lycoris.loconautics.content.transmission.TransmissionMenu;
+import com.lycoris.loconautics.foundation.smoke.SmokeOptions;
+import com.mojang.serialization.MapCodec;
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.AllItems;
+import dev.simulated_team.simulated.index.SimBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -47,7 +83,6 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class LoconauticsRegistries {
-
     public static final DeferredRegister.Blocks BLOCKS =
             DeferredRegister.createBlocks(LoconauticsConstants.MOD_ID);
 
@@ -55,61 +90,61 @@ public final class LoconauticsRegistries {
             DeferredRegister.createItems(LoconauticsConstants.MOD_ID);
 
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
-            DeferredRegister.create(net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE,
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,
                     LoconauticsConstants.MOD_ID);
 
     public static final DeferredRegister<MenuType<?>> MENUS =
-            DeferredRegister.create(net.minecraft.core.registries.Registries.MENU,
+            DeferredRegister.create(Registries.MENU,
                     LoconauticsConstants.MOD_ID);
 
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
-            DeferredRegister.create(net.minecraft.core.registries.Registries.CREATIVE_MODE_TAB,
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB,
                     LoconauticsConstants.MOD_ID);
 
     public static final DeferredRegister<DataComponentType<?>> DATA_COMPONENTS =
-            DeferredRegister.create(net.minecraft.core.registries.Registries.DATA_COMPONENT_TYPE,
+            DeferredRegister.create(Registries.DATA_COMPONENT_TYPE,
                     LoconauticsConstants.MOD_ID);
 
-    public static final DeferredRegister<net.minecraft.core.particles.ParticleType<?>> PARTICLE_TYPES =
-            DeferredRegister.create(net.minecraft.core.registries.Registries.PARTICLE_TYPE,
+    public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES =
+            DeferredRegister.create(Registries.PARTICLE_TYPE,
                     LoconauticsConstants.MOD_ID);
 
-    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>,
-            net.minecraft.core.particles.ParticleType<com.lycoris.loconautics.content.hose.spray.HoseSprayOptions>>
+    public static final DeferredHolder<ParticleType<?>,
+            ParticleType<HoseSprayOptions>>
             HOSE_WATER_SPRAY = PARTICLE_TYPES.register("hose_water_spray",
-                    () -> new net.minecraft.core.particles.ParticleType<
-                            com.lycoris.loconautics.content.hose.spray.HoseSprayOptions>(false) {
+                    () -> new ParticleType<
+                            HoseSprayOptions>(false) {
                         @Override
-                        public com.mojang.serialization.MapCodec<
-                                com.lycoris.loconautics.content.hose.spray.HoseSprayOptions> codec() {
-                            return com.lycoris.loconautics.content.hose.spray.HoseSprayOptions.codec(this);
+                        public MapCodec<
+                                HoseSprayOptions> codec() {
+                            return HoseSprayOptions.codec(this);
                         }
 
                         @Override
-                        public net.minecraft.network.codec.StreamCodec<
-                                ? super net.minecraft.network.RegistryFriendlyByteBuf,
-                                com.lycoris.loconautics.content.hose.spray.HoseSprayOptions> streamCodec() {
-                            return com.lycoris.loconautics.content.hose.spray.HoseSprayOptions.streamCodec(this);
+                        public StreamCodec<
+                                ? super RegistryFriendlyByteBuf,
+                                HoseSprayOptions> streamCodec() {
+                            return HoseSprayOptions.streamCodec(this);
                         }
                     });
 
-    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>,
-            net.minecraft.core.particles.ParticleType<
-                    com.lycoris.loconautics.foundation.smoke.SmokeOptions>>
+    public static final DeferredHolder<ParticleType<?>,
+            ParticleType<
+                    SmokeOptions>>
             SMOKE = PARTICLE_TYPES.register("smoke",
-                    () -> new net.minecraft.core.particles.ParticleType<
-                            com.lycoris.loconautics.foundation.smoke.SmokeOptions>(false) {
+                    () -> new ParticleType<
+                            SmokeOptions>(false) {
                         @Override
-                        public com.mojang.serialization.MapCodec<
-                                com.lycoris.loconautics.foundation.smoke.SmokeOptions> codec() {
-                            return com.lycoris.loconautics.foundation.smoke.SmokeOptions.codec(this);
+                        public MapCodec<
+                                SmokeOptions> codec() {
+                            return SmokeOptions.codec(this);
                         }
 
                         @Override
-                        public net.minecraft.network.codec.StreamCodec<
-                                ? super net.minecraft.network.RegistryFriendlyByteBuf,
-                                com.lycoris.loconautics.foundation.smoke.SmokeOptions> streamCodec() {
-                            return com.lycoris.loconautics.foundation.smoke.SmokeOptions.streamCodec(this);
+                        public StreamCodec<
+                                ? super RegistryFriendlyByteBuf,
+                                SmokeOptions> streamCodec() {
+                            return SmokeOptions.streamCodec(this);
                         }
                     });
 
@@ -162,11 +197,11 @@ public final class LoconauticsRegistries {
                             .networkSynchronized(BlockPos.STREAM_CODEC)
                             .build());
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.resources.ResourceLocation>>
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>>
             BOUND_BLOCK = DATA_COMPONENTS.register("bound_block", () ->
-                    DataComponentType.<net.minecraft.resources.ResourceLocation>builder()
-                            .persistent(net.minecraft.resources.ResourceLocation.CODEC)
-                            .networkSynchronized(net.minecraft.resources.ResourceLocation.STREAM_CODEC)
+                    DataComponentType.<ResourceLocation>builder()
+                            .persistent(ResourceLocation.CODEC)
+                            .networkSynchronized(ResourceLocation.STREAM_CODEC)
                             .build());
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<BlockPos>>
@@ -187,7 +222,7 @@ public final class LoconauticsRegistries {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AnalogControllerBlockEntity>>
             ANALOG_CONTROLLER_BE =
-            com.lycoris.loconautics.content.analogcontroller.AnalogControllerBlocks.CONTROLLER_BE;
+            AnalogControllerBlocks.CONTROLLER_BE;
 
     public static final DeferredHolder<MenuType<?>, MenuType<AnalogControllerMenu>>
             ANALOG_CONTROLLER_MENU = MENUS.register("analog_controller", () ->
@@ -217,9 +252,9 @@ public final class LoconauticsRegistries {
             BEARING_AXLE_MENU = MENUS.register("bearing_axle", () ->
             IMenuTypeExtension.create(LoconauticsRegistries::createBearingAxleMenu));
 
-    public static final DeferredHolder<MenuType<?>, MenuType<com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyMenu>>
+    public static final DeferredHolder<MenuType<?>, MenuType<BoilerBogeyMenu>>
             BOILER_BOGEY_MENU = MENUS.register("boiler_bogey", () ->
-            IMenuTypeExtension.create((id, inv, buf) -> new com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyMenu(
+            IMenuTypeExtension.create((id, inv, buf) -> new BoilerBogeyMenu(
                     LoconauticsRegistries.BOILER_BOGEY_MENU.get(), id, inv, buf)));
 
     public static final DeferredHolder<MenuType<?>, MenuType<PanelFrequencyMenu>>
@@ -397,8 +432,8 @@ public final class LoconauticsRegistries {
     public static final DeferredHolder<Item, Item> CREATIVE_TRAIN_RELOCATOR =
             ITEMS.register("creative_train_relocator", () -> new CreativeTrainRelocatorItem(new Item.Properties().stacksTo(1)));
 
-    public static final DeferredHolder<Block, com.lycoris.loconautics.content.smokestack.SmokestackBlock> SMOKESTACK =
-            BLOCKS.register("smokestack", () -> new com.lycoris.loconautics.content.smokestack.SmokestackBlock(
+    public static final DeferredHolder<Block, SmokestackBlock> SMOKESTACK =
+            BLOCKS.register("smokestack", () -> new SmokestackBlock(
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .strength(3.5f)
@@ -412,14 +447,14 @@ public final class LoconauticsRegistries {
                     new BlockItem(SMOKESTACK.get(), new Item.Properties().stacksTo(64)));
 
     public static final DeferredHolder<BlockEntityType<?>,
-            BlockEntityType<com.lycoris.loconautics.content.smokestack.SmokestackBlockEntity>>
+            BlockEntityType<SmokestackBlockEntity>>
             SMOKESTACK_BE = BLOCK_ENTITIES.register("smokestack", () ->
             BlockEntityType.Builder
-                    .of(com.lycoris.loconautics.content.smokestack.SmokestackBlockEntity::new, SMOKESTACK.get())
+                    .of(SmokestackBlockEntity::new, SMOKESTACK.get())
                     .build(null));
 
-    public static final DeferredHolder<Block, com.lycoris.loconautics.content.hose.winch.HoseWinchBlock> HOSE_WINCH =
-            BLOCKS.register("hose_winch", () -> new com.lycoris.loconautics.content.hose.winch.HoseWinchBlock(
+    public static final DeferredHolder<Block, HoseWinchBlock> HOSE_WINCH =
+            BLOCKS.register("hose_winch", () -> new HoseWinchBlock(
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .strength(3.5f)
@@ -433,14 +468,14 @@ public final class LoconauticsRegistries {
                     new BlockItem(HOSE_WINCH.get(), new Item.Properties().stacksTo(64)));
 
     public static final DeferredHolder<BlockEntityType<?>,
-            BlockEntityType<com.lycoris.loconautics.content.hose.winch.HoseWinchBlockEntity>>
+            BlockEntityType<HoseWinchBlockEntity>>
             HOSE_WINCH_BE = BLOCK_ENTITIES.register("hose_winch", () ->
             BlockEntityType.Builder
                     .of(LoconauticsRegistries::createHoseWinchBE, HOSE_WINCH.get())
                     .build(null));
 
-    public static final DeferredHolder<Block, com.lycoris.loconautics.content.hose.nozzle.HoseNozzleBlock> HOSE_NOZZLE =
-            BLOCKS.register("hose_nozzle", () -> new com.lycoris.loconautics.content.hose.nozzle.HoseNozzleBlock(
+    public static final DeferredHolder<Block, HoseNozzleBlock> HOSE_NOZZLE =
+            BLOCKS.register("hose_nozzle", () -> new HoseNozzleBlock(
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .strength(3.5f)
@@ -454,14 +489,14 @@ public final class LoconauticsRegistries {
                     new BlockItem(HOSE_NOZZLE.get(), new Item.Properties().stacksTo(64)));
 
     public static final DeferredHolder<BlockEntityType<?>,
-            BlockEntityType<com.lycoris.loconautics.content.hose.nozzle.HoseNozzleBlockEntity>>
+            BlockEntityType<HoseNozzleBlockEntity>>
             HOSE_NOZZLE_BE = BLOCK_ENTITIES.register("hose_nozzle", () ->
             BlockEntityType.Builder
                     .of(LoconauticsRegistries::createHoseNozzleBE, HOSE_NOZZLE.get())
                     .build(null));
 
-    public static final DeferredHolder<Block, com.lycoris.loconautics.content.ball.BallBlock> BALL =
-            BLOCKS.register("ball", () -> new com.lycoris.loconautics.content.ball.BallBlock(
+    public static final DeferredHolder<Block, BallBlock> BALL =
+            BLOCKS.register("ball", () -> new BallBlock(
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.COLOR_RED)
                             .strength(0.5f)
@@ -472,14 +507,14 @@ public final class LoconauticsRegistries {
             ITEMS.register("ball", () -> new BlockItem(BALL.get(), new Item.Properties()));
 
     public static final DeferredHolder<BlockEntityType<?>,
-            BlockEntityType<com.lycoris.loconautics.content.ball.BallBlockEntity>>
+            BlockEntityType<BallBlockEntity>>
             BALL_BE = BLOCK_ENTITIES.register("ball", () ->
             BlockEntityType.Builder
                     .of(LoconauticsRegistries::createBallBE, BALL.get())
                     .build(null));
 
-    public static final DeferredHolder<Block, com.lycoris.loconautics.content.hose.link.HoseConnectorBlock> HOSE_CONNECTOR =
-            BLOCKS.register("hose_connector", () -> new com.lycoris.loconautics.content.hose.link.HoseConnectorBlock(
+    public static final DeferredHolder<Block, HoseConnectorBlock> HOSE_CONNECTOR =
+            BLOCKS.register("hose_connector", () -> new HoseConnectorBlock(
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .strength(3.5f)
@@ -492,151 +527,133 @@ public final class LoconauticsRegistries {
                     new BlockItem(HOSE_CONNECTOR.get(), new Item.Properties().stacksTo(64)));
 
     public static final DeferredHolder<BlockEntityType<?>,
-            BlockEntityType<com.lycoris.loconautics.content.hose.link.HoseConnectorBlockEntity>>
+            BlockEntityType<HoseConnectorBlockEntity>>
             HOSE_CONNECTOR_BE = BLOCK_ENTITIES.register("hose_connector", () ->
             BlockEntityType.Builder
                     .of(LoconauticsRegistries::createHoseConnectorBE, HOSE_CONNECTOR.get())
                     .build(null));
 
-    public static final DeferredHolder<Block, com.lycoris.loconautics.content.hatch.NozzleSocketBlock> NOZZLE_SOCKET =
-            BLOCKS.register("fluid_hatch_gray", () -> new com.lycoris.loconautics.content.hatch.NozzleSocketBlock(
-                    BlockBehaviour.Properties.of()
-                            .mapColor(MapColor.METAL)
-                            .strength(3.5f)
-                            .sound(SoundType.NETHERITE_BLOCK)
-                            .noOcclusion()
-                            .requiresCorrectToolForDrops()
-            ));
-
-    public static final DeferredHolder<Item, BlockItem> NOZZLE_SOCKET_ITEM =
-            ITEMS.register("fluid_hatch_gray", () ->
-                    new BlockItem(NOZZLE_SOCKET.get(), new Item.Properties().stacksTo(64)));
-
-    public static final DeferredHolder<BlockEntityType<?>,
-            BlockEntityType<com.lycoris.loconautics.content.hatch.NozzleSocketBlockEntity>>
-            NOZZLE_SOCKET_BE = BLOCK_ENTITIES.register("fluid_hatch", () ->
-            BlockEntityType.Builder
-                    .of(LoconauticsRegistries::createNozzleSocketBE, NOZZLE_SOCKET.get())
-                    .build(null));
-
-    public static final DeferredHolder<Item, com.lycoris.loconautics.content.hose.HoseItem> HOSE =
+    public static final DeferredHolder<Item, HoseItem> HOSE =
             ITEMS.register("hose", () ->
-                    new com.lycoris.loconautics.content.hose.HoseItem(new Item.Properties().stacksTo(16)));
+                    new HoseItem(new Item.Properties().stacksTo(16)));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab>
             LOCONAUTICS_TAB = CREATIVE_TABS.register("main", () ->
-            net.minecraft.world.item.CreativeModeTab.builder()
-                    .title(net.minecraft.network.chat.Component.translatable("itemGroup.loconautics.main"))
-                    .icon(() -> new net.minecraft.world.item.ItemStack(
-                            com.lycoris.loconautics.content.analogcontroller.AnalogControllerBlocks
+            CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.loconautics.main"))
+                    .icon(() -> new ItemStack(
+                            AnalogControllerBlocks
                                     .CONTROLLER_ITEMS.get(com.lycoris.loconautics.content.analogcontroller
                                             .AnalogControllerBlocks.TAB_COLOR).get()))
                     .displayItems((params, rawOutput) -> {
-                        net.minecraft.world.item.CreativeModeTab.Output output = (stack, visibility) -> {
-                            if (!com.lycoris.loconautics.common.experimental.ExperimentalFeature.disabled(stack.getItem())) {
+                        CreativeModeTab.Output output = (stack, visibility) -> {
+                            if (!ExperimentalFeature.disabled(stack.getItem())) {
                                 rawOutput.accept(stack, visibility);
                             }
                         };
-                        com.lycoris.loconautics.content.analogcontroller.AnalogControllerBlocks.CONTROLLER_ITEMS
-                                .forEach((color, item) -> output.accept(new net.minecraft.world.item.ItemStack(item.get()),
+                        AnalogControllerBlocks.CONTROLLER_ITEMS
+                                .forEach((color, item) -> output.accept(new ItemStack(item.get()),
                                         color == com.lycoris.loconautics.content.analogcontroller
                                                 .AnalogControllerBlocks.TAB_COLOR
-                                                ? net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
-                                                : net.minecraft.world.item.CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
+                                                ? CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
+                                                : CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
 
                         output.accept(BEARING_AXLE_ITEM.get());
                         output.accept(TRANSMISSION_ITEM.get());
 
-                        com.lycoris.loconautics.content.dashboard.DashboardBlocks.DASHBOARD_ITEMS
-                                .forEach((color, item) -> output.accept(new net.minecraft.world.item.ItemStack(item.get()),
-                                        color == com.lycoris.loconautics.content.dashboard.DashboardBlocks.TAB_COLOR
-                                                ? net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
-                                                : net.minecraft.world.item.CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
+                        DashboardBlocks.DASHBOARD_ITEMS
+                                .forEach((color, item) -> output.accept(new ItemStack(item.get()),
+                                        color == DashboardBlocks.TAB_COLOR
+                                                ? CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
+                                                : CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
 
-                        output.accept(com.lycoris.loconautics.content.boiler.BoilerBlocks.LOCOMOTIVE_GAUGE_ITEM.get());
-                        output.accept(com.lycoris.loconautics.content.boiler.BoilerBlocks.VALVE_ITEM.get());
-                        output.accept(com.lycoris.loconautics.content.boiler.BoilerBlocks.GAUGE_BUTTON_ITEM.get());
-                        output.accept(com.lycoris.loconautics.content.boiler.BoilerBlocks.GAUGE_LEVER_ITEM.get());
-                        output.accept(com.lycoris.loconautics.content.boiler.BoilerBlocks.GAUGE_SWITCH_ITEM.get());
+                        output.accept(BoilerBlocks.LOCOMOTIVE_GAUGE_ITEM.get());
+                        output.accept(BoilerBlocks.VALVE_ITEM.get());
+                        output.accept(BoilerBlocks.GAUGE_BUTTON_ITEM.get());
+                        output.accept(BoilerBlocks.GAUGE_LEVER_ITEM.get());
+                        output.accept(BoilerBlocks.GAUGE_SWITCH_ITEM.get());
 
-                        output.accept(com.simibubi.create.AllBlocks.TRACK_STATION.asStack());
-                        output.accept(com.simibubi.create.AllBlocks.TRACK_SIGNAL.asStack());
-                        output.accept(com.simibubi.create.AllBlocks.TRACK_OBSERVER.asStack());
-                        output.accept(com.simibubi.create.AllBlocks.PACKAGE_POSTBOXES
-                                .get(net.minecraft.world.item.DyeColor.RED).asStack());
-                        output.accept(com.simibubi.create.AllBlocks.TRACK.asStack());
-                        output.accept(com.simibubi.create.AllBlocks.RAILWAY_CASING.asStack());
-                        output.accept(com.simibubi.create.AllItems.SCHEDULE.asStack());
+                        output.accept(AllBlocks.TRACK_STATION.asStack());
+                        output.accept(AllBlocks.TRACK_SIGNAL.asStack());
+                        output.accept(AllBlocks.TRACK_OBSERVER.asStack());
+                        output.accept(AllBlocks.PACKAGE_POSTBOXES
+                                .get(DyeColor.RED).asStack());
+                        output.accept(AllBlocks.TRACK.asStack());
+                        output.accept(AllBlocks.RAILWAY_CASING.asStack());
+                        output.accept(AllItems.SCHEDULE.asStack());
 
                         output.accept(HANDBRAKE_ITEM.get());
                         output.accept(TURNTABLE_BEARING_ITEM.get());
 
-                        output.accept(dev.simulated_team.simulated.index.SimBlocks.ROPE_CONNECTOR);
+                        output.accept(SimBlocks.ROPE_CONNECTOR);
                         output.accept(STEEL_CABLE.get());
                         output.accept(COPYCAT_HEADSTOCK_ITEM.get());
                         output.accept(KNUCKLE_ITEM.get());
-                        com.lycoris.loconautics.content.buffer.BufferBlocks.BUFFER_ITEMS
-                                .forEach((color, item) -> output.accept(new net.minecraft.world.item.ItemStack(item.get()),
-                                        color == com.lycoris.loconautics.content.buffer.BufferBlocks.TAB_COLOR
-                                                ? net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
-                                                : net.minecraft.world.item.CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
+                        BufferBlocks.BUFFER_ITEMS
+                                .forEach((color, item) -> output.accept(new ItemStack(item.get()),
+                                        color == BufferBlocks.TAB_COLOR
+                                                ? CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
+                                                : CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
                         output.accept(SCREW_LINK_ITEM.get());
 
                         output.accept(HOSE_WINCH_ITEM.get());
                         output.accept(HOSE.get());
                         output.accept(HOSE_NOZZLE_ITEM.get());
                         output.accept(HOSE_CONNECTOR_ITEM.get());
-                        output.accept(NOZZLE_SOCKET_ITEM.get());
+                        output.accept(NozzleSockets.INDUSTRIAL_ITEM.get());
+                        NozzleSockets.SOCKET_ITEMS
+                                .forEach((color, item) -> output.accept(new ItemStack(item.get()),
+                                        CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
 
-                        com.lycoris.loconautics.content.conductorshat.ConductorsHats.HATS
-                                .forEach((color, item) -> output.accept(new net.minecraft.world.item.ItemStack(item.get()),
-                                        color == com.lycoris.loconautics.content.conductorshat.ConductorsHats.TAB_COLOR
-                                                ? net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
-                                                : net.minecraft.world.item.CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
+                        ConductorsHats.HATS
+                                .forEach((color, item) -> output.accept(new ItemStack(item.get()),
+                                        color == ConductorsHats.TAB_COLOR
+                                                ? CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
+                                                : CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
 
-                        com.lycoris.loconautics.content.conductorshat.ConductorsGoggles.GOGGLES
-                                .forEach((color, item) -> output.accept(new net.minecraft.world.item.ItemStack(item.get()),
-                                        color == com.lycoris.loconautics.content.conductorshat.ConductorsHats.TAB_COLOR
-                                                ? net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
-                                                : net.minecraft.world.item.CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
+                        ConductorsGoggles.GOGGLES
+                                .forEach((color, item) -> output.accept(new ItemStack(item.get()),
+                                        color == ConductorsHats.TAB_COLOR
+                                                ? CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
+                                                : CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
 
                         output.accept(INDUSTRIAL_IRON_SHEET.get());
                         output.accept(INDUSTRIAL_IRON_ROD.get());
-                        output.accept(com.lycoris.loconautics.content.industrial.IndustrialBlocks.PIPE_ITEM.get());
-                        output.accept(com.lycoris.loconautics.content.industrial.IndustrialBlocks.SMART_PIPE_ITEM.get());
-                        output.accept(com.lycoris.loconautics.content.industrial.IndustrialBlocks.PUMP_ITEM.get());
-                        output.accept(com.lycoris.loconautics.content.industrial.IndustrialBlocks.VALVE_ITEM.get());
-                        output.accept(com.lycoris.loconautics.content.industrial.IndustrialBlocks.TANK_ITEM.get());
+                        output.accept(IndustrialBlocks.PIPE_ITEM.get());
+                        output.accept(IndustrialBlocks.SMART_PIPE_ITEM.get());
+                        output.accept(IndustrialBlocks.PUMP_ITEM.get());
+                        output.accept(IndustrialBlocks.VALVE_ITEM.get());
+                        output.accept(IndustrialBlocks.TANK_ITEM.get());
 
                         output.accept(CREATIVE_TRAIN_RELOCATOR.get());
 
-                        com.lycoris.loconautics.content.boiler.BoilerBlocks.forEachFireboxItem((item, inTab) ->
-                                output.accept(new net.minecraft.world.item.ItemStack(item),
+                        BoilerBlocks.forEachFireboxItem((item, inTab) ->
+                                output.accept(new ItemStack(item),
                                         inTab
-                                                ? net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
-                                                : net.minecraft.world.item.CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
-                        com.lycoris.loconautics.content.boiler.BoilerBlocks.forEachBodyItem((item, inTab) ->
-                                output.accept(new net.minecraft.world.item.ItemStack(item),
+                                                ? CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
+                                                : CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
+                        BoilerBlocks.forEachBodyItem((item, inTab) ->
+                                output.accept(new ItemStack(item),
                                         inTab
-                                                ? net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
-                                                : net.minecraft.world.item.CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
+                                                ? CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
+                                                : CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
                         output.accept(SMOKESTACK_ITEM.get());
-                        output.accept(com.lycoris.loconautics.content.boiler.BoilerBlocks.STEAM_TAKEOFF_ITEM.get());
-                        output.accept(com.lycoris.loconautics.content.boiler.BoilerBlocks.SMART_SAFETY_VALVE_ITEM.get());
-                        output.accept(com.lycoris.loconautics.content.boiler.BoilerBlocks.FIREBOX_STOCKER_ITEM.get());
-                        output.accept(com.lycoris.loconautics.content.boiler.BoilerBlocks.BOILER_BOGEY_ITEM.get());
+                        output.accept(BoilerBlocks.STEAM_TAKEOFF_ITEM.get());
+                        output.accept(BoilerBlocks.SMART_SAFETY_VALVE_ITEM.get());
+                        output.accept(BoilerBlocks.FIREBOX_STOCKER_ITEM.get());
+                        output.accept(BoilerBlocks.BOILER_BOGEY_ITEM.get());
                         output.accept(BOILER_TUBES.get());
                         output.accept(VALVE_GEAR.get());
                         output.accept(TRAIN_WHEEL.get());
-                        com.lycoris.loconautics.content.combustion.SmallEngineBlocks.ENGINE_ITEMS
-                                .forEach((color, item) -> output.accept(new net.minecraft.world.item.ItemStack(item.get()),
-                                        color == com.lycoris.loconautics.content.combustion.SmallEngineBlocks.TAB_COLOR
-                                                ? net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
-                                                : net.minecraft.world.item.CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
+                        SmallEngineBlocks.ENGINE_ITEMS
+                                .forEach((color, item) -> output.accept(new ItemStack(item.get()),
+                                        color == SmallEngineBlocks.TAB_COLOR
+                                                ? CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
+                                                : CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
 
-                        output.accept(com.lycoris.loconautics.content.cerisene.CeriseneBlocks.RAW_CERISENE.get());
-                        output.accept(com.lycoris.loconautics.content.cerisene.CeriseneBlocks.CERISENE_BLOCK_ITEM.get());
-                        output.accept(com.lycoris.loconautics.content.cerisene.CeriseneBlocks.CERISENE_BUCKET.get());
+                        output.accept(CeriseneBlocks.RAW_CERISENE.get());
+                        output.accept(CeriseneBlocks.CERISENE_BLOCK_ITEM.get());
+                        output.accept(CeriseneBlocks.CERISENE_BUCKET.get());
                     })
                     .build());
 
@@ -684,24 +701,20 @@ public final class LoconauticsRegistries {
         return new TransmissionMenu(TRANSMISSION_MENU.get(), id, inv, buf);
     }
 
-    static com.lycoris.loconautics.content.hose.winch.HoseWinchBlockEntity createHoseWinchBE(BlockPos pos, BlockState state) {
-        return new com.lycoris.loconautics.content.hose.winch.HoseWinchBlockEntity(HOSE_WINCH_BE.get(), pos, state);
+    static HoseWinchBlockEntity createHoseWinchBE(BlockPos pos, BlockState state) {
+        return new HoseWinchBlockEntity(HOSE_WINCH_BE.get(), pos, state);
     }
 
-    static com.lycoris.loconautics.content.hose.link.HoseConnectorBlockEntity createHoseConnectorBE(BlockPos pos, BlockState state) {
-        return new com.lycoris.loconautics.content.hose.link.HoseConnectorBlockEntity(HOSE_CONNECTOR_BE.get(), pos, state);
+    static HoseConnectorBlockEntity createHoseConnectorBE(BlockPos pos, BlockState state) {
+        return new HoseConnectorBlockEntity(HOSE_CONNECTOR_BE.get(), pos, state);
     }
 
-    static com.lycoris.loconautics.content.ball.BallBlockEntity createBallBE(BlockPos pos, BlockState state) {
-        return new com.lycoris.loconautics.content.ball.BallBlockEntity(BALL_BE.get(), pos, state);
+    static BallBlockEntity createBallBE(BlockPos pos, BlockState state) {
+        return new BallBlockEntity(BALL_BE.get(), pos, state);
     }
 
-    static com.lycoris.loconautics.content.hose.nozzle.HoseNozzleBlockEntity createHoseNozzleBE(BlockPos pos, BlockState state) {
-        return new com.lycoris.loconautics.content.hose.nozzle.HoseNozzleBlockEntity(HOSE_NOZZLE_BE.get(), pos, state);
-    }
-
-    static com.lycoris.loconautics.content.hatch.NozzleSocketBlockEntity createNozzleSocketBE(BlockPos pos, BlockState state) {
-        return new com.lycoris.loconautics.content.hatch.NozzleSocketBlockEntity(NOZZLE_SOCKET_BE.get(), pos, state);
+    static HoseNozzleBlockEntity createHoseNozzleBE(BlockPos pos, BlockState state) {
+        return new HoseNozzleBlockEntity(HOSE_NOZZLE_BE.get(), pos, state);
     }
 
     private LoconauticsRegistries() {

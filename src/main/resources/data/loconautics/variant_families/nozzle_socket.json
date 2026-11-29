@@ -1,0 +1,26 @@
+{
+  "types": [
+    {
+      "name": "block.loconautics.industrial_nozzle_socket",
+      "colors": {
+        "white": "loconautics:white_nozzle_socket",
+        "light_gray": "loconautics:light_gray_nozzle_socket",
+        "gray": "loconautics:gray_nozzle_socket",
+        "black": "loconautics:black_nozzle_socket",
+        "brown": "loconautics:brown_nozzle_socket",
+        "red": "loconautics:red_nozzle_socket",
+        "orange": "loconautics:orange_nozzle_socket",
+        "yellow": "loconautics:yellow_nozzle_socket",
+        "lime": "loconautics:lime_nozzle_socket",
+        "green": "loconautics:green_nozzle_socket",
+        "cyan": "loconautics:cyan_nozzle_socket",
+        "light_blue": "loconautics:light_blue_nozzle_socket",
+        "blue": "loconautics:blue_nozzle_socket",
+        "purple": "loconautics:purple_nozzle_socket",
+        "magenta": "loconautics:magenta_nozzle_socket",
+        "pink": "loconautics:pink_nozzle_socket",
+        "industrial": "loconautics:industrial_nozzle_socket"
+      }
+    }
+  ]
+}

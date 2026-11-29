@@ -2,10 +2,14 @@ package com.lycoris.loconautics.client.ponder;
 
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
+import com.lycoris.loconautics.content.hatch.NozzleSockets;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import net.createmod.ponder.api.registration.PonderPlugin;
 import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.registries.DeferredHolder;
+
+import java.util.stream.Stream;
 
 public class HosePonderPlugin implements PonderPlugin {
 
@@ -38,7 +42,8 @@ public class HosePonderPlugin implements PonderPlugin {
                 .addStoryBoard("hose/connector", HoseScenes::connectorSpeed)
                 .addStoryBoard("hose/relay", HoseScenes::ropeConnector);
 
-        helper.forComponents(LoconauticsConstants.id("fluid_hatch_gray"))
+        helper.forComponents(Stream.concat(NozzleSockets.SOCKETS.values().stream(), Stream.of(NozzleSockets.INDUSTRIAL))
+                        .map(DeferredHolder::getId).toList())
                 .addStoryBoard("hose/socket", HoseScenes::socket)
                 .addStoryBoard("hose/boiler", HoseScenes::boiler)
                 .addStoryBoard("hose/dock", HoseScenes::nozzle);

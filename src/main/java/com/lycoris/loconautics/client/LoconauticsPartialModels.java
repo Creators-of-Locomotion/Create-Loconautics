@@ -5,10 +5,14 @@ import com.lycoris.loconautics.content.controls.panel.PanelGlass;
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.content.controls.panel.style.PanelStyle;
 import com.lycoris.loconautics.content.controls.panel.style.PanelStyles;
+import com.lycoris.loconautics.content.hatch.NozzleSockets;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.minecraft.world.item.DyeColor;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public class LoconauticsPartialModels {
@@ -174,10 +178,21 @@ public class LoconauticsPartialModels {
     public static final PartialModel HOSE_NOZZLE_KNOT =
             PartialModel.of(LoconauticsConstants.id("block/hose/nozzle_knot"));
 
-    public static final PartialModel HATCH_FLUID_BASE =
-            PartialModel.of(LoconauticsConstants.id("block/hatch/fluid_hatch_gray"));
-    public static final PartialModel HATCH_FLUID_LID =
-            PartialModel.of(LoconauticsConstants.id("block/hatch/fluid_hatch_lid_gray"));
+    public static final Map<String, PartialModel> SOCKET_BASES = new LinkedHashMap<>();
+    public static final Map<String, PartialModel> SOCKET_BASES_POWERED = new LinkedHashMap<>();
+    public static final Map<String, PartialModel> SOCKET_LIDS = new LinkedHashMap<>();
+
+    static {
+        List<String> colors = new ArrayList<>();
+        ColorOrder.ORDER.forEach(color -> colors.add(color.getSerializedName()));
+        colors.add(NozzleSockets.INDUSTRIAL_COLOR);
+        for (String color : colors) {
+            String folder = "block/hatch/" + color + "/";
+            SOCKET_BASES.put(color, PartialModel.of(LoconauticsConstants.id(folder + "base")));
+            SOCKET_BASES_POWERED.put(color, PartialModel.of(LoconauticsConstants.id(folder + "base_powered")));
+            SOCKET_LIDS.put(color, PartialModel.of(LoconauticsConstants.id(folder + "lid")));
+        }
+    }
 
     public static final PartialModel FIREBOX_DOOR_LEFT =
             PartialModel.of(LoconauticsConstants.id("block/boiler/firebox/door_left"));

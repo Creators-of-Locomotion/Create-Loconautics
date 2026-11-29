@@ -1,12 +1,12 @@
 package com.lycoris.loconautics.content.hatch;
 
 import net.minecraft.world.level.block.RenderShape;
+import com.lycoris.loconautics.common.DyedBlock;
 import com.lycoris.loconautics.content.boiler.BoilerShapes;
 import com.lycoris.loconautics.content.boiler.BoilerAttach;
 import com.lycoris.loconautics.content.boiler.slant.SlantShapes;
 import com.lycoris.loconautics.content.boiler.slant.SlantSide;
 import com.lycoris.loconautics.foundation.pick.OversizeShape;
-import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
@@ -18,6 +18,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
@@ -36,6 +37,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -46,7 +48,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-public class NozzleSocketBlock extends Block implements IBE<NozzleSocketBlockEntity>, IWrenchable, SimpleWaterloggedBlock, OversizeShape {
+public class NozzleSocketBlock extends Block implements IBE<NozzleSocketBlockEntity>, DyedBlock, IWrenchable, SimpleWaterloggedBlock,
+        OversizeShape {
 
     public static final EnumProperty<Direction> FACING =
             EnumProperty.create("facing", Direction.class, d -> true);
@@ -79,8 +82,21 @@ public class NozzleSocketBlock extends Block implements IBE<NozzleSocketBlockEnt
         }
     }
 
-    public NozzleSocketBlock(BlockBehaviour.Properties properties) {
+    private final String colorName;
+    @Nullable private final DyeColor dye;
+
+    public NozzleSocketBlock(BlockBehaviour.Properties properties, DyeColor dye) {
+        this(properties, dye.getSerializedName(), dye);
+    }
+
+    public NozzleSocketBlock(BlockBehaviour.Properties properties, String colorName) {
+        this(properties, colorName, null);
+    }
+
+    private NozzleSocketBlock(BlockBehaviour.Properties properties, String colorName, @Nullable DyeColor dye) {
         super(properties);
+        this.colorName = colorName;
+        this.dye = dye;
         registerDefaultState(stateDefinition.any()
                 .setValue(FACING, Direction.DOWN).setValue(OPEN, false).setValue(LID_HINGE, 0)
                 .setValue(RAISED, false).setValue(WATERLOGGED, false).setValue(BoilerAttach.LIFTED, false)
@@ -90,6 +106,29 @@ public class NozzleSocketBlock extends Block implements IBE<NozzleSocketBlockEnt
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, OPEN, LID_HINGE, RAISED, WATERLOGGED, BoilerAttach.LIFTED, SlantSide.SLANT);
+    }
+
+    public String colorName() {
+        return colorName;
+    }
+
+    @Override
+    @Nullable
+    public DyeColor getColor() {
+        return dye;
+    }
+
+    @Override
+    public BlockState paintedState(BlockState state, DyeColor dyed) {
+        BlockState painted = NozzleSockets.SOCKETS.get(dyed).get().defaultBlockState();
+        for (Property<?> property : state.getProperties()) {
+            painted = copyValue(painted, state, property);
+        }
+        return painted;
+    }
+
+    private static <T extends Comparable<T>> BlockState copyValue(BlockState to, BlockState from, Property<T> property) {
+        return to.setValue(property, from.getValue(property));
     }
 
     private static boolean onBarrel(BlockGetter level, BlockPos pos, Direction face) {
@@ -228,6 +267,10 @@ public class NozzleSocketBlock extends Block implements IBE<NozzleSocketBlockEnt
         if (AllItems.WRENCH.isIn(stack)) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
+        ItemInteractionResult painted = paint(stack, state, level, pos, player);
+        if (painted != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
+            return painted;
+        }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
     }
 
@@ -267,6 +310,6 @@ public class NozzleSocketBlock extends Block implements IBE<NozzleSocketBlockEnt
 
     @Override
     public BlockEntityType<? extends NozzleSocketBlockEntity> getBlockEntityType() {
-        return LoconauticsRegistries.NOZZLE_SOCKET_BE.get();
+        return NozzleSockets.SOCKET_BE.get();
     }
 }
