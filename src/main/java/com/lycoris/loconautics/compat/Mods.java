@@ -9,7 +9,6 @@ public enum Mods {
     CREATE_PROPULSION("createpropulsion"),
     CREATE_RAILWAYS_NAVIGATOR("createrailwaysnavigator"),
     CURIOS("curios"),
-    HULLSTEEL("hullsteel"),
     IRIS("iris"),
     RAILWAYS("railways");
 

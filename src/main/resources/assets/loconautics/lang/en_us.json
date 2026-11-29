@@ -1172,7 +1172,7 @@
   "loconautics.configuration.track.rerail.autoRerailMaxSpeed.tooltip": "Maximum speed at which a train can begin rerailing automatically.",
   "loconautics.configuration.hatch": "Hatches",
   "loconautics.configuration.hatch.injectorTankCapacity": "Water Tank Capacity (mB)",
-  "loconautics.configuration.hatch.injectorTankCapacity.tooltip": "Water storage capacity of fluid hatches and supported Hullsteel sockets, in millibuckets.",
+  "loconautics.configuration.hatch.injectorTankCapacity.tooltip": "Water storage capacity of fluid hatches, in millibuckets.",
   "loconautics.configuration.blocks.analog_controller.decayTicks.tooltip": "Ticks between steps toward zero throttle when the controller is unattended, unlocked and free of schedule control.",
   "loconautics.configuration.blocks.transmission.suImpact.tooltip": "Stress Units used by a Transmission per RPM of output speed.",
   "loconautics.configuration.items.steel_cable.maxRange.tooltip": "Maximum distance in blocks between two ends of a Steel Cable.",

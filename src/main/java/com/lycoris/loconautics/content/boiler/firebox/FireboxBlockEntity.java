@@ -1,7 +1,6 @@
 package com.lycoris.loconautics.content.boiler.firebox;
 
 
-import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.common.strand.StrandTemplates;
 import com.lycoris.loconautics.common.signal.SignalSpeed;
 import com.lycoris.loconautics.config.LoconauticsConfig;
@@ -31,7 +30,6 @@ import com.lycoris.loconautics.content.boiler.barrel.BoilerBarrelBlockEntity;
 import com.lycoris.loconautics.content.boiler.safetyvalve.SafetyValveBlockEntity;
 import com.lycoris.loconautics.content.boiler.safetyvalve.SmartSafetyValveBlockEntity;
 import com.lycoris.loconautics.content.boiler.steamtakeoff.SteamTakeoffBlockEntity;
-import com.lycoris.loconautics.content.hatch.HullsteelSocketBridge;
 import com.lycoris.loconautics.content.smokestack.SmokestackBlock;
 import com.lycoris.loconautics.content.smokestack.SmokestackBlockEntity;
 import com.lycoris.loconautics.foundation.LoconauticsLang;
@@ -757,9 +755,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     @Nullable
     private BoilerWaterSource socket() {
         if (structure == null || structure.injectorPos() == null) return null;
-        BlockEntity be = level.getBlockEntity(structure.injectorPos());
-        if (be instanceof BoilerWaterSource socket) return socket;
-        return be == null ? null : HullsteelSocketBridge.waterSource(be);
+        return level.getBlockEntity(structure.injectorPos()) instanceof BoilerWaterSource socket ? socket : null;
     }
 
     @Nullable

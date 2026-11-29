@@ -40,7 +40,6 @@ import com.lycoris.loconautics.content.controls.panel.PanelDriveBus;
 import com.lycoris.loconautics.content.controls.panel.target.PanelSignals;
 import com.lycoris.loconautics.content.controls.panel.target.RedstoneTargets;
 import com.lycoris.loconautics.content.dashboard.DashboardBlocks;
-import com.lycoris.loconautics.content.hatch.HullsteelSocketBridge;
 import com.lycoris.loconautics.content.hose.HoseStrandRemap;
 import com.lycoris.loconautics.content.hose.rope.HoseRopeManager;
 import com.lycoris.loconautics.content.hose.spray.HoseSprayLoader;
@@ -194,9 +193,6 @@ public final class Loconautics {
                 Capabilities.ItemHandler.BLOCK,
                 BoilerBlocks.FIREBOX_STOCKER_BE.get(),
                 (be, side) -> be.isPrimary() ? be.inputHandler() : null);
-        if (Mods.HULLSTEEL.isLoaded()) {
-            HullsteelSocketBridge.registerCapabilities(event);
-        }
         if (Mods.COMPUTERCRAFT.isLoaded()) {
             LoconauticsCCPlugin.onRegisterCapabilities(event);
         }
@@ -227,9 +223,6 @@ public final class Loconautics {
         SmokestackPlacement.init();
         LoconauticsStress.register();
         event.enqueueWork(ConductorsGoggles::registerWearing);
-        if (Mods.HULLSTEEL.isLoaded()) {
-            HullsteelSocketBridge.install();
-        }
         if (Mods.COMPUTERCRAFT.isLoaded()) {
             LoconauticsCCPlugin.install();
         }
