@@ -8,6 +8,7 @@
 - Curved track no longer renders twice after you build more track nearby.
 - Smoke and steam no longer get stuck in the air after unfreezing the game tick.
 - Panel switches, levers and buttons can link to a nozzle socket.
+- A wrench rotates hose connectors and empty rope connectors instead of breaking them.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.

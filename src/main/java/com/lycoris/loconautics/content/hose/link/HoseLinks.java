@@ -140,14 +140,6 @@ public final class HoseLinks {
         return end instanceof HoseLinkEndpoint endpoint ? endpoint.linkSink() : null;
     }
 
-    public static boolean hasAnyStrand(BlockEntity be) {
-        if (!(be instanceof SmartBlockEntity sbe)) {
-            return false;
-        }
-        SteelCableHolderBehaviour holder = sbe.getBehaviour(SteelCableHolderBehaviour.TYPE);
-        return holder != null && !holder.attachedStrandIds().isEmpty();
-    }
-
     private static boolean isEndA(ServerLevel level, SteelCableStrand strand, BlockEntity current) {
         SubLevel sub = Sable.HELPER.getContaining(level, current.getBlockPos());
         UUID subId = sub == null ? null : sub.getUniqueId();

@@ -83,16 +83,14 @@ public class HoseConnectorBlock extends Block implements IBE<HoseConnectorBlockE
 
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
-        if (!(context.getLevel() instanceof ServerLevel level)) {
-            return InteractionResult.SUCCESS;
+        if (context.getLevel() instanceof ServerLevel level) {
+            BlockPos pos = context.getClickedPos();
+            ServerPlayer player = context.getPlayer() instanceof ServerPlayer sp ? sp : null;
+            if (level.getBlockEntity(pos) != null && HoseLinks.detachNewest(level, level.getBlockEntity(pos), player)) {
+                return InteractionResult.SUCCESS;
+            }
         }
-        BlockPos pos = context.getClickedPos();
-        ServerPlayer player = context.getPlayer() instanceof ServerPlayer sp ? sp : null;
-        if (level.getBlockEntity(pos) != null && HoseLinks.detachNewest(level, level.getBlockEntity(pos), player)) {
-            return InteractionResult.SUCCESS;
-        }
-        level.destroyBlock(pos, player == null || !player.isCreative());
-        return InteractionResult.SUCCESS;
+        return IWrenchable.super.onWrenched(state, context);
     }
 
     @Override

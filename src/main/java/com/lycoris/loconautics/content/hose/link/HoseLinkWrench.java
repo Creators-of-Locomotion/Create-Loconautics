@@ -30,10 +30,7 @@ public final class HoseLinkWrench {
         }
         ServerPlayer player = event.getEntity() instanceof ServerPlayer sp ? sp : null;
         if (!HoseLinks.detachNewest(level, be, player)) {
-            if (HoseLinks.hasAnyStrand(be)) {
-                return;
-            }
-            level.destroyBlock(event.getPos(), !event.getEntity().isCreative());
+            return;
         }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
