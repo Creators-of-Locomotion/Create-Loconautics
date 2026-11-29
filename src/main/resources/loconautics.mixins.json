@@ -140,6 +140,7 @@
     "client.track.TrackVisualCullingMixin",
     "client.creativetab.CreativeTabBannerMixin",
     "client.creativetab.CreativeTabScrollRowMixin",
+    "client.creativetab.CreativeTabFoldMixin",
     "client.sprite.SpriteContentsTickerMixin",
     "client.sprite.SpriteTickerPauseMixin",
     "client.link.LinkRendererPanelMixin",

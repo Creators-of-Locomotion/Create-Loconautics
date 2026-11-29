@@ -32,22 +32,40 @@ public final class CreativeSections {
     }
 
     public static List<ItemStack> layout(List<ItemStack> items) {
+        List<List<ItemStack>> covers = new ArrayList<>(items.size());
+        for (ItemStack stack : items) {
+            covers.add(List.of(stack));
+        }
+        return layout(items, covers);
+    }
+
+    // a folded slot stands for every stack it hides, so it still anchors its section
+    public static List<ItemStack> layout(List<ItemStack> shown, List<List<ItemStack>> covers) {
         for (CreativeSection section : ALL) {
             section.place(-1);
         }
-        List<ItemStack> laid = new ArrayList<>(items.size() + ROW_SIZE * (ALL.size() + 1));
+        List<ItemStack> laid = new ArrayList<>(shown.size() + ROW_SIZE * (ALL.size() + 1));
         pad(laid, ROW_SIZE);
-        for (ItemStack stack : items) {
+        for (int i = 0; i < shown.size(); i++) {
             for (CreativeSection section : ALL) {
-                if (section.row() < 0 && stack.is(section.first())) {
+                if (section.row() < 0 && anyIs(covers.get(i), section.first())) {
                     pad(laid, (ROW_SIZE - laid.size() % ROW_SIZE) % ROW_SIZE);
                     section.place(laid.size() / ROW_SIZE);
                     pad(laid, ROW_SIZE);
                 }
             }
-            laid.add(stack);
+            laid.add(shown.get(i));
         }
         return laid;
+    }
+
+    private static boolean anyIs(List<ItemStack> stacks, Item item) {
+        for (ItemStack stack : stacks) {
+            if (stack.is(item)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void pad(List<ItemStack> list, int count) {

@@ -53,6 +53,8 @@ import com.lycoris.loconautics.client.connected.ConnectedVariantModelLoader;
 import com.lycoris.loconautics.client.copycat.CopycatBedLoader;
 import com.lycoris.loconautics.client.copycat.CopycatBoxesLoader;
 import com.lycoris.loconautics.client.gui.CreateConfigRedirect;
+import com.lycoris.loconautics.client.creativetab.CreativeFold;
+import com.lycoris.loconautics.client.creativetab.CreativeFoldLoader;
 import com.lycoris.loconautics.client.hold.HoldGuiSkins;
 import com.lycoris.loconautics.client.paletteswap.PaletteSwapSource;
 import com.lycoris.loconautics.client.ponder.BoilerPonderPlugin;
@@ -196,8 +198,10 @@ public final class LoconauticsClient {
         modBus.addListener(this::onRegisterClientExtensions);
         modBus.addListener(this::onRegisterBlockColors);
         modBus.addListener(this::onAddPackFinders);
-        modBus.addListener((RegisterClientReloadListenersEvent event) ->
-                event.registerReloadListener(HoldGuiSkins.INSTANCE));
+        modBus.addListener((RegisterClientReloadListenersEvent event) -> {
+            event.registerReloadListener(HoldGuiSkins.INSTANCE);
+            event.registerReloadListener(new CreativeFoldLoader());
+        });
 
         NeoForge.EVENT_BUS.addListener(this::onRegisterClientCommands);
         NeoForge.EVENT_BUS.addListener(LoconauticsConfigScreen::onScreenInit);
@@ -727,5 +731,6 @@ public final class LoconauticsClient {
         DebugLinesClient.clear();
         ScrollMenuHandler.forceClose();
         AnalogControllerClientHandler.clear();
+        CreativeFold.clearOpen();
     }
 }

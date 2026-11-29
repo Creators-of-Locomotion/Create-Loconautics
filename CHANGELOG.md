@@ -10,6 +10,7 @@
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.
+- Colored blocks share one slot in the creative tab, right click it to see every color.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.
