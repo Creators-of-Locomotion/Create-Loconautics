@@ -1333,7 +1333,7 @@ public final class SableScheduleRuntime implements PostalState {
         TrackGraphLocation loc = path.target();
 
         RailCarriage rail = leadRail();
-        // a plate leg targets the edge the parked train is already standing on, driving off it is the one thing it must not do
+        // a route that loops back onto the start edge targets the edge the parked train stands on, driving off it is the one thing it must not do
         if (!leftStartEdge) {
             if (path.hop() == null && onTargetEdge(loc)) {
                 drive(controller);
@@ -1386,10 +1386,6 @@ public final class SableScheduleRuntime implements PostalState {
 
         driveUnderCurveCap(controller);
         reportNextJunction(rail);
-
-        if (remaining <= ARRIVE_RADIUS && path.hop() == null) {
-            arrive(controller, false);
-        }
     }
 
     // the knuckles met on the way in, so the nose now sits at the far end of the joined consist
