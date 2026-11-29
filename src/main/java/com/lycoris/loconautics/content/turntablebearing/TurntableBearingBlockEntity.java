@@ -26,6 +26,7 @@ import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import dev.ryanhcode.sable.api.block.BlockEntitySubLevelActor;
 import dev.ryanhcode.sable.api.physics.PhysicsPipeline;
+import dev.ryanhcode.sable.api.schematic.SubLevelSchematicSerializationContext;
 import dev.ryanhcode.sable.api.physics.constraint.RotaryConstraintConfiguration;
 import dev.ryanhcode.sable.api.physics.constraint.RotaryConstraintHandle;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
@@ -665,13 +666,35 @@ public class TurntableBearingBlockEntity extends KineticBlockEntity
         if (!clientPacket) {
             signals.write(compound);
         }
-        if (subLevelID != null) {
-            compound.putUUID("SubLevelID", subLevelID);
-        }
-        if (platePos != null) {
-            compound.put("TurntablePlate", NbtUtils.writeBlockPos(platePos));
-        }
+        writePlateLink(compound);
         AssemblyException.write(compound, registries, lastException);
+    }
+
+    @Override
+    public void writeSafe(CompoundTag compound, HolderLookup.Provider registries) {
+        super.writeSafe(compound, registries);
+        motion.write(compound);
+        compound.putFloat("SpeedOverride", speedOverride);
+        if (SubLevelSchematicSerializationContext.getCurrentContext() != null) {
+            writePlateLink(compound);
+        }
+    }
+
+    private void writePlateLink(CompoundTag compound) {
+        UUID id = subLevelID;
+        BlockPos plate = platePos;
+        SubLevelSchematicSerializationContext context = SubLevelSchematicSerializationContext.getCurrentContext();
+        if (id != null && context != null) {
+            SubLevelSchematicSerializationContext.SchematicMapping mapping = context.getMapping(id);
+            id = mapping == null ? null : mapping.newUUID();
+            plate = mapping == null || plate == null ? null : mapping.transform().apply(plate);
+        }
+        if (id != null) {
+            compound.putUUID("SubLevelID", id);
+        }
+        if (plate != null) {
+            compound.put("TurntablePlate", NbtUtils.writeBlockPos(plate));
+        }
     }
 
     @Override
@@ -683,7 +706,10 @@ public class TurntableBearingBlockEntity extends KineticBlockEntity
             signals.read(compound);
         }
         if (compound.hasUUID("SubLevelID")) {
-            setSubLevelID(compound.getUUID("SubLevelID"));
+            UUID id = compound.getUUID("SubLevelID");
+            SubLevelSchematicSerializationContext context = SubLevelSchematicSerializationContext.getCurrentContext();
+            SubLevelSchematicSerializationContext.SchematicMapping mapping = context == null ? null : context.getMapping(id);
+            setSubLevelID(mapping == null ? id : mapping.newUUID());
         }
         if (compound.contains("TurntablePlate")) {
             setPlatePos(NbtUtils.readBlockPos(compound, "TurntablePlate").orElse(null));
