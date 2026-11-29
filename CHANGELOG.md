@@ -12,6 +12,7 @@
 - Panel parts copied with a schematic drive the copy instead of the original.
 - Steel cables and hoses survive schematic prints, the schematicannon charges one item each.
 - A turntable printed together with its plate turns the new plate, not the old one.
+- Taking a schedule back no longer leaves the train braked.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.

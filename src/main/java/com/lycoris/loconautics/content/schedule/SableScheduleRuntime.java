@@ -231,7 +231,10 @@ public final class SableScheduleRuntime implements PostalState {
     }
 
     public static void clear(UUID trainId) {
-        RUNTIMES.remove(trainId);
+        SableScheduleRuntime removed = RUNTIMES.remove(trainId);
+        if (removed != null && removed.train != null) {
+            removed.release();
+        }
         ConsistNose.forget(SableTrainRegistry.get(trainId));
     }
 

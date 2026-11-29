@@ -208,7 +208,6 @@ public final class RailDebug {
         }
         UUID key = SableScheduleRuntime.consistKey(selected);
         SableScheduleRuntime.clear(key);
-        releaseHold(key);
         return scheduleOk(player, "schedule cleared");
     }
 
