@@ -35,6 +35,10 @@ public final class RailDebug {
         return SELECTED.get(player.getUUID());
     }
 
+    public static UUID selectedTrain(ServerPlayer player) {
+        return selectedOf(player);
+    }
+
     public static void addBranches(LiteralArgumentBuilder<CommandSourceStack> root) {
         root
                 .then(Commands.literal("derail")

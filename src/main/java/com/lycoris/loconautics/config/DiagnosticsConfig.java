@@ -13,7 +13,8 @@ public final class DiagnosticsConfig {
 
     public enum Channel {
         FORCE("force", false),
-        FORCE_LINES("forceLines", false);
+        FORCE_LINES("forceLines", false),
+        SCHEDULE("schedule", false);
 
         private final String key;
         private final boolean alwaysOn;
@@ -30,6 +31,10 @@ public final class DiagnosticsConfig {
 
         public boolean enabled() {
             return (alwaysOn || value.get()) && debugOutput();
+        }
+
+        public boolean value() {
+            return value.get();
         }
 
         public boolean toggle() {

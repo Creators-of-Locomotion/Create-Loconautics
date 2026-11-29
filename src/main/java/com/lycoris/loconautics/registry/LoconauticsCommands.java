@@ -4,6 +4,7 @@ import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.config.command.ConfigCommand;
 import com.lycoris.loconautics.content.bearingaxle.AxleDebugCommand;
 import com.lycoris.loconautics.content.knuckle.KnuckleTuning;
+import com.lycoris.loconautics.content.schedule.debug.ScheduleTraceCommand;
 import com.lycoris.loconautics.content.trainlookup.commands.FindCommand;
 import com.lycoris.loconautics.content.trainlookup.commands.HistoryCommand;
 import com.lycoris.loconautics.content.trainlookup.commands.LostCommand;
@@ -34,6 +35,7 @@ public final class LoconauticsCommands {
         LiteralArgumentBuilder<CommandSourceStack> debug = Commands.literal("dbgloco")
                 .requires(source -> source.hasPermission(DEBUG_PERMISSION));
         RailDebug.addBranches(debug);
+        ScheduleTraceCommand.addBranch(debug);
         com.lycoris.loconautics.trainphysics.debug.SpawnCartCommand.addBranch(debug);
         TeleportDebug.addBranch(debug);
         KnuckleTuning.addBranch(debug);

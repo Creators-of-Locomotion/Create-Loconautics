@@ -1699,6 +1699,10 @@ public final class SableScheduleRuntime implements PostalState {
                 + " speed=" + String.format(java.util.Locale.ROOT, "%.3f", train.speed()) + " " + conditionText();
     }
 
+    public String debugState() {
+        return stateText();
+    }
+
     private String conditionText() {
         StringBuilder text = new StringBuilder("conditions=[");
         for (int i = 0; i < conditionProgress.size(); i++) {
