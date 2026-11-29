@@ -122,7 +122,7 @@ public final class SableScheduleRuntime implements PostalState {
 
     private SableTrain train;
     private AnalogControllerBlockEntity controller;
-    private int powerLimit = -1;
+    private float throttle = -1.0f;
     private SchedulePath path;
     private boolean parked;
     private int terminalSense;
@@ -720,12 +720,16 @@ public final class SableScheduleRuntime implements PostalState {
         return schedule.entries.get(currentEntry).instruction;
     }
 
-    public void setPowerLimit(int power) {
-        powerLimit = power;
+    public void setThrottle(float fraction) {
+        throttle = fraction;
     }
 
-    public int maxPower() {
-        return controller == null ? maxNotches : controller.getMaxPower();
+    private int throttleNotches(int max) {
+        if (throttle < 0.0f) {
+            return max;
+        }
+        int notches = Math.round(throttle * max);
+        return throttle > 0.0f ? Math.max(1, notches) : notches;
     }
 
     private int currentPower() {
@@ -762,7 +766,7 @@ public final class SableScheduleRuntime implements PostalState {
         tag.putString("Phase", state.name());
         tag.putBoolean("Running", !paused);
         tag.putBoolean("Completed", completed);
-        tag.putInt("Limit", powerLimit);
+        tag.putFloat("Throttle", throttle);
         tag.putInt("LeverSign", leverKnown ? leverSign : 0);
         if (departedFrom != null) {
             tag.putUUID("DepartedFrom", departedFrom);
@@ -795,7 +799,7 @@ public final class SableScheduleRuntime implements PostalState {
         state = phaseOf(tag.getString("Phase"));
         paused = tag.contains("Running") && !tag.getBoolean("Running");
         completed = tag.getBoolean("Completed");
-        powerLimit = tag.contains("Limit") ? tag.getInt("Limit") : -1;
+        throttle = tag.contains("Throttle") ? tag.getFloat("Throttle") : -1.0f;
         int savedLever = tag.getInt("LeverSign");
         if (savedLever != 0) {
             leverSign = savedLever;
@@ -1572,7 +1576,7 @@ public final class SableScheduleRuntime implements PostalState {
             train.setTargetSpeed(direction * ghostCruiseSpeed());
             return;
         }
-        int magnitude = powerLimit < 0 ? controller.getMaxPower() : powerLimit;
+        int magnitude = throttleNotches(controller.getMaxPower());
         if (maneuver) {
             magnitude = Math.max(1, (int) (magnitude * maneuverScale()));
         }
@@ -1585,9 +1589,9 @@ public final class SableScheduleRuntime implements PostalState {
             top = TrainPropulsion.bearingAxleCapBpt();
         }
         if (maxNotches <= 0) {
-            return top * maneuverScale();
+            return top * (throttle < 0.0f ? 1.0 : throttle) * maneuverScale();
         }
-        int magnitude = powerLimit < 0 ? maxNotches : powerLimit;
+        int magnitude = throttleNotches(maxNotches);
         int notches = maneuver ? Math.max(1, (int) (magnitude * maneuverScale())) : magnitude;
         return top * notches / maxNotches;
     }

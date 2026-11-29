@@ -31,8 +31,7 @@ public class ChangeThrottleInstruction extends ScheduleInstruction {
 	@Override
 	@Nullable
 	public SchedulePath start(SableScheduleRuntime runtime, Level level) {
-		int notches = Math.round(getThrottle() * runtime.maxPower());
-		runtime.setPowerLimit(getThrottle() > 0.0f ? Math.max(1, notches) : notches);
+		runtime.setThrottle(getThrottle());
 		return finishInstant(runtime);
 	}
 
