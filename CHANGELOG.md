@@ -17,6 +17,7 @@
 - Heavy trains start braking earlier for red signals.
 - A schedule ending on a waypoint brakes the train to a stop.
 - Throttle cards keep their percent on trains that were far away.
+- Fold hints stay hidden while you hold an item, like normal tooltips.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.

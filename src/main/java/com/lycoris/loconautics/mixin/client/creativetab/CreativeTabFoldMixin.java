@@ -172,7 +172,7 @@ public abstract class CreativeTabFoldMixin {
         CreativeFold fold = loconautics$active();
         FoldSlot hovered = fold == null ? null : loconautics$faceAt(fold, mouseX, mouseY);
         original.call(self, graphics, mouseX, mouseY);
-        if (hovered == null) {
+        if (hovered == null || !self.getMenu().getCarried().isEmpty()) {
             return;
         }
         Font font = Minecraft.getInstance().font;
