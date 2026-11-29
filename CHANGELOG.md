@@ -15,6 +15,7 @@
 - Taking a schedule back no longer leaves the train braked.
 - Resuming a schedule from CC leaves for the next stop.
 - Heavy trains start braking earlier for red signals.
+- A schedule ending on a waypoint brakes the train to a stop.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.

@@ -2022,7 +2022,6 @@ public final class SableScheduleRuntime implements PostalState {
     private void finish(AnalogControllerBlockEntity controller) {
         paused = true;
         completed = true;
-        train.setSpeed(0.0);
         train.setTargetSpeed(0.0);
         train.setScheduleHold(true);
         clearRoute();
