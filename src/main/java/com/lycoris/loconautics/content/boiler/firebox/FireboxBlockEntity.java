@@ -79,6 +79,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
@@ -137,7 +138,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
                 }
             };
 
-    private final BoilerWaterSource tankSource = new TankSource();
+    private final TankSource tankSource = new TankSource();
 
     private final Map<BlockPos, Integer> trackedBarrels = new HashMap<>();
 
@@ -438,6 +439,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         boolean burning = consumeFuel();
         boolean watered = drawWater();
         refillTank();
+        tankSource.balance();
 
         tickStateMachine(burning, watered);
         if (tickPressure(burning && watered, watered)) return;
@@ -1115,7 +1117,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         dispBogeyDemand = bogeyDemand();
         dispFire = lastBurning ? masterFraction() : 0f;
         dispNoStack = structure != null && !structure.hasStack();
-        dispWaterCapacity = structure == null ? 0 : structure.waterCapacity();
+        dispWaterCapacity = injector == null ? 0 : injector.getWaterCapacity();
         dispSizeLevels = structure == null ? 0 : structure.sizeLevels();
         dispFireLevels = structure == null ? 0 : structure.fireLevels(fireGrade());
         dispLevel = structure == null ? 0 : structure.level(fireGrade());
@@ -1735,19 +1737,89 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
 
         @Override
         public int getWaterAmount() {
-            return waterTank.getFluidAmount();
+            int amount = waterTank.getFluidAmount();
+            for (IFluidHandler tank : linkedTanks()) amount += waterIn(tank);
+            return amount;
         }
 
         @Override
         public int getWaterCapacity() {
-            return waterTank.getCapacity();
+            int capacity = waterTank.getCapacity();
+            for (IFluidHandler tank : linkedTanks()) capacity += waterRoom(tank);
+            return capacity;
         }
 
         @Override
         public int drawWater(int millibuckets) {
             if (millibuckets <= 0) return 0;
-            return waterTank.drain(millibuckets,
-                    IFluidHandler.FluidAction.EXECUTE).getAmount();
+            int drawn = waterTank.drain(millibuckets, IFluidHandler.FluidAction.EXECUTE).getAmount();
+            for (IFluidHandler tank : linkedTanks()) {
+                if (drawn >= millibuckets) break;
+                drawn += tank.drain(new FluidStack(Fluids.WATER, millibuckets - drawn),
+                        IFluidHandler.FluidAction.EXECUTE).getAmount();
+            }
+            return drawn;
+        }
+
+        void balance() {
+            List<IFluidHandler> tanks = linkedTanks();
+            if (tanks.isEmpty()) return;
+            long total = getWaterAmount();
+            long capacity = getWaterCapacity();
+            if (capacity <= 0) return;
+
+            int pool = waterTank.getFluidAmount();
+            int[] targets = new int[tanks.size()];
+            for (int i = 0; i < tanks.size(); i++) {
+                IFluidHandler tank = tanks.get(i);
+                targets[i] = (int) (total * waterRoom(tank) / capacity);
+                int excess = waterIn(tank) - targets[i];
+                if (excess > 0) {
+                    pool += tank.drain(new FluidStack(Fluids.WATER, excess), IFluidHandler.FluidAction.EXECUTE)
+                            .getAmount();
+                }
+            }
+            for (int i = 0; i < tanks.size() && pool > 0; i++) {
+                IFluidHandler tank = tanks.get(i);
+                int missing = Math.min(pool, targets[i] - waterIn(tank));
+                if (missing > 0) {
+                    pool -= tank.fill(new FluidStack(Fluids.WATER, missing), IFluidHandler.FluidAction.EXECUTE);
+                }
+            }
+            int kept = Math.min(pool, waterTank.getCapacity());
+            waterTank.setFluid(kept > 0 ? new FluidStack(Fluids.WATER, kept) : FluidStack.EMPTY);
+            for (int i = 0; i < tanks.size() && pool > kept; i++) {
+                pool -= tanks.get(i).fill(new FluidStack(Fluids.WATER, pool - kept),
+                        IFluidHandler.FluidAction.EXECUTE);
+            }
+        }
+
+        private static int waterIn(IFluidHandler tank) {
+            int amount = 0;
+            for (int i = 0; i < tank.getTanks(); i++) {
+                FluidStack fluid = tank.getFluidInTank(i);
+                if (fluid.getFluid() == Fluids.WATER) amount += fluid.getAmount();
+            }
+            return amount;
+        }
+
+        private static int waterRoom(IFluidHandler tank) {
+            int room = 0;
+            for (int i = 0; i < tank.getTanks(); i++) {
+                FluidStack fluid = tank.getFluidInTank(i);
+                if (fluid.isEmpty() || fluid.getFluid() == Fluids.WATER) room += tank.getTankCapacity(i);
+            }
+            return room;
+        }
+
+        private List<IFluidHandler> linkedTanks() {
+            if (structure == null || structure.tankPositions().isEmpty()) return List.of();
+            List<IFluidHandler> tanks = new ArrayList<>();
+            for (BlockPos pos : structure.tankPositions()) {
+                IFluidHandler tank = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, null);
+                if (tank != null) tanks.add(tank);
+            }
+            return tanks;
         }
 
         @Override

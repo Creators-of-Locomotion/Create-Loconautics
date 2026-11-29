@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.industrial;
 
+import com.lycoris.loconautics.content.boiler.BoilerTankGuard;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.foundation.blockEntity.ComparatorUtil;
@@ -34,6 +35,7 @@ public class IndustrialTankBlockEntity extends SmartBlockEntity implements IHave
 
     private final SmartFluidTank tank;
     private final IFluidHandler handler = new HandlerView();
+    private final BoilerTankGuard boilerGuard = new BoilerTankGuard();
 
     private BlockPos controller;
     private int size = 1;
@@ -54,6 +56,8 @@ public class IndustrialTankBlockEntity extends SmartBlockEntity implements IHave
     public IndustrialTankBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
         tank = new SmartFluidTank(cellCapacity(), this::onFluidChanged);
+        tank.setValidator(stack -> boilerGuard.accepts(level, stack,
+                () -> TankMultiblock.collect(level, List.of(worldPosition), Set.of()).cells()));
     }
 
     public static int cellCapacity() {

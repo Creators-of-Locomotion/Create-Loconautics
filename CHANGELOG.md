@@ -18,6 +18,7 @@
 - Colored blocks share one slot in the creative tab, right click it to see every color.
 - Nozzle sockets come in all 16 colors, craft one with a dye to recolor it.
 - Dashboards hold two items like an item frame, sneak right click takes one out.
+- Fluid tanks touching a boiler or firebox join its water supply and only take water.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.

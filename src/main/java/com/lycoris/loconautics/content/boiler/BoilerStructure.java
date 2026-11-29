@@ -15,6 +15,7 @@ public record BoilerStructure(
         @Nullable BlockPos takeoffPos,
         @Nullable BlockPos safetyValvePos,
         List<BlockPos> connectorPositions,
+        List<BlockPos> tankPositions,
         float fireboxHeat,
         float boilerCapacity,
         int waterCapacity
@@ -70,7 +71,7 @@ public record BoilerStructure(
     }
 
     public boolean hasWaterInlet() {
-        return injectorPos != null || !connectorPositions.isEmpty();
+        return injectorPos != null || !connectorPositions.isEmpty() || !tankPositions.isEmpty();
     }
 
     public boolean hasTakeoff() {

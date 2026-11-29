@@ -8,15 +8,19 @@ import com.lycoris.loconautics.content.boiler.slant.SlantPlacement;
 import com.lycoris.loconautics.content.boiler.slant.SlantSide;
 import com.lycoris.loconautics.content.boiler.steamtakeoff.SteamTakeoffBlock;
 import com.lycoris.loconautics.content.hose.link.HoseConnectorBlock;
+import com.lycoris.loconautics.content.industrial.IndustrialTankBlockEntity;
+import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
@@ -109,6 +113,7 @@ public final class BoilerMultiblockValidator {
                 attached[TAKEOFF],
                 attached[VALVE],
                 scanConnectors(level, bodies),
+                scanTanks(level, fireboxes, bodies),
                 fireboxHeat,
                 boilerCapacity,
                 waterCapacity
@@ -167,6 +172,24 @@ public final class BoilerMultiblockValidator {
             max = Math.max(max, at);
         }
         return max - min + 1;
+    }
+
+    private static List<BlockPos> scanTanks(Level level, Set<BlockPos> fireboxes, List<BlockPos> bodies) {
+        Set<BlockPos> found = new LinkedHashSet<>();
+        for (BlockPos part : fireboxes) addTanksAround(level, part, found);
+        for (BlockPos part : bodies) addTanksAround(level, part, found);
+        return List.copyOf(found);
+    }
+
+    private static void addTanksAround(Level level, BlockPos part, Set<BlockPos> found) {
+        for (Direction dir : Direction.values()) {
+            BlockEntity be = level.getBlockEntity(part.relative(dir));
+            if (be instanceof FluidTankBlockEntity tank) {
+                found.add(tank.getController());
+            } else if (be instanceof IndustrialTankBlockEntity tank) {
+                found.add(tank.getControllerPos());
+            }
+        }
     }
 
     private static List<BlockPos> scanConnectors(Level level, List<BlockPos> bodies) {
