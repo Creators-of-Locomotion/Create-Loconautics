@@ -39,8 +39,14 @@ public final class PaletteSwap {
 
     public static NativeImage recolor(NativeImage source, int[][] fromRamp, int[][] toRamp, Knobs knobs,
                                       List<List<Integer>> ignore) {
+        return recolor(source, fromRamp, toRamp, knobs, ignore, false);
+    }
+
+    public static NativeImage recolor(NativeImage source, int[][] fromRamp, int[][] toRamp, Knobs knobs,
+                                      List<List<Integer>> ignore, boolean steps) {
         List<Integer> shades = findShades(source, fromRamp, ignore);
-        Map<Integer, Integer> mapping = shadeMap(shades, toRamp, knobs);
+        Map<Integer, Integer> mapping = steps && shades.size() == toRamp.length
+                ? stepMap(shades, toRamp) : shadeMap(shades, toRamp, knobs);
         NativeImage out = new NativeImage(NativeImage.Format.RGBA, source.getWidth(), source.getHeight(), false);
         for (int y = 0; y < source.getHeight(); y++) {
             for (int x = 0; x < source.getWidth(); x++) {
@@ -103,6 +109,15 @@ public final class PaletteSwap {
             double[] rgb = hsvToRgb(target[0], saturation, value);
             mapping.put(shades.get(i), pack((int) Math.rint(rgb[0] * 255), (int) Math.rint(rgb[1] * 255),
                     (int) Math.rint(rgb[2] * 255)));
+        }
+        return mapping;
+    }
+
+    // the darkest shade takes the first step of the ramp, the next shade the next step, and so on
+    static Map<Integer, Integer> stepMap(List<Integer> shades, int[][] ramp) {
+        Map<Integer, Integer> mapping = new HashMap<>();
+        for (int i = 0; i < shades.size(); i++) {
+            mapping.put(shades.get(i), pack(ramp[i][0], ramp[i][1], ramp[i][2]));
         }
         return mapping;
     }

@@ -23,12 +23,14 @@ import net.neoforged.api.distmarker.OnlyIn;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @OnlyIn(Dist.CLIENT)
 public record PaletteSwapSource(ResourceLocation source, String from, String target, List<String> colors,
                                 double keep, double sat, double gamma,
-                                List<List<Integer>> ignore) implements SpriteSource {
+                                List<List<Integer>> ignore, Map<String, List<List<Integer>>> ramps,
+                                boolean steps) implements SpriteSource {
 
     public static final String COLOR_TOKEN = "{color}";
     public static final ResourceLocation ID = LoconauticsConstants.id("palette_swap");
@@ -42,7 +44,10 @@ public record PaletteSwapSource(ResourceLocation source, String from, String tar
             Codec.DOUBLE.optionalFieldOf("keep", PaletteSwap.Knobs.DEFAULT.keep()).forGetter(PaletteSwapSource::keep),
             Codec.DOUBLE.optionalFieldOf("sat", PaletteSwap.Knobs.DEFAULT.sat()).forGetter(PaletteSwapSource::sat),
             Codec.DOUBLE.optionalFieldOf("gamma", PaletteSwap.Knobs.DEFAULT.gamma()).forGetter(PaletteSwapSource::gamma),
-            Codec.INT.listOf().listOf().optionalFieldOf("ignore", List.of()).forGetter(PaletteSwapSource::ignore)
+            Codec.INT.listOf().listOf().optionalFieldOf("ignore", List.of()).forGetter(PaletteSwapSource::ignore),
+            Codec.unboundedMap(Codec.STRING, Codec.INT.listOf().listOf())
+                    .optionalFieldOf("ramps", Map.of()).forGetter(PaletteSwapSource::ramps),
+            Codec.BOOL.optionalFieldOf("steps", false).forGetter(PaletteSwapSource::steps)
     ).apply(instance, PaletteSwapSource::new));
 
     public static final SpriteSourceType TYPE = new SpriteSourceType(CODEC);
@@ -71,19 +76,30 @@ public record PaletteSwapSource(ResourceLocation source, String from, String tar
             return;
         }
         PaletteColors palette = PaletteColors.load(manager);
-        PaletteColors.Color origin = palette.get(from);
+        PaletteColors.Color origin = ownRamp(palette.get(from));
         if (origin == null) {
             LoconauticsConstants.LOGGER.warn("[PaletteSwap] no color named {} to swap from, {} skipped", from, source);
             return;
         }
         PaletteSwap.Knobs knobs = new PaletteSwap.Knobs(keep, sat, gamma);
-        for (PaletteColors.Color color : palette.pick(colors)) {
-            if (color.name().equals(from)) {
+        for (PaletteColors.Color picked : palette.pick(colors)) {
+            if (picked.name().equals(from)) {
                 continue;
             }
+            PaletteColors.Color color = ownRamp(picked);
             ResourceLocation id = ResourceLocation.parse(target.replace(COLOR_TOKEN, color.name()));
-            output.add(id, loader -> swapped(resource.get(), origin, color, knobs, ignore, id));
+            output.add(id, loader -> swapped(resource.get(), origin, color, knobs, ignore, steps, id));
         }
+    }
+
+    private PaletteColors.Color ownRamp(PaletteColors.Color color) {
+        List<List<Integer>> own = color == null ? null : ramps.get(color.name());
+        if (own == null) {
+            return color;
+        }
+        int[][] ramp = own.stream().map(shade -> shade.stream().mapToInt(Integer::intValue).toArray())
+                .toArray(int[][]::new);
+        return new PaletteColors.Color(color.name(), ramp);
     }
 
     @Override
@@ -100,10 +116,10 @@ public record PaletteSwapSource(ResourceLocation source, String from, String tar
     }
 
     private static SpriteContents swapped(Resource resource, PaletteColors.Color origin, PaletteColors.Color color,
-                                          PaletteSwap.Knobs knobs, List<List<Integer>> ignore,
+                                          PaletteSwap.Knobs knobs, List<List<Integer>> ignore, boolean steps,
                                           ResourceLocation id) {
         try (InputStream stream = resource.open(); NativeImage image = NativeImage.read(stream)) {
-            NativeImage out = PaletteSwap.recolor(image, origin.ramp(), color.ramp(), knobs, ignore);
+            NativeImage out = PaletteSwap.recolor(image, origin.ramp(), color.ramp(), knobs, ignore, steps);
             return new SpriteContents(id, new FrameSize(out.getWidth(), out.getHeight()), out, ResourceMetadata.EMPTY);
         } catch (IOException e) {
             throw new IllegalStateException("could not read palette swap source for " + id, e);
