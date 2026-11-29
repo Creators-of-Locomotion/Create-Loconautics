@@ -2037,7 +2037,7 @@ public final class SableScheduleRuntime implements PostalState {
 
     private boolean brakeForRed(AnalogControllerBlockEntity controller, double gap) {
         double v = Math.abs(train.speed());
-        double brakingDist = (v * v) / (2.0 * StationLanding.DECELERATION);
+        double brakingDist = (v * v) / (2.0 * StationLanding.decelerationFor(train));
         double engageAt = Math.max(BRAKE_MIN_RANGE, 1.2 * brakingDist);
         if (gap > engageAt) {
             return false;

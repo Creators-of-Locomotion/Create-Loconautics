@@ -14,6 +14,7 @@
 - A turntable printed together with its plate turns the new plate, not the old one.
 - Taking a schedule back no longer leaves the train braked.
 - Resuming a schedule from CC leaves for the next stop.
+- Heavy trains start braking earlier for red signals.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.
