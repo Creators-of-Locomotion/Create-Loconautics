@@ -2,6 +2,7 @@ package com.lycoris.loconautics.common.strand;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
@@ -16,6 +17,8 @@ public interface StrandTemplateKind {
 
     @Nullable
     StrandTemplateState stateOf(BlockEntity be);
+
+    ItemStack cost(BlockEntity self, CompoundTag record);
 
     default boolean farMayLackRecord() {
         return false;

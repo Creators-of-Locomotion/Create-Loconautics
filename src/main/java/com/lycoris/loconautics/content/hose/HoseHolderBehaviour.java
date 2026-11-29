@@ -2,6 +2,7 @@ package com.lycoris.loconautics.content.hose;
 
 import com.lycoris.loconautics.common.strand.SingleStrandAttachment;
 import com.lycoris.loconautics.common.strand.StrandTemplateState;
+import com.simibubi.create.content.schematics.requirement.ItemRequirement;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -79,6 +80,21 @@ public class HoseHolderBehaviour extends BlockEntityBehaviour implements SingleS
         super.write(nbt, registries, clientPacket);
         writeAttachedStrand(nbt);
         templateState.write(nbt, blockEntity, attachedStrandId == null ? List.of() : List.of(attachedStrandId));
+    }
+
+    @Override
+    public boolean isSafeNBT() {
+        return true;
+    }
+
+    @Override
+    public void writeSafe(CompoundTag nbt, HolderLookup.Provider registries) {
+        templateState.write(nbt, blockEntity, attachedStrandId == null ? List.of() : List.of(attachedStrandId));
+    }
+
+    @Override
+    public ItemRequirement getRequiredItems() {
+        return templateState.requiredItems(blockEntity);
     }
 
     @Override

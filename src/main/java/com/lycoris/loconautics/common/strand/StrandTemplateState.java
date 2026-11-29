@@ -1,11 +1,13 @@
 package com.lycoris.loconautics.common.strand;
 
+import com.simibubi.create.content.schematics.requirement.ItemRequirement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,7 +20,7 @@ public final class StrandTemplateState {
 
     private static final String RECORDS = "StrandRecords";
     private static final String PENDING = "StrandPending";
-    private static final int GIVE_UP_TICKS = 200;
+    private static final int GIVE_UP_TICKS = 6000;
 
     private final StrandTemplateKind kind;
     private final List<CompoundTag> records = new ArrayList<>();
@@ -62,6 +64,17 @@ public final class StrandTemplateState {
         records.clear();
         waited = 0;
         return true;
+    }
+
+    public ItemRequirement requiredItems(BlockEntity be) {
+        List<ItemStack> stacks = new ArrayList<>();
+        for (CompoundTag record : pending) {
+            ItemStack cost = kind.cost(be, record);
+            if (!cost.isEmpty()) {
+                stacks.add(cost);
+            }
+        }
+        return stacks.isEmpty() ? ItemRequirement.NONE : new ItemRequirement(ItemRequirement.ItemUseType.CONSUME, stacks);
     }
 
     public boolean hasPending(UUID id) {

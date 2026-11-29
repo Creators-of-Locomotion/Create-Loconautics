@@ -2,6 +2,7 @@ package com.lycoris.loconautics.content.steelcable;
 
 import com.lycoris.loconautics.common.strand.StrandAttachmentStore;
 import com.lycoris.loconautics.common.strand.StrandTemplateState;
+import com.simibubi.create.content.schematics.requirement.ItemRequirement;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -84,6 +85,21 @@ public class SteelCableHolderBehaviour extends BlockEntityBehaviour
         }
         nbt.put("AttachedStrands", list);
         templateState.write(nbt, blockEntity, attached);
+    }
+
+    @Override
+    public boolean isSafeNBT() {
+        return true;
+    }
+
+    @Override
+    public void writeSafe(CompoundTag nbt, HolderLookup.Provider registries) {
+        templateState.write(nbt, blockEntity, attached);
+    }
+
+    @Override
+    public ItemRequirement getRequiredItems() {
+        return templateState.requiredItems(blockEntity);
     }
 
     @Override

@@ -3,6 +3,7 @@ package com.lycoris.loconautics.content.steelcable;
 import com.lycoris.loconautics.common.strand.StrandTemplateKind;
 import com.lycoris.loconautics.common.strand.StrandTemplateState;
 import com.lycoris.loconautics.common.strand.StrandTemplates;
+import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -10,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
@@ -63,6 +65,16 @@ public final class SteelCableTemplateKind implements StrandTemplateKind {
         holderSelf.onStrandAttached(strand);
         holderFar.onStrandAttached(strand);
         return true;
+    }
+
+    @Override
+    public ItemStack cost(BlockEntity self, CompoundTag record) {
+        CompoundTag data = record.getCompound("Data");
+        if (!data.getBoolean("SelfIsA")) {
+            return ItemStack.EMPTY;
+        }
+        return new ItemStack(SteelCableType.get(ResourceLocation.parse(data.getString("Type"))).carriesFluid()
+                ? LoconauticsRegistries.HOSE.get() : LoconauticsRegistries.STEEL_CABLE.get());
     }
 
     @Nullable
