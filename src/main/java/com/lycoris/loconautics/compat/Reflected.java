@@ -3,6 +3,7 @@ package com.lycoris.loconautics.compat;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +15,7 @@ import java.util.Map;
 public final class Reflected {
 
     private static final Map<String, Optional<Method>> METHODS = new ConcurrentHashMap<>();
+    private static final Map<String, Optional<Field>> FIELDS = new ConcurrentHashMap<>();
 
     private Reflected() {
     }
@@ -80,6 +82,24 @@ public final class Reflected {
     @Nullable
     public static Double number(@Nullable Object target, String name) {
         return call(target, name) instanceof Number value ? value.doubleValue() : null;
+    }
+
+    public static boolean setStatic(@Nullable Class<?> type, String name, Object value) {
+        if (type == null) return false;
+        Field found = FIELDS.computeIfAbsent(type.getName() + "#" + name, key -> {
+            try {
+                return Optional.of(type.getField(name));
+            } catch (NoSuchFieldException missing) {
+                return Optional.empty();
+            }
+        }).orElse(null);
+        if (found == null) return false;
+        try {
+            found.set(null, value);
+            return true;
+        } catch (IllegalAccessException closed) {
+            return false;
+        }
     }
 
     @Nullable
