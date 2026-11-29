@@ -980,6 +980,7 @@ public final class SableScheduleRuntime implements PostalState {
             chime = null;
         }
         if (paused || completed || schedule == null || schedule.entries.isEmpty()) {
+            exit(paused ? "paused" : completed ? "completed" : "no schedule");
             if (controller != null && controller.isScheduleControlled()) {
                 controller.clearScheduleControl();
             }
@@ -991,6 +992,7 @@ public final class SableScheduleRuntime implements PostalState {
             maxNotches = controller.getMaxPower();
         }
         if (playerAtControls(train)) {
+            exit("player at controls");
             paused = true;
             if (controller != null) {
                 controller.clearScheduleControl();
@@ -1003,6 +1005,7 @@ public final class SableScheduleRuntime implements PostalState {
             return;
         }
         if (train.isDerailed() || train.isPhysics()) {
+            exit(train.isDerailed() ? "derailed" : "physics");
             command(controller, 0);
             if (state == State.IN_TRANSIT) {
                 quietReplan = true;
@@ -1014,16 +1017,19 @@ public final class SableScheduleRuntime implements PostalState {
         if (!train.isGhost()) {
             ScheduleReadiness.Result ready = ScheduleReadiness.check(subLevelOf(train), controller, train.id());
             if (!ready.ok() && NO_DRIVER.equals(ready.reasonKey()) && handOff()) {
+                exit("hand off");
                 return;
             }
             int grace = ready.ok() ? 0 : graceTicks(ready.reasonKey());
             transientTicks = grace > 0 && ready.reasonKey().equals(transientReason) ? transientTicks + 1 : 0;
             transientReason = grace > 0 ? ready.reasonKey() : null;
             if (!ready.ok() && (grace == 0 || transientTicks >= grace)) {
+                exit("hold " + ready.reasonKey());
                 hold(controller, ready.reasonKey());
                 return;
             }
             if (grace > 0) {
+                exit("grace " + ready.reasonKey());
                 train.setTargetSpeed(0.0);
                 return;
             }
@@ -1034,6 +1040,7 @@ public final class SableScheduleRuntime implements PostalState {
             TrainStatusChat.successfulNavigation(train);
         }
         if (cooldown > 0) {
+            exit("cooldown");
             cooldown--;
             if (!released && controller != null && !creeping) {
                 controller.setScheduleTargetPower(0);
@@ -1041,6 +1048,7 @@ public final class SableScheduleRuntime implements PostalState {
             return;
         }
 
+        exit("run");
         switch (state) {
             case PRE_TRANSIT -> tickPreTransit(controller);
             case IN_TRANSIT -> tickInTransit(controller);
@@ -1122,6 +1130,7 @@ public final class SableScheduleRuntime implements PostalState {
         train.setScheduleHold(true);
         needsReplan = true;
         if (!reason.equals(heldReason)) {
+            traceEvent("hold " + reason);
             heldReason = reason;
             LoconauticsConstants.LOGGER.info("[schedule] {} holding, {}", shortId(train.id()), reason);
             TrainStatusChat.cannotContinue(train,
@@ -1165,7 +1174,13 @@ public final class SableScheduleRuntime implements PostalState {
         ConsistNose.pinCab(train);
         path = instruction.start(this, train.level());
         if (path != null && noseAgainstLanding(instruction)) {
+            traceEvent("instr refused, nose against landing");
             path = null;
+        }
+        if (ScheduleTrace.recording()) {
+            traceEvent("instr " + instruction.getId() + " start " + (path == null ? "no path" : "path station="
+                    + (path.station() == null ? "none" : path.station().name)) + " cooldown=" + cooldown
+                    + " waitingHere=" + waitingHere + " quiet=" + quiet);
         }
         needsReplan = false;
         // a waiting step keeps its hold, letting go for one tick brakes the whole consist
@@ -1704,6 +1719,19 @@ public final class SableScheduleRuntime implements PostalState {
         return stateText();
     }
 
+    private void traceEvent(String line) {
+        if (ScheduleTrace.recording()) {
+            ScheduleTrace.event(train.id(), line + " state=" + state + " entry=" + currentEntry + " ghost=" + train.isGhost());
+        }
+    }
+
+    private void exit(String reason) {
+        if (ScheduleTrace.recording()) {
+            ScheduleTrace.step(train.id(), "exit " + reason + " " + state,
+                    "exit " + reason + " " + state + " entry=" + currentEntry + " ghost=" + train.isGhost());
+        }
+    }
+
     public void enter(State next, String why) {
         if (ScheduleTrace.recording() && state != next) {
             ScheduleTrace.event(train.id(), "state " + state + " to " + next + " " + why + " entry=" + currentEntry);
@@ -1895,6 +1923,7 @@ public final class SableScheduleRuntime implements PostalState {
     }
 
     private void arrive(AnalogControllerBlockEntity controller, boolean stopped) {
+        traceEvent("arrive stopped=" + stopped + " station=" + stationName());
         if (reversalStop()) {
             turnAround(controller);
             return;
@@ -1952,6 +1981,7 @@ public final class SableScheduleRuntime implements PostalState {
     }
 
     private void depart(AnalogControllerBlockEntity controller) {
+        traceEvent("depart");
         GlobalStation leaving = path != null && path.station() != null ? path.station() : train.atStation();
         departedFrom = leaving == null ? null : leaving.id;
         train.setScheduleHold(false);
