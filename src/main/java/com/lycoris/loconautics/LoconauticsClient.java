@@ -1,6 +1,7 @@
 package com.lycoris.loconautics;
 
 import com.lycoris.loconautics.client.BoilerSeamPreview;
+import com.lycoris.loconautics.client.ConductorHats;
 import com.lycoris.loconautics.client.LoconauticsPartialModels;
 import com.lycoris.loconautics.client.LoconauticsSpriteShifts;
 import com.lycoris.loconautics.client.StationParkingFlagClient;
@@ -732,5 +733,6 @@ public final class LoconauticsClient {
         ScrollMenuHandler.forceClose();
         AnalogControllerClientHandler.clear();
         CreativeFold.clearOpen();
+        ConductorHats.clear();
     }
 }

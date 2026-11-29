@@ -18,6 +18,10 @@ public final class ConductorHats {
 
     private ConductorHats() {}
 
+    public static void clear() {
+        DRIVERS.clear();
+    }
+
     private static final Map<UUID, Set<BlockPos>> DRIVERS = new HashMap<>();
 
     public static void setDriver(UUID subLevelId, BlockPos pos, boolean driving) {
