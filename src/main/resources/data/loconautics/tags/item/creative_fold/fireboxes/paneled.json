@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "loconautics:white_paneled_firebox",
+    "loconautics:light_gray_paneled_firebox",
+    "loconautics:gray_paneled_firebox",
+    "loconautics:black_paneled_firebox",
+    "loconautics:brown_paneled_firebox",
+    "loconautics:red_paneled_firebox",
+    "loconautics:orange_paneled_firebox",
+    "loconautics:yellow_paneled_firebox",
+    "loconautics:lime_paneled_firebox",
+    "loconautics:green_paneled_firebox",
+    "loconautics:cyan_paneled_firebox",
+    "loconautics:light_blue_paneled_firebox",
+    "loconautics:blue_paneled_firebox",
+    "loconautics:purple_paneled_firebox",
+    "loconautics:magenta_paneled_firebox",
+    "loconautics:pink_paneled_firebox",
+    "loconautics:industrial_paneled_firebox",
+    "loconautics:andesite_paneled_firebox",
+    "loconautics:brass_paneled_firebox",
+    "loconautics:copper_paneled_firebox",
+    "loconautics:zinc_paneled_firebox"
+  ]
+}

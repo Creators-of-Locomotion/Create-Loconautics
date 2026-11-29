@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "loconautics:white_slatted_boiler_body",
+    "loconautics:light_gray_slatted_boiler_body",
+    "loconautics:gray_slatted_boiler_body",
+    "loconautics:black_slatted_boiler_body",
+    "loconautics:brown_slatted_boiler_body",
+    "loconautics:red_slatted_boiler_body",
+    "loconautics:orange_slatted_boiler_body",
+    "loconautics:yellow_slatted_boiler_body",
+    "loconautics:lime_slatted_boiler_body",
+    "loconautics:green_slatted_boiler_body",
+    "loconautics:cyan_slatted_boiler_body",
+    "loconautics:light_blue_slatted_boiler_body",
+    "loconautics:blue_slatted_boiler_body",
+    "loconautics:purple_slatted_boiler_body",
+    "loconautics:magenta_slatted_boiler_body",
+    "loconautics:pink_slatted_boiler_body",
+    "loconautics:industrial_slatted_boiler_body",
+    "loconautics:andesite_slatted_boiler_body",
+    "loconautics:brass_slatted_boiler_body",
+    "loconautics:copper_slatted_boiler_body",
+    "loconautics:zinc_slatted_boiler_body"
+  ]
+}

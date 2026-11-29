@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.client.creativetab;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
@@ -24,32 +25,35 @@ public final class CreativeFoldLoader extends SimpleJsonResourceReloadListener {
     private static final Gson GSON = new Gson();
     private static final String DIRECTORY = "creative_fold_groups";
 
-    private static volatile Map<ResourceLocation, List<TagKey<Item>>> folds = Map.of();
+    private static volatile Map<ResourceLocation, List<Group>> folds = Map.of();
+
+    public record Group(TagKey<Item> tag, List<TagKey<Item>> subs) {
+    }
 
     public CreativeFoldLoader() {
         super(GSON, DIRECTORY);
     }
 
-    public static List<TagKey<Item>> foldsFor(ResourceLocation tab) {
+    public static List<Group> foldsFor(ResourceLocation tab) {
         return folds.getOrDefault(tab, List.of());
     }
 
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager,
                          ProfilerFiller profiler) {
-        Map<ResourceLocation, List<TagKey<Item>>> byTab = new LinkedHashMap<>();
+        Map<ResourceLocation, List<Group>> byTab = new LinkedHashMap<>();
         for (var entry : files.entrySet()) {
             try {
                 JsonObject root = GsonHelper.convertToJsonObject(entry.getValue(), "root");
                 ResourceLocation tab = ResourceLocation.parse(GsonHelper.getAsString(root, "tab"));
-                List<TagKey<Item>> tags = new ArrayList<>();
+                List<Group> groups = new ArrayList<>();
                 for (JsonElement element : GsonHelper.getAsJsonArray(root, "tags")) {
-                    tags.add(TagKey.create(Registries.ITEM, ResourceLocation.parse(GsonHelper.convertToString(element, "tags"))));
+                    groups.add(group(element));
                 }
-                List<TagKey<Item>> merged = byTab.computeIfAbsent(tab, k -> new ArrayList<>());
-                for (TagKey<Item> tag : tags) {
-                    if (!merged.contains(tag)) {
-                        merged.add(tag);
+                List<Group> merged = byTab.computeIfAbsent(tab, k -> new ArrayList<>());
+                for (Group group : groups) {
+                    if (merged.stream().noneMatch(g -> g.tag().equals(group.tag()))) {
+                        merged.add(group);
                     }
                 }
             } catch (JsonParseException | ResourceLocationException e) {
@@ -57,5 +61,22 @@ public final class CreativeFoldLoader extends SimpleJsonResourceReloadListener {
             }
         }
         folds = Map.copyOf(byTab);
+    }
+
+    // a tag id, or an object whose subs open as folds of their own
+    private static Group group(JsonElement element) {
+        if (!element.isJsonObject()) {
+            return new Group(tag(GsonHelper.convertToString(element, "tags")), List.of());
+        }
+        JsonObject object = element.getAsJsonObject();
+        List<TagKey<Item>> subs = new ArrayList<>();
+        for (JsonElement sub : GsonHelper.getAsJsonArray(object, "subs", new JsonArray())) {
+            subs.add(tag(GsonHelper.convertToString(sub, "subs")));
+        }
+        return new Group(tag(GsonHelper.getAsString(object, "tag")), subs);
+    }
+
+    private static TagKey<Item> tag(String id) {
+        return TagKey.create(Registries.ITEM, ResourceLocation.parse(id));
     }
 }

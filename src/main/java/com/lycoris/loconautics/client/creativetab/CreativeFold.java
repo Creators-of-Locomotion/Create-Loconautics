@@ -24,41 +24,84 @@ public final class CreativeFold {
     public record Built(List<ItemStack> shown, List<List<ItemStack>> covers) {
     }
 
-    public CreativeFold(List<ItemStack> displayItems, List<TagKey<Item>> tags) {
+    public CreativeFold(List<ItemStack> displayItems, List<CreativeFoldLoader.Group> folds) {
         Set<TagKey<Item>> folded = new HashSet<>();
         for (ItemStack stack : displayItems) {
             if (stack.isEmpty()) {
                 continue;
             }
-            TagKey<Item> match = firstMatch(stack, tags);
+            CreativeFoldLoader.Group match = firstMatch(stack, folds);
             if (match == null) {
                 template.add(stack);
                 continue;
             }
-            if (folded.contains(match)) {
+            if (folded.contains(match.tag())) {
                 continue;
             }
-            List<ItemStack> members = new ArrayList<>();
-            for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(match)) {
-                if (!ExperimentalFeature.disabled(holder.value())) {
-                    members.add(new ItemStack(holder.value()));
-                }
-            }
+            List<ItemStack> members = members(match.tag());
             if (members.size() < 2) {
                 template.add(stack);
                 continue;
             }
-            FoldSlot slot = new FoldSlot(match, stack, members);
-            folded.add(match);
+            FoldSlot slot = new FoldSlot(match.tag(), stack, members, inside(stack, members, match.subs()));
+            folded.add(match.tag());
             template.add(slot);
             groups.add(slot);
         }
     }
 
-    private static TagKey<Item> firstMatch(ItemStack stack, List<TagKey<Item>> tags) {
-        for (TagKey<Item> tag : tags) {
-            if (stack.is(tag)) {
-                return tag;
+    private static List<ItemStack> members(TagKey<Item> tag) {
+        List<ItemStack> members = new ArrayList<>();
+        for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(tag)) {
+            if (!ExperimentalFeature.disabled(holder.value())) {
+                members.add(new ItemStack(holder.value()));
+            }
+        }
+        return members;
+    }
+
+    // a red face gives red sub faces
+    private List<Object> inside(ItemStack face, List<ItemStack> members, List<TagKey<Item>> subs) {
+        if (subs.isEmpty()) {
+            return new ArrayList<>(members);
+        }
+        List<List<ItemStack>> subMembers = new ArrayList<>();
+        int faceIndex = 0;
+        for (TagKey<Item> sub : subs) {
+            List<ItemStack> list = members(sub);
+            subMembers.add(list);
+            for (int i = 0; i < list.size(); i++) {
+                if (list.get(i).is(face.getItem())) {
+                    faceIndex = i;
+                }
+            }
+        }
+        List<Object> inside = new ArrayList<>();
+        Set<Item> inSubs = new HashSet<>();
+        for (int s = 0; s < subs.size(); s++) {
+            List<ItemStack> list = subMembers.get(s);
+            list.forEach(member -> inSubs.add(member.getItem()));
+            if (list.size() == 1) {
+                inside.add(list.getFirst());
+            } else if (list.size() > 1) {
+                ItemStack subFace = list.get(Math.min(faceIndex, list.size() - 1)).copy();
+                FoldSlot slot = new FoldSlot(subs.get(s), subFace, list, list);
+                inside.add(slot);
+                groups.add(slot);
+            }
+        }
+        for (ItemStack member : members) {
+            if (!inSubs.contains(member.getItem())) {
+                inside.add(member);
+            }
+        }
+        return inside;
+    }
+
+    private static CreativeFoldLoader.Group firstMatch(ItemStack stack, List<CreativeFoldLoader.Group> folds) {
+        for (CreativeFoldLoader.Group fold : folds) {
+            if (stack.is(fold.tag())) {
+                return fold;
             }
         }
         return null;
@@ -82,24 +125,27 @@ public final class CreativeFold {
         List<ItemStack> shown = new ArrayList<>();
         List<List<ItemStack>> covers = new ArrayList<>();
         for (Object o : template) {
-            if (o instanceof FoldSlot slot) {
-                shown.add(slot.face());
-                List<ItemStack> faceCovers = new ArrayList<>();
-                faceCovers.add(slot.face());
-                faceCovers.addAll(slot.members());
-                covers.add(faceCovers);
-                if (slot.isExpanded()) {
-                    for (ItemStack member : slot.members()) {
-                        shown.add(member);
-                        covers.add(List.of(member));
-                    }
-                }
-            } else if (o instanceof ItemStack stack) {
-                shown.add(stack);
-                covers.add(List.of(stack));
-            }
+            add(o, shown, covers);
         }
         return new Built(shown, covers);
+    }
+
+    private static void add(Object o, List<ItemStack> shown, List<List<ItemStack>> covers) {
+        if (o instanceof FoldSlot slot) {
+            shown.add(slot.face());
+            List<ItemStack> faceCovers = new ArrayList<>();
+            faceCovers.add(slot.face());
+            faceCovers.addAll(slot.members());
+            covers.add(faceCovers);
+            if (slot.isExpanded()) {
+                for (Object inner : slot.inside()) {
+                    add(inner, shown, covers);
+                }
+            }
+        } else if (o instanceof ItemStack stack) {
+            shown.add(stack);
+            covers.add(List.of(stack));
+        }
     }
 
     public void locateDots(List<ItemStack> laid) {

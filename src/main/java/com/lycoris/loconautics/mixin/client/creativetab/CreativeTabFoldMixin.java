@@ -21,11 +21,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.ClientHooks;
 import org.joml.Vector2i;
@@ -85,12 +83,12 @@ public abstract class CreativeTabFoldMixin {
         if (id == null) {
             return null;
         }
-        List<TagKey<Item>> tags = CreativeFoldLoader.foldsFor(id);
-        if (tags.isEmpty()) {
+        List<CreativeFoldLoader.Group> groups = CreativeFoldLoader.foldsFor(id);
+        if (groups.isEmpty()) {
             return null;
         }
         return loconautics$folds.computeIfAbsent(id,
-                k -> new CreativeFold(List.copyOf(selectedTab.getDisplayItems()), tags));
+                k -> new CreativeFold(List.copyOf(selectedTab.getDisplayItems()), groups));
     }
 
     @Unique
@@ -140,11 +138,8 @@ public abstract class CreativeTabFoldMixin {
         int rowIndex = loconautics$rowIndex();
 
         for (Map.Entry<Integer, FoldSlot> e : fold.dotIndices().entrySet()) {
-            FoldSlot g = e.getValue();
-            if (!g.isExpanded()) {
-                continue;
-            }
-            for (int k = 0; k < g.members().size(); k++) {
+            int open = e.getValue().shownAfterFace();
+            for (int k = 0; k < open; k++) {
                 int slot = e.getKey() + 1 + k - rowIndex * loconautics$COLS;
                 if (slot < 0 || slot >= loconautics$ROWS * loconautics$COLS) {
                     continue;
