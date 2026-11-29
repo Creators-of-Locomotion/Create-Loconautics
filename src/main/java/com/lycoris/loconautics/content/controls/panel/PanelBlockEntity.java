@@ -1,6 +1,8 @@
 package com.lycoris.loconautics.content.controls.panel;
 
 import com.lycoris.loconautics.LoconauticsConstants;
+import com.lycoris.loconautics.client.ClientAccess;
+import com.lycoris.loconautics.content.controls.panellever.LeverHoldInteraction;
 import com.lycoris.loconautics.foundation.LabelText;
 import com.lycoris.loconautics.foundation.LoconauticsLang;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
@@ -15,12 +17,12 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -406,8 +408,8 @@ public class PanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         if (parts.isEmpty()) return false;
-        if (com.lycoris.loconautics.client.ClientAccess.hasScreen()) return false;
-        if (com.lycoris.loconautics.content.controls.panellever.LeverHoldInteraction.gripped()) return false;
+        if (ClientAccess.hasScreen()) return false;
+        if (LeverHoldInteraction.gripped()) return false;
 
         PanelSlot looked = lookedAtSlot();
         PanelPart lookedPart = looked == null ? null : parts.get(looked);
@@ -434,10 +436,7 @@ public class PanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 
     @Nullable
     private PanelSlot lookedAtSlot() {
-        if (!(com.lycoris.loconautics.client.ClientAccess.hitResult()
-                instanceof net.minecraft.world.phys.BlockHitResult hit)) {
-            return null;
-        }
+        if (!(ClientAccess.hitResult() instanceof BlockHitResult hit)) return null;
         if (!hit.getBlockPos().equals(worldPosition)) return null;
         if (!(getBlockState().getBlock() instanceof PanelHost host)) return null;
         return host.slotFor(this, worldPosition, getBlockState(), hit.getLocation());
