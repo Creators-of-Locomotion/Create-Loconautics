@@ -15,6 +15,7 @@ import net.createmod.catnip.animation.LerpedFloat.Chaser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
@@ -26,6 +27,10 @@ import org.joml.Quaterniond;
 import java.util.List;
 
 public class NozzleSocketBlockEntity extends SmartBlockEntity implements IDockable, BoilerWaterSource {
+
+    private static final int CLOSE_AFTER_UNDOCK_TICKS = 10;
+
+    private long closeAt = -1;
 
     private boolean docked;
 
@@ -74,8 +79,19 @@ public class NozzleSocketBlockEntity extends SmartBlockEntity implements IDockab
             return;
         }
         DockPolling.maybeUndock(docked, dockedNozzle, n -> !n.isRemoved() && n.isDocked(), this::onUndocked);
-        if (docked && dockedNozzle != null && level.hasNeighborSignal(worldPosition)) {
-            dockedNozzle.forceUndock();
+        boolean powered = level.hasNeighborSignal(worldPosition);
+        if (powered != getBlockState().getValue(NozzleSocketBlock.POWERED)) {
+            level.setBlock(worldPosition, getBlockState().setValue(NozzleSocketBlock.POWERED, powered),
+                    Block.UPDATE_CLIENTS);
+        }
+        if (powered) {
+            shutOnSignal(level.getGameTime());
+        }
+        if (closeAt >= 0 && level.getGameTime() >= closeAt) {
+            closeAt = -1;
+            if (isOpen()) {
+                NozzleSocketBlock.setOpen(level, worldPosition, getBlockState(), false, null);
+            }
         }
         SubLevel hatchSub = Sable.HELPER.getContaining(this);
         Vec3 anchor = socket.dockAnchorLocal();
@@ -90,6 +106,19 @@ public class NozzleSocketBlockEntity extends SmartBlockEntity implements IDockab
                 });
     }
 
+
+    private void shutOnSignal(long now) {
+        if (closeAt >= 0) {
+            return;
+        }
+        if (docked && dockedNozzle != null) {
+            dockedNozzle.forceUndock();
+            // the lid waits for the nozzle to clear before it swings shut
+            closeAt = now + CLOSE_AFTER_UNDOCK_TICKS;
+        } else if (isOpen()) {
+            closeAt = now;
+        }
+    }
 
     @Override
     public Vec3 getDockPoint() {

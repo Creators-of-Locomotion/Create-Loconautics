@@ -62,6 +62,8 @@ public class NozzleSocketBlock extends Block implements IBE<NozzleSocketBlockEnt
 
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
+    public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+
     public static final double BARREL_BULGE = BoilerAttach.BULGE;
 
     private static final VoxelShape[] SHAPES = new VoxelShape[6];
@@ -99,13 +101,13 @@ public class NozzleSocketBlock extends Block implements IBE<NozzleSocketBlockEnt
         this.dye = dye;
         registerDefaultState(stateDefinition.any()
                 .setValue(FACING, Direction.DOWN).setValue(OPEN, false).setValue(LID_HINGE, 0)
-                .setValue(RAISED, false).setValue(WATERLOGGED, false).setValue(BoilerAttach.LIFTED, false)
+                .setValue(RAISED, false).setValue(WATERLOGGED, false).setValue(POWERED, false).setValue(BoilerAttach.LIFTED, false)
                 .setValue(SlantSide.SLANT, SlantSide.NONE));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, OPEN, LID_HINGE, RAISED, WATERLOGGED, BoilerAttach.LIFTED, SlantSide.SLANT);
+        builder.add(FACING, OPEN, LID_HINGE, RAISED, WATERLOGGED, POWERED, BoilerAttach.LIFTED, SlantSide.SLANT);
     }
 
     public String colorName() {
@@ -278,17 +280,24 @@ public class NozzleSocketBlock extends Block implements IBE<NozzleSocketBlockEnt
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
                                                BlockHitResult hit) {
         boolean open = !state.getValue(OPEN);
+        if (open && state.getValue(POWERED)) {
+            return InteractionResult.CONSUME;
+        }
         if (!open) {
             NozzleSocketBlockEntity be = getBlockEntity(level, pos);
             if (be != null && be.isDocked()) {
                 return InteractionResult.CONSUME;
             }
         }
+        setOpen(level, pos, state, open, player);
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    static void setOpen(Level level, BlockPos pos, BlockState state, boolean open, @Nullable Player player) {
         level.setBlock(pos, state.setValue(OPEN, open), Block.UPDATE_ALL);
         level.playSound(null, pos, open ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE,
                 SoundSource.BLOCKS, 1.0f, 1.0f);
         level.gameEvent(player, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
-        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Nullable

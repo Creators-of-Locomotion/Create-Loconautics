@@ -22,7 +22,7 @@ public class NozzleSocketRenderer extends SafeBlockEntityRenderer<NozzleSocketBl
     }
 
     private static PartialModel baseModel(NozzleSocketBlockEntity be, String color) {
-        boolean powered = be.getLevel() != null && be.getLevel().hasNeighborSignal(be.getBlockPos());
+        boolean powered = be.getBlockState().getValue(NozzleSocketBlock.POWERED);
         return (powered ? LoconauticsPartialModels.SOCKET_BASES_POWERED : LoconauticsPartialModels.SOCKET_BASES)
                 .get(color);
     }

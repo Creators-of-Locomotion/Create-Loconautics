@@ -16,6 +16,7 @@
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.
 - Portal twins are experimental now, turn them on in the experimental config.
+- A powered nozzle socket lets go of its nozzle and keeps the lid shut.
 
 ### Removed
 - Hullsteel sockets no longer feed water to fireboxes or link to hose nozzles.
