@@ -43,7 +43,7 @@ public record GrabDragPacket(UUID subLevelUUID, BlockPos nozzleLocalPos, float r
     public static void handle(GrabDragPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)
-                    || !(player.level() instanceof ServerLevel level)) {
+                    || !(player.level() instanceof ServerLevel level) || player.isSpectator()) {
                 return;
             }
             if (!PacketTargets.finite(packet.range()) || !PacketTargets.finite((float) packet.orientation().lengthSquared())) {

@@ -53,6 +53,9 @@ public record GrabUndockPacket(UUID subLevelUUID, BlockPos nozzleLocalPos, float
                 com.lycoris.loconautics.LoconauticsConstants.LOGGER.info("[undockdbg] packet refused, no sublevel or nozzle");
                 return;
             }
+            if (player.isSpectator() || !PacketTargets.withinReach(player, nozzle)) {
+                return;
+            }
             if (!nozzle.canUndock()) {
                 com.lycoris.loconautics.LoconauticsConstants.LOGGER.info(
                         "[undockdbg] packet refused, docked={} canUndock=false", nozzle.isDocked());
