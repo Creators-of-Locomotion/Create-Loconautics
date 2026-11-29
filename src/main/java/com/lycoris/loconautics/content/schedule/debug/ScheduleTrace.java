@@ -25,6 +25,10 @@ public final class ScheduleTrace {
         return DiagnosticsConfig.Channel.SCHEDULE.enabled() && (focus == null || focus.equals(trainId));
     }
 
+    public static boolean recording() {
+        return DiagnosticsConfig.debugOutput();
+    }
+
     public static void event(UUID trainId, String line) {
         if (DiagnosticsConfig.debugOutput()) {
             ArrayDeque<String> ring = RINGS.computeIfAbsent(trainId, id -> new ArrayDeque<>());

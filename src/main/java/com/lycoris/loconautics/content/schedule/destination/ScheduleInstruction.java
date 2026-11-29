@@ -38,16 +38,16 @@ public abstract class ScheduleInstruction extends ScheduleDataEntry {
 	@Nullable
 	protected final SchedulePath finishInstant(SableScheduleRuntime runtime) {
 		runtime.announcer().action(this);
-		runtime.state = State.PRE_TRANSIT;
-		runtime.currentEntry++;
+		runtime.enter(State.PRE_TRANSIT, "finishInstant");
+		runtime.advance("finishInstant");
 		return null;
 	}
 
 	@Nullable
 	protected final SchedulePath skip(SableScheduleRuntime runtime) {
 		runtime.startCooldown();
-		runtime.state = State.PRE_TRANSIT;
-		runtime.currentEntry++;
+		runtime.enter(State.PRE_TRANSIT, "skip");
+		runtime.advance("skip");
 		return null;
 	}
 

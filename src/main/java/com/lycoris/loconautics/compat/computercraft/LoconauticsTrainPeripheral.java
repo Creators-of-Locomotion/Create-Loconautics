@@ -926,7 +926,7 @@ public class LoconauticsTrainPeripheral implements IPeripheral, CcEvents.Target 
     public void resumeSchedule() throws LuaException {
         SableScheduleRuntime rt = running(train());
         rt.paused = false;
-        rt.state = SableScheduleRuntime.State.PRE_TRANSIT;
+        rt.enter(SableScheduleRuntime.State.PRE_TRANSIT, "cc resume");
     }
 
     @LuaFunction(mainThread = true)
