@@ -2,6 +2,7 @@ package com.lycoris.loconautics.network.packets.attachment;
 
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.content.hose.HoseItem;
+import com.lycoris.loconautics.network.PacketTargets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -10,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record HoseLinkPacket(BlockPos first, BlockPos second) implements CustomPacketPayload {
@@ -34,6 +36,11 @@ public record HoseLinkPacket(BlockPos first, BlockPos second) implements CustomP
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)
                     || !(player.level() instanceof ServerLevel level)) {
+                return;
+            }
+            // the nozzle end was picked a click earlier, so it only has to be loaded
+            if (PacketTargets.usable(player, packet.second(), BlockEntity.class) == null
+                    || PacketTargets.blockEntity(level, packet.first(), BlockEntity.class) == null) {
                 return;
             }
             for (InteractionHand hand : InteractionHand.values()) {
