@@ -1,9 +1,20 @@
 package com.lycoris.loconautics.trainphysics.drive;
 
+import com.lycoris.loconautics.common.advancement.TrainAdvancements;
+import com.lycoris.loconautics.common.sable.SubLevelData;
+import com.lycoris.loconautics.common.sable.TrackHostFrameSync;
+import com.lycoris.loconautics.common.turntable.TurntableRegistry;
+import com.lycoris.loconautics.compat.computercraft.CcControl;
+import com.lycoris.loconautics.content.analogcontroller.AnalogControllerBlock;
+import com.lycoris.loconautics.content.knuckle.KnuckleRailCoupler;
+import com.lycoris.loconautics.foundation.debug.StallWatchdog;
 import com.lycoris.loconautics.trainphysics.DerailReason;
 import com.lycoris.loconautics.common.impact.TrainKnockback;
 import com.lycoris.loconautics.common.train.TrainStatusChat;
+import com.lycoris.loconautics.trainphysics.coupling.CouplerTwist;
 import com.lycoris.loconautics.trainphysics.debug.GhostConsistTrace;
+import com.lycoris.loconautics.trainphysics.debug.GhostGapTrace;
+import com.lycoris.loconautics.trainphysics.debug.LengthTrace;
 import com.lycoris.loconautics.trainphysics.debug.force.ForceSource;
 import com.lycoris.loconautics.trainphysics.debug.force.ForceTrace;
 import com.lycoris.loconautics.LoconauticsConstants;
@@ -13,6 +24,7 @@ import com.lycoris.loconautics.content.schedule.SableScheduleRuntime;
 import com.lycoris.loconautics.content.schedule.ScheduleReadiness;
 import com.lycoris.loconautics.network.packets.train.SableTrainSyncPacket;
 import com.lycoris.loconautics.trainphysics.PoseTweak;
+import com.lycoris.loconautics.trainphysics.drive.observer.TrainObservers;
 import com.lycoris.loconautics.trainphysics.glue.CarriageRoll;
 import com.lycoris.loconautics.trainphysics.glue.RailGlue;
 import com.lycoris.loconautics.trainphysics.glue.RailSnap;
@@ -20,6 +32,14 @@ import com.lycoris.loconautics.trainphysics.glue.RollFrame;
 import com.lycoris.loconautics.trainphysics.glue.WheelSupports;
 import com.lycoris.loconautics.trainphysics.SableTrain;
 import com.lycoris.loconautics.trainphysics.SableTrain.Car;
+import com.lycoris.loconautics.trainphysics.portal.PortalEntry;
+import com.lycoris.loconautics.trainphysics.portal.PortalHold;
+import com.lycoris.loconautics.trainphysics.portal.PortalTwins;
+import com.lycoris.loconautics.trainphysics.portal.TrainPortalCrossing;
+import com.lycoris.loconautics.trainphysics.spawn.AssembledBogeyTrains;
+import com.lycoris.loconautics.trainphysics.spawn.BogeyEditTrace;
+import com.lycoris.loconautics.trainphysics.spawn.RerailApproach;
+import com.lycoris.loconautics.trainphysics.state.CreateTrainShadow;
 import com.lycoris.loconautics.trainphysics.sublevel.SubLevelContacts;
 import com.lycoris.loconautics.trainphysics.signal.TrainSignals;
 import com.lycoris.loconautics.trainphysics.state.TrainResidency;
@@ -31,6 +51,7 @@ import com.lycoris.loconautics.trainphysics.spawn.WheelColliders;
 import com.lycoris.loconautics.trainphysics.state.SableTrainRegistry;
 import com.lycoris.loconautics.trainphysics.state.StationChunkTickets;
 import com.lycoris.loconautics.common.sable.SubLevelBlocks;
+import com.lycoris.loconautics.trainphysics.wheels.GhostWheelBodies;
 import com.simibubi.create.content.trains.bogey.AbstractBogeyBlock;
 import com.simibubi.create.content.trains.entity.TravellingPoint;
 import dev.ryanhcode.sable.api.physics.PhysicsPipeline;
@@ -45,6 +66,7 @@ import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import net.minecraft.core.BlockPos;
 import com.lycoris.loconautics.trainphysics.spawn.RerailBalance;
 import com.lycoris.loconautics.trainphysics.spawn.SubLevelMergeWatcher;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -56,6 +78,10 @@ import org.joml.Quaterniond;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.lycoris.loconautics.foundation.LogFormat.*;
@@ -69,24 +95,24 @@ public final class SableTrainDriver {
     public static void register() {
         SableEventPlatform.INSTANCE.onPhysicsTick(SableTrainDriver::onPhysicsTick);
         SableEventPlatform.INSTANCE.onPostPhysicsTick(SableTrainDriver::onPostPhysicsTick);
-        com.lycoris.loconautics.trainphysics.portal.PortalTwins.register();
+        PortalTwins.register();
     }
 
     static final double MAX_BOGEY_VISUAL_OFFSET = 1.5;
     static final double DRIVE_K = 6.0;
     static final double MAX_SUBSTEP_SLIDE = 2.0;
 
-    static final java.util.Set<UUID> DEAD_END = new java.util.HashSet<>();
+    static final Set<UUID> DEAD_END = new HashSet<>();
     // block scan is pricey and a buffered car stays ended anyway, so every few substeps is enough
-    static final java.util.Map<UUID, Integer> HOP_SCAN = new java.util.HashMap<>();
+    static final Map<UUID, Integer> HOP_SCAN = new HashMap<>();
     static final int HOP_SCAN_STEPS = 5;
     // a scan that lands on a sub level rail create has not meshed yet misses once and hits on the retry, and the
     // derail check reads deadend on the game tick in between, so one miss must not be enough to condemn the car
-    static final java.util.Map<UUID, Integer> DEAD_END_MISS = new java.util.HashMap<>();
+    static final Map<UUID, Integer> DEAD_END_MISS = new HashMap<>();
     static final int DEAD_END_MISSES = 2;
 
     public static void onPhysicsTick(SubLevelPhysicsSystem system, double timeStep) {
-        com.lycoris.loconautics.trainphysics.coupling.CouplerTwist.collect(system.getLevel());
+        CouplerTwist.collect(system.getLevel());
         forEachCar(system, (pipeline, container, sub, train, car) -> {
             if (train.isDerailed() || train.isPhysics()) {
                 RailGlue.releaseConstraint(sub.getUniqueId());
@@ -96,7 +122,7 @@ public final class SableTrainDriver {
                 if (train.isDerailed()) {
                     ExternalForceDerail.sample(sub, car, train, timeStep);
                     ExternalForceDerail.dampRelease(sub, train);
-                    if (!com.lycoris.loconautics.trainphysics.spawn.RerailApproach.holdApproach(pipeline, sub, train)) {
+                    if (!RerailApproach.holdApproach(pipeline, sub, train)) {
                         applyDerailedGroundDrive(sub, car, train, timeStep);
                         TrainKnockback.applyPendingKnockback(pipeline, sub, train);
                     }
@@ -106,7 +132,7 @@ public final class SableTrainDriver {
             if (DockGroups.isFollower(sub.getUniqueId())) {
                 RailGlue.releaseConstraint(sub.getUniqueId());
                 CarriageRoll.pause(sub.getUniqueId());
-                com.lycoris.loconautics.trainphysics.wheels.GhostWheelBodies.retarget(pipeline, sub, train);
+                GhostWheelBodies.retarget(pipeline, sub, train);
                 return;
             }
             if (beingPulled(sub)) {
@@ -125,10 +151,10 @@ public final class SableTrainDriver {
                 advancePinned(sub, group, train, timeStep);
                 pinCar(pipeline, sub, group, false, train);
             }
-            com.lycoris.loconautics.trainphysics.wheels.GhostWheelBodies.retarget(pipeline, sub, train);
+            GhostWheelBodies.retarget(pipeline, sub, train);
         });
-        com.lycoris.loconautics.trainphysics.coupling.CouplerTwist.solve(system, timeStep);
-        com.lycoris.loconautics.content.knuckle.KnuckleRailCoupler.solve(system, timeStep);
+        CouplerTwist.solve(system, timeStep);
+        KnuckleRailCoupler.solve(system, timeStep);
     }
 
     public static void onPostPhysicsTick(SubLevelPhysicsSystem system, double timeStep) {
@@ -439,7 +465,7 @@ public final class SableTrainDriver {
         double from = measured * previous < 0.0 ? 0.0 : previous;
         double away = Math.abs(measured) - Math.abs(from);
         double gain = SPEED_GAIN_LIMIT * dt / 20.0
-                + com.lycoris.loconautics.content.knuckle.KnuckleRailCoupler.allowance(bodySub.getUniqueId());
+                + KnuckleRailCoupler.allowance(bodySub.getUniqueId());
         if (away <= gain) {
             train.setSpeed(measured);
             return;
@@ -584,7 +610,7 @@ public final class SableTrainDriver {
         ForceTotal forces = new ForceTotal();
         forces.applyLinearImpulse(localImpulse);
         handle.applyForcesAndReset(forces);
-        com.lycoris.loconautics.content.knuckle.KnuckleRailCoupler.noteExternal(sub.getUniqueId(), accel * dt);
+        KnuckleRailCoupler.noteExternal(sub.getUniqueId(), accel * dt);
         TractionDiagram.record(sub, train, localImpulse, carMass, consistMass);
         ForceTrace.impulse(sub, ForceSource.TRACTION, worldImpulse, railPoint,
                 (braking ? "servo braking" : "servo driving") + " target=" + f(vTarget) + " current=" + f(vCurrent)
@@ -593,7 +619,7 @@ public final class SableTrainDriver {
     }
 
     // last substeps along rail speed relative to the rail, what the traction actually got out of the car
-    static final java.util.Map<UUID, Double> LAST_TRACTION_V = new java.util.HashMap<>();
+    static final Map<UUID, Double> LAST_TRACTION_V = new HashMap<>();
 
     private static Vector3dc deliveredImpulse(ServerSubLevel sub, Vector3d commanded, Vector3d tangent,
                                               double locoMass, double vCurrent) {
@@ -660,7 +686,7 @@ public final class SableTrainDriver {
             if (!(subLevel.getBlockState(cell).getBlock() instanceof AbstractBogeyBlock)) {
                 continue;
             }
-            boolean hanging = com.lycoris.loconautics.trainphysics.spawn.WheelColliders
+            boolean hanging = WheelColliders
                     .isUpsideDown(subLevel.getBlockState(cell));
             Vector3d w = sub.logicalPose().transformPosition(
                     new Vector3d(cell.getX() + 0.5, cell.getY() + 0.5 + (hanging ? 1.5 : -1.5), cell.getZ() + 0.5),
@@ -713,7 +739,7 @@ public final class SableTrainDriver {
     }
 
     static void sweepStaleState() {
-        java.util.Set<UUID> live = RailGlue.sweepStaleConstraints();
+        Set<UUID> live = RailGlue.sweepStaleConstraints();
         RailSnap.retain(live);
         DEAD_END.retainAll(live);
         TrainDerailment.BUFFER_HELD.keySet().retainAll(live);
@@ -749,8 +775,8 @@ public final class SableTrainDriver {
     }
 
     static void forgetDeadTrains() {
-        java.util.Set<UUID> live = new java.util.HashSet<>();
-        java.util.Set<UUID> liveSubs = new java.util.HashSet<>();
+        Set<UUID> live = new HashSet<>();
+        Set<UUID> liveSubs = new HashSet<>();
         for (SableTrain train : SableTrainRegistry.all()) {
             live.add(train.id());
             if (train.car().subLevelId() != null) {
@@ -767,7 +793,7 @@ public final class SableTrainDriver {
         RerailBalance.retain(live);
         TrainResidency.forget(live);
         StationChunkTickets.retain(live);
-        com.lycoris.loconautics.trainphysics.portal.TrainPortalCrossing.STORE.retain(live, liveSubs);
+        TrainPortalCrossing.STORE.retain(live, liveSubs);
     }
 
     static void capTrainSpeed(ServerSubLevel sub, Car car, SableTrain train) {
@@ -858,35 +884,35 @@ public final class SableTrainDriver {
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
-        com.lycoris.loconautics.foundation.debug.StallWatchdog.onServerTick();
+        StallWatchdog.onServerTick();
         SubLevelSplitWatcher.processPendingSplits();
         if (event.getServer().getTickCount() % 10 == 0) {
             SubLevelSplitWatcher.dropBogeylessTrains();
             SubLevelSplitWatcher.adoptNewBogeys();
         }
         SubLevelSplitWatcher.adoptMarkedBogeys();
-        com.lycoris.loconautics.trainphysics.spawn.AssembledBogeyTrains.processPending();
+        AssembledBogeyTrains.processPending();
         forgetDeadTrains();
         sweepStaleState();
         // runs before the empty check so the last cart removed also drops its shadow
-        com.lycoris.loconautics.trainphysics.state.CreateTrainShadow.sync();
-        com.lycoris.loconautics.trainphysics.wheels.GhostWheelBodies.sweepOrphans();
+        CreateTrainShadow.sync();
+        GhostWheelBodies.sweepOrphans();
         // before the empty check, a car that ghosted mid entry never clears its own cut and draws half gone
-        com.lycoris.loconautics.trainphysics.portal.PortalEntry.sweep();
-        com.lycoris.loconautics.trainphysics.portal.PortalTwins.sweep(event.getServer());
-        com.lycoris.loconautics.trainphysics.portal.PortalTwins.syncBlocks(event.getServer());
-        com.lycoris.loconautics.trainphysics.portal.PortalHold.sweep(event.getServer(),
-                com.lycoris.loconautics.trainphysics.portal.TrainPortalCrossing.entering());
+        PortalEntry.sweep();
+        PortalTwins.sweep(event.getServer());
+        PortalTwins.syncBlocks(event.getServer());
+        PortalHold.sweep(event.getServer(),
+                TrainPortalCrossing.entering());
         // before the empty check, the last pair of carts still has to hand its disabled contacts back
         CarriageCollisions.tick();
-        com.lycoris.loconautics.trainphysics.debug.LengthTrace.tick();
-        com.lycoris.loconautics.trainphysics.debug.GhostGapTrace.tick();
-        com.lycoris.loconautics.trainphysics.debug.GhostConsistTrace.tick();
+        LengthTrace.tick();
+        GhostGapTrace.tick();
+        GhostConsistTrace.tick();
         SubLevelContacts.sweep();
         // above the empty check, a schedule has to be able to route onto a dock before any train exists
-        com.lycoris.loconautics.trainphysics.rail.RailSeams.sweep();
-        com.lycoris.loconautics.common.sable.TrackHostFrameSync.serverTick(event.getServer());
-        com.lycoris.loconautics.common.turntable.TurntableRegistry.serverTick(event.getServer());
+        RailSeams.sweep();
+        TrackHostFrameSync.serverTick(event.getServer());
+        TurntableRegistry.serverTick(event.getServer());
         TrainStatusChat.tickPending();
         // above the empty check, the last train removed has to clear its occupancy or the signals stay red
         TrainSignals.updateOccupancy();
@@ -906,11 +932,11 @@ public final class SableTrainDriver {
                     continue;
                 }
                 // before checkderailment, a point parked at a portal plane looks exactly like a dead end to it
-                com.lycoris.loconautics.trainphysics.portal.TrainPortalCrossing.tick(train);
+                TrainPortalCrossing.tick(train);
                 WheelColliders.reconcile(train);
                 // sync reads isderailedofftrackbogeys, so it has to run after the tick that flips them
                 TrainDerailment.check(train);
-                com.lycoris.loconautics.trainphysics.wheels.GhostWheelBodies.sync(train);
+                GhostWheelBodies.sync(train);
                 TrainPropulsion.updateAxleRedstone(train);
                 TrainSteering.tickSteering(train);
                 train.setServoBrake(false);
@@ -923,18 +949,18 @@ public final class SableTrainDriver {
                 TrainStations.updateStationPresence(train);
                 TrainSignals.tickSignals(train);
                 ConsistFollow.apply(train);
-                com.lycoris.loconautics.trainphysics.drive.observer.TrainObservers.tick(train);
+                TrainObservers.tick(train);
                 TrainPropulsion.applyDynamics(train);
                 TrainResidency.holdForGhostedConsist(train);
                 if (train.isGhost()) {
                     continue;
                 }
                 StationChunkTickets.update(train);
-                com.lycoris.loconautics.compat.computercraft.CcControl.apply(train);
+                CcControl.apply(train);
                 train.tickMotion();
-                com.lycoris.loconautics.trainphysics.spawn.BogeyEditTrace.tickSeatWatch(train);
+                BogeyEditTrace.tickSeatWatch(train);
                 TrainRunOver.tick(train);
-                com.lycoris.loconautics.common.advancement.TrainAdvancements.check(train);
+                TrainAdvancements.check(train);
                 train.poseTweak().advance();
                 BogeyVisualUpdates.updateYaw(train);
                 BogeyVisualUpdates.updateWheels(train);
@@ -944,7 +970,7 @@ public final class SableTrainDriver {
             }
         }
 
-        java.util.Set<ServerLevel> scanned = new java.util.HashSet<>();
+        Set<ServerLevel> scanned = new HashSet<>();
         for (SableTrain train : SableTrainRegistry.all()) {
             if (scanned.add(train.level())) {
                 ForceTrace.tickEnd(train.level());
@@ -979,7 +1005,7 @@ public final class SableTrainDriver {
         return (controller != null && controller.hasUser()) ? controller : null;
     }
 
-    public static net.minecraft.core.Direction axleFacing(SableTrain train) {
+    public static Direction axleFacing(SableTrain train) {
         ServerSubLevel sub = axleSub(train);
         TrainDriveSource axle = sub == null ? null : TrainPropulsion.driveSourceIn(sub);
         return axle == null ? null : axle.frontLocal();
@@ -987,7 +1013,7 @@ public final class SableTrainDriver {
 
     public static Vec3 axleNose(SableTrain train) {
         ServerSubLevel sub = axleSub(train);
-        net.minecraft.core.Direction front = axleFacing(train);
+        Direction front = axleFacing(train);
         if (sub == null || front == null) {
             return null;
         }
@@ -998,7 +1024,7 @@ public final class SableTrainDriver {
 
     public static Vec3 headingNose(SableTrain train) {
         Vec3 nose = axleNose(train);
-        net.minecraft.core.Direction front = axleFacing(train);
+        Direction front = axleFacing(train);
         if (nose == null || front == null) {
             return nose;
         }
@@ -1037,8 +1063,8 @@ public final class SableTrainDriver {
         if (driver == null) {
             return null;
         }
-        net.minecraft.core.Direction ahead = driver.getBlockState().getValue(
-                com.lycoris.loconautics.content.analogcontroller.AnalogControllerBlock.FACING).getOpposite();
+        Direction ahead = driver.getBlockState().getValue(
+                AnalogControllerBlock.FACING).getOpposite();
         Vector3d look = sub.logicalPose().orientation()
                 .transform(new Vector3d(ahead.getStepX(), ahead.getStepY(), ahead.getStepZ()));
         return new Vec3(look.x, look.y, look.z);
@@ -1058,7 +1084,7 @@ public final class SableTrainDriver {
     }
 
     public static int noseSense(SableTrain train,
-                                com.simibubi.create.content.trains.entity.TravellingPoint nose) {
+                                TravellingPoint nose) {
         Vec3 front = headingNose(train);
         if (front == null || nose == null || nose.edge == null) {
             return 1;
@@ -1072,7 +1098,7 @@ public final class SableTrainDriver {
     }
 
     public static Vec3 scheduleDriveTangent(SableTrain train) {
-        ServerSubLevel sub = com.lycoris.loconautics.common.sable.SubLevelData.resolve(
+        ServerSubLevel sub = SubLevelData.resolve(
                 train.level(), train.car().subLevelId());
         Vector3d[] ref = TrainRailAdvance.bogeyReference(sub, train.car());
         if (ref != null) {
