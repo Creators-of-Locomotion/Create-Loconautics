@@ -9,6 +9,7 @@
 - Smoke and steam no longer get stuck in the air after unfreezing the game tick.
 - Panel switches, levers and buttons can link to a nozzle socket.
 - A wrench rotates hose connectors and empty rope connectors instead of breaking them.
+- Panel parts copied with a schematic drive the copy instead of the original.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.

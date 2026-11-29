@@ -49,13 +49,13 @@ public class GaugeBlockEntity extends PanelBlockEntity {
                     ? tag.getInt("NeedleColor") : DEFAULT_NEEDLE_COLOR);
             int options = PanelStyles.GAUGE.clampOptions(tag.contains("Options")
                     ? tag.getInt("Options") : DEFAULT_OPTIONS);
-            return new Gauge(BlockPos.of(tag.getLong("Firebox")), metric, background, front, needleColor, options);
+            return new Gauge(tag.contains("Firebox") ? BlockPos.of(tag.getLong("Firebox")) : UNBOUND, metric, background, front, needleColor, options);
         }
 
         @Override
-        public PanelPart relocated(Level level, BlockPos shift, boolean copied) {
+        public PanelPart relocated(Level level, BlockPos shift) {
             if (!bound()) return this;
-            return new Gauge(PanelPart.follow(level, firebox, shift, copied), metric, background, front, needleColor, options);
+            return new Gauge(PanelPart.followMoved(level, firebox, shift), metric, background, front, needleColor, options);
         }
 
         @Override
@@ -78,7 +78,7 @@ public class GaugeBlockEntity extends PanelBlockEntity {
 
         @Override
         public void write(CompoundTag tag) {
-            tag.putLong("Firebox", firebox.asLong());
+            if (bound()) tag.putLong("Firebox", firebox.asLong());
             tag.putString("Metric", metric.getSerializedName());
             tag.putInt("Background", background);
             tag.putInt("Front", front);

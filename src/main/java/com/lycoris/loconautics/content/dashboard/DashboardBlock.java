@@ -14,8 +14,10 @@ import com.lycoris.loconautics.foundation.math.TiltedShape;
 import com.lycoris.loconautics.foundation.math.VoxelShapes;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
+import dev.ryanhcode.sable.api.block.BlockSubLevelAssemblyListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -54,7 +56,7 @@ import java.util.List;
 import java.util.Map;
 
 public class DashboardBlock extends HorizontalDirectionalBlock
-        implements ConnectedBlock, DyedBlock, IWrenchable, PanelHost, IBE<DashboardBlockEntity> {
+        implements ConnectedBlock, DyedBlock, IWrenchable, PanelHost, BlockSubLevelAssemblyListener, IBE<DashboardBlockEntity> {
 
     public static final int MAX_RUN = 5;
 
@@ -85,6 +87,14 @@ public class DashboardBlock extends HorizontalDirectionalBlock
         this.color = color;
         registerDefaultState(getStateDefinition().any().setValue(FACING, Direction.NORTH)
                 .setValue(JOIN_CW, false).setValue(JOIN_CCW, false));
+    }
+
+    @Override
+    public void afterMove(ServerLevel originLevel, ServerLevel resultingLevel, BlockState newState,
+                          BlockPos oldPos, BlockPos newPos) {
+        if (resultingLevel.getBlockEntity(newPos) instanceof PanelBlockEntity panel) {
+            panel.onAssembled(newPos.subtract(oldPos));
+        }
     }
 
     @Override
