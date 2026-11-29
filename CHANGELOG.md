@@ -7,6 +7,7 @@
 - Swivel bearings on a physics build disassemble again instead of leaving their part loose.
 - Curved track no longer renders twice after you build more track nearby.
 - Smoke and steam no longer get stuck in the air after unfreezing the game tick.
+- Panel switches, levers and buttons can link to a nozzle socket.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.

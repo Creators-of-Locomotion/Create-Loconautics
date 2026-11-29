@@ -6,6 +6,7 @@ import com.lycoris.loconautics.content.boiler.BoilerShapes;
 import com.lycoris.loconautics.content.boiler.BoilerAttach;
 import com.lycoris.loconautics.content.boiler.slant.SlantShapes;
 import com.lycoris.loconautics.content.boiler.slant.SlantSide;
+import com.lycoris.loconautics.content.controls.panel.LinkBoundBlockItem;
 import com.lycoris.loconautics.foundation.pick.OversizeShape;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -266,7 +267,7 @@ public class NozzleSocketBlock extends Block implements IBE<NozzleSocketBlockEnt
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-        if (AllItems.WRENCH.isIn(stack)) {
+        if (AllItems.WRENCH.isIn(stack) || stack.getItem() instanceof LinkBoundBlockItem) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
         ItemInteractionResult painted = paint(stack, state, level, pos, player);
