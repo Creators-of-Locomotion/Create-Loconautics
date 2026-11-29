@@ -6,6 +6,7 @@ import com.lycoris.loconautics.client.connected.ConnectedBlock;
 import com.lycoris.loconautics.client.connected.ConnectionBounds;
 import com.lycoris.loconautics.common.DyedBlock;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
+import com.lycoris.loconautics.content.controls.panel.PanelBlockItem;
 import com.lycoris.loconautics.content.controls.panel.PanelHost;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
 import com.lycoris.loconautics.content.controls.panel.PanelSlot;
@@ -15,10 +16,13 @@ import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -35,6 +39,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -291,13 +296,54 @@ public class DashboardBlock extends HorizontalDirectionalBlock
         if (result != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) return result;
         result = labelTargetedPart(stack, state, level, pos, player, hit);
         if (result != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) return result;
+        result = showHeldItem(stack, state, level, pos, player, hit);
+        if (result != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) return result;
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
+    private ItemInteractionResult showHeldItem(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                               Player player, BlockHitResult hit) {
+        if (stack.isEmpty() || !(level.getBlockEntity(pos) instanceof DashboardBlockEntity board)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        PanelSlot slot = targetedSlot(pos, state, hit.getLocation());
+        if (board.shownItem(slot) != null) {
+            if (!level.isClientSide) turnItem(board, slot, level, pos);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (board.hasPart(slot) || stack.getItem() instanceof PanelBlockItem
+                || stack.getItem() instanceof BlockItem item && item.getBlock() instanceof DashboardBlock) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (!level.isClientSide && board.showItem(slot, stack)) {
+            if (!player.isCreative()) stack.shrink(1);
+            level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1f, 1f);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
-        return useTargetedPart(state, level, pos, player, hit);
+        InteractionResult result = useTargetedPart(state, level, pos, player, hit);
+        if (result != InteractionResult.PASS || !(level.getBlockEntity(pos) instanceof DashboardBlockEntity board)) {
+            return result;
+        }
+        PanelSlot slot = targetedSlot(pos, state, hit.getLocation());
+        if (board.shownItem(slot) == null) return InteractionResult.PASS;
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (player.isShiftKeyDown()) {
+            player.getInventory().placeItemBackInInventory(board.takeItem(slot));
+            level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1f, 1f);
+        } else {
+            turnItem(board, slot, level, pos);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    private static void turnItem(DashboardBlockEntity board, PanelSlot slot, Level level, BlockPos pos) {
+        board.turnItem(slot);
+        level.playSound(null, pos, SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 1f, 1f);
     }
 
     @Override
@@ -392,10 +438,12 @@ public class DashboardBlock extends HorizontalDirectionalBlock
 
     @Override
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        List<ItemStack> parts = PanelHost.partDrops(params);
-        if (parts == null) return super.getDrops(state, params);
         List<ItemStack> drops = new ArrayList<>(super.getDrops(state, params));
-        drops.addAll(parts);
+        List<ItemStack> parts = PanelHost.partDrops(params);
+        if (parts != null) drops.addAll(parts);
+        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof DashboardBlockEntity board) {
+            board.shownItems().forEach(item -> drops.add(item.stack().copy()));
+        }
         return drops;
     }
 

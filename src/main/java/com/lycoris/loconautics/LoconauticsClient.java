@@ -371,6 +371,7 @@ public final class LoconauticsClient {
         SimpleBlockEntityVisualizer
                 .builder(DashboardBlocks.DASHBOARD_BE.get())
                 .factory(PanelVisual::new)
+                .neverSkipVanillaRender()
                 .apply();
 
         SimpleBlockEntityVisualizer
