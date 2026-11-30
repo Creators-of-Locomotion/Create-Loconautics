@@ -576,7 +576,6 @@
   "loconautics.tooltip.stress.variable": "Variable",
   "loconautics.tooltip.stress.up_to": "Hasta %1$ssu",
   "loconautics.tooltip.stress.bearing_axle_note": "Aumenta con la carga y la pendiente",
-  "loconautics.tooltip.stress.takeoff_note": "Aumenta con el tamaño de la caldera y la velocidad de salida",
   "loconautics.tooltip.stress.winch_note": "El total nunca supera esto, a ninguna velocidad",
   "loconautics.gui.goggles.switch_off": "Apagado",
   "loconautics.gui.goggles.switch_on": "Encendido",

@@ -426,8 +426,10 @@ public final class LoconauticsClient {
         registerTooltip(LoconauticsRegistries.TRANSMISSION_ITEM.get(), "block.loconautics.transmission");
         registerTooltip(LoconauticsRegistries.TURNTABLE_BEARING_ITEM.get(), "block.loconautics.turntable_bearing");
         registerExtraTooltip(BoilerBlocks.STEAM_TAKEOFF_ITEM.get(),
-                new VariableStressTooltip(true, "tooltip.stress.variable",
-                        "tooltip.stress.takeoff_note"));
+                new VariableStressTooltip(true, "tooltip.stress.takeoff_formula", null));
+        registerExtraTooltip(BoilerBlocks.BOILER_BOGEY_ITEM.get(),
+                new VariableStressTooltip(false, "tooltip.stress.boiler_bogey_formula",
+                        "tooltip.stress.boiler_bogey_note"));
         registerExtraTooltip(LoconauticsRegistries.HOSE_WINCH_ITEM.get(),
                 new VariableStressTooltip(true, "tooltip.stress.up_to",
                         "tooltip.stress.winch_note",

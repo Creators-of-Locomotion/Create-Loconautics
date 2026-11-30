@@ -576,7 +576,6 @@
   "loconautics.tooltip.stress.variable": "Variable",
   "loconautics.tooltip.stress.up_to": "Ata %1$ssu",
   "loconautics.tooltip.stress.bearing_axle_note": "Medra coa carga e coa pendente",
-  "loconautics.tooltip.stress.takeoff_note": "Medra co tamaño da caldeira e coa velocidade de saída",
   "loconautics.tooltip.stress.winch_note": "O total nunca supera isto, a ningunha velocidade",
   "loconautics.gui.goggles.switch_off": "Apagado",
   "loconautics.gui.goggles.switch_on": "Acendido",

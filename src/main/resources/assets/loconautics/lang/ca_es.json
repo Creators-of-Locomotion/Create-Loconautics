@@ -576,7 +576,6 @@
   "loconautics.tooltip.stress.variable": "Variable",
   "loconautics.tooltip.stress.up_to": "Fins a %1$ssu",
   "loconautics.tooltip.stress.bearing_axle_note": "Augmenta amb la càrrega i el pendent",
-  "loconautics.tooltip.stress.takeoff_note": "Augmenta amb la mida de la caldera i la velocitat de sortida",
   "loconautics.tooltip.stress.winch_note": "El total mai no supera això, a cap velocitat",
   "loconautics.gui.goggles.switch_off": "Apagat",
   "loconautics.gui.goggles.switch_on": "Encès",

@@ -576,7 +576,6 @@
   "loconautics.tooltip.stress.variable": "Változó",
   "loconautics.tooltip.stress.up_to": "Legfeljebb %1$ssu",
   "loconautics.tooltip.stress.bearing_axle_note": "A terheléssel és a lejtővel növekszik",
-  "loconautics.tooltip.stress.takeoff_note": "A kazán méretével és a kimeneti sebességgel növekszik",
   "loconautics.tooltip.stress.winch_note": "A végösszeg semmilyen sebességnél sem haladja ezt meg",
   "loconautics.gui.goggles.switch_off": "Ki",
   "loconautics.gui.goggles.switch_on": "Be",

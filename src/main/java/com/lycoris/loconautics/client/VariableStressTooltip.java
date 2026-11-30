@@ -7,6 +7,7 @@ import net.createmod.catnip.lang.Lang;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.List;
@@ -41,18 +42,26 @@ public final class VariableStressTooltip implements TooltipModifier {
                     .style(ChatFormatting.RED)
                     .addTo(tooltip);
         } else {
-            Lang.builder("create")
+            MutableComponent line = Lang.builder("create")
                     .text(TooltipHelper.makeProgressBar(3, 1))
                     .space()
                     .add(LoconauticsLang.translate(valueKey, valueArgs))
                     .style(ChatFormatting.RED)
-                    .addTo(tooltip);
+                    .component();
+            if (noteKey != null) {
+                line.append(CommonComponents.SPACE).append(LoconauticsLang.translate(noteKey, valueArgs)
+                        .style(ChatFormatting.DARK_GRAY)
+                        .component());
+            }
+            tooltip.add(line);
+            return;
         }
-        if (valueArgs.length == 0) {
-            tooltip.add(CommonComponents.EMPTY);
+        if (noteKey == null) {
+            return;
         }
-        LoconauticsLang.translate(noteKey, valueArgs)
-                .style(valueArgs.length == 0 ? ChatFormatting.DARK_GRAY : ChatFormatting.GRAY)
+        tooltip.add(CommonComponents.EMPTY);
+        LoconauticsLang.translate(noteKey)
+                .style(ChatFormatting.DARK_GRAY)
                 .addTo(tooltip);
     }
 }

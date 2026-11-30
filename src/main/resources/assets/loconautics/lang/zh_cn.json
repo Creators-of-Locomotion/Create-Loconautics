@@ -575,7 +575,6 @@
   "loconautics.tooltip.stress.variable": "可变",
   "loconautics.tooltip.stress.up_to": "最高 %1$ssu",
   "loconautics.tooltip.stress.bearing_axle_note": "随负载和坡度增加",
-  "loconautics.tooltip.stress.takeoff_note": "随锅炉尺寸和输出转速增加",
   "loconautics.tooltip.stress.winch_note": "任何转速下总量都不会超过此值",
   "loconautics.gui.goggles.switch_off": "关",
   "loconautics.gui.goggles.switch_on": "开",

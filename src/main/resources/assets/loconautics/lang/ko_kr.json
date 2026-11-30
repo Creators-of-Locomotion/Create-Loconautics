@@ -448,7 +448,6 @@
   "loconautics.tooltip.stress.variable": "가변",
   "loconautics.tooltip.stress.up_to": "최대 %1$ssu",
   "loconautics.tooltip.stress.bearing_axle_note": "부하와 경사에 따라 커집니다",
-  "loconautics.tooltip.stress.takeoff_note": "보일러 크기와 출력 속도에 따라 커집니다",
   "loconautics.tooltip.stress.winch_note": "어떤 속도에서도 총합은 이 값을 넘지 않습니다",
   "loconautics.gui.goggles.switch_off": "꺼짐",
   "loconautics.gui.goggles.switch_on": "켜짐",

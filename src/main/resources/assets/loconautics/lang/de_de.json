@@ -910,7 +910,6 @@
   "loconautics.tooltip.stress.variable": "Variabel",
   "loconautics.tooltip.stress.up_to": "Bis zu %1$ssu",
   "loconautics.tooltip.stress.bearing_axle_note": "Steigt mit der Last und der Steigung",
-  "loconautics.tooltip.stress.takeoff_note": "Steigt mit der Kesselgröße und der Abtriebsdrehzahl",
   "loconautics.tooltip.stress.winch_note": "Die Gesamtbelastung übersteigt diesen Wert bei keiner Drehzahl",
   "loconautics.gui.goggles.takeoff_pressure": "Wellendrehzahl (U/min)",
   "loconautics.gui.goggles.takeoff_regulator": "Regler",

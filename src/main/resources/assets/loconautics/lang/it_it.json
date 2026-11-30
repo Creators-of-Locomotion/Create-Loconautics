@@ -576,7 +576,6 @@
   "loconautics.tooltip.stress.variable": "Variable",
   "loconautics.tooltip.stress.up_to": "Up to %1$ssu",
   "loconautics.tooltip.stress.bearing_axle_note": "Grows with the load and the slope",
-  "loconautics.tooltip.stress.takeoff_note": "Grows with the boiler size and the output speed",
   "loconautics.tooltip.stress.winch_note": "Total never goes above this, at any speed",
   "loconautics.gui.goggles.switch_off": "Off",
   "loconautics.gui.goggles.switch_on": "On",

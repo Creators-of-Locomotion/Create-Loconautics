@@ -576,7 +576,6 @@
   "loconautics.tooltip.stress.variable": "Aldakorra",
   "loconautics.tooltip.stress.up_to": "Gehienez %1$ssu",
   "loconautics.tooltip.stress.bearing_axle_note": "Kargarekin eta maldarekin handitzen da",
-  "loconautics.tooltip.stress.takeoff_note": "Galdararen tamainarekin eta irteera-abiadurarekin handitzen da",
   "loconautics.tooltip.stress.winch_note": "Guztizkoak ez du inoiz hau gainditzen, ezein abiaduratan",
   "loconautics.gui.goggles.switch_off": "Itzalita",
   "loconautics.gui.goggles.switch_on": "Piztuta",
