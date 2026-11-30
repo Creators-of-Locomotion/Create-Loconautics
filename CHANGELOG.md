@@ -25,6 +25,8 @@
 - Nozzle sockets come in all 16 colors, craft one with a dye to recolor it.
 - Dashboards hold two items like an item frame, sneak right click takes one out.
 - Fluid tanks touching a boiler or firebox join its water supply and only take water.
+- Bolted Casing can encase glass fluid pipes too.
+- Bolted Casing encases shafts, cogwheels and fluid pipes in 17 colors.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.
@@ -33,6 +35,10 @@
 
 ### Removed
 - Hullsteel sockets no longer feed water to fireboxes or link to hose nozzles.
+
+### Ponder
+#### Bolted Casing
+- Added scenes for encasing shafts and fluid pipes with Bolted Casing.
 
 ## Ver 0.1.4BETA
 

@@ -2,6 +2,7 @@ package com.lycoris.loconautics.client.ponder;
 
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.content.analogcontroller.AnalogControllerBlocks;
+import com.lycoris.loconautics.content.block.boltedcasing.BoltedCasings;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import com.simibubi.create.AllBlocks;
 import dev.simulated_team.simulated.ponder.new_ponder_tooltip.NewPonderTooltipManager;
@@ -54,6 +55,15 @@ public class TrainPonderPlugin implements PonderPlugin {
                 .addStoryBoard("train/train", TrainScenes::assembly);
 
         registerCasing(helper);
+        registerBoltedCasing(helper);
+    }
+
+    private static void registerBoltedCasing(PonderSceneRegistrationHelper<ResourceLocation> helper) {
+        List<ResourceLocation> casings = new ArrayList<>();
+        BoltedCasings.VARIANTS.values().forEach(variant -> casings.add(variant.item().getId()));
+        helper.forComponents(casings)
+                .addStoryBoard(ResourceLocation.fromNamespaceAndPath("create", "shaft/encasing"), BoltedCasingScenes::shaft)
+                .addStoryBoard(ResourceLocation.fromNamespaceAndPath("create", "fluid_pipe/encasing"), BoltedCasingScenes::pipe);
     }
 
     private static void registerCasing(PonderSceneRegistrationHelper<ResourceLocation> helper) {

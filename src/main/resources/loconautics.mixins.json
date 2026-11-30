@@ -69,6 +69,7 @@
     "create.fluid.FluidPipeBarrelGapMixin",
     "create.fluid.PipeConnectionHoseFlowMixin",
     "create.fluid.IndustrialPumpRangeMixin",
+    "create.fluid.BoltedGlassPipeEncaseMixin",
     "create.fluid.FluidTankBoilerWaterMixin",
     "create.contraption.PortableStorageInterfaceSableMixin",
     "compat.create.CreateStickerMixin",

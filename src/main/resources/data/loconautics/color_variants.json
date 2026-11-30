@@ -1517,6 +1517,216 @@
         "magenta",
         "pink"
       ]
+    },
+    {
+      "path": "assets/loconautics/blockstates/{color}_bolted_casing.json"
+    },
+    {
+      "path": "assets/loconautics/blockstates/{color}_bolted_encased_shaft.json"
+    },
+    {
+      "path": "assets/loconautics/blockstates/{color}_bolted_encased_cogwheel.json"
+    },
+    {
+      "path": "assets/loconautics/blockstates/{color}_bolted_encased_large_cogwheel.json"
+    },
+    {
+      "path": "assets/loconautics/blockstates/{color}_bolted_encased_fluid_pipe.json"
+    },
+    {
+      "path": "assets/loconautics/models/item/{color}_bolted_casing.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/casing.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/cogwheel.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/cogwheel_bottom.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/cogwheel_top.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/cogwheel_top_bottom.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/large_cogwheel.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/large_cogwheel_bottom.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/large_cogwheel_top.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/large_cogwheel_top_bottom.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/pipe_flat.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/pipe_open.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/shaft.json"
+    },
+    {
+      "path": "data/loconautics/loot_table/blocks/{color}_bolted_casing.json"
+    },
+    {
+      "path": "data/loconautics/loot_table/blocks/{color}_bolted_encased_shaft.json"
+    },
+    {
+      "path": "data/loconautics/loot_table/blocks/{color}_bolted_encased_cogwheel.json"
+    },
+    {
+      "path": "data/loconautics/loot_table/blocks/{color}_bolted_encased_large_cogwheel.json"
+    },
+    {
+      "path": "data/loconautics/loot_table/blocks/{color}_bolted_encased_fluid_pipe.json"
+    },
+    {
+      "path": "assets/loconautics/blockstates/{color}_bolted_casing.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/blockstates/{color}_bolted_encased_shaft.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/blockstates/{color}_bolted_encased_cogwheel.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/blockstates/{color}_bolted_encased_large_cogwheel.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/blockstates/{color}_bolted_encased_fluid_pipe.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/item/{color}_bolted_casing.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/casing.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/cogwheel.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/cogwheel_bottom.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/cogwheel_top.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/cogwheel_top_bottom.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/large_cogwheel.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/large_cogwheel_bottom.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/large_cogwheel_top.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/large_cogwheel_top_bottom.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/pipe_flat.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/pipe_open.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/block/boltedcasing/{color}/shaft.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "data/loconautics/loot_table/blocks/{color}_bolted_casing.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "data/loconautics/loot_table/blocks/{color}_bolted_encased_shaft.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "data/loconautics/loot_table/blocks/{color}_bolted_encased_cogwheel.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "data/loconautics/loot_table/blocks/{color}_bolted_encased_large_cogwheel.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "data/loconautics/loot_table/blocks/{color}_bolted_encased_fluid_pipe.json",
+      "colors": [
+        "industrial"
+      ]
+    },
+    {
+      "path": "data/loconautics/recipe/{color}_bolted_casing_with_dye.json"
     }
   ],
   "tags": [
@@ -1687,7 +1897,12 @@
         "loconautics:{color}_paneled_firebox",
         "loconautics:{color}_plated_firebox",
         "loconautics:{color}_framed_firebox",
-        "loconautics:{color}_slatted_firebox"
+        "loconautics:{color}_slatted_firebox",
+        "loconautics:{color}_bolted_casing",
+        "loconautics:{color}_bolted_encased_shaft",
+        "loconautics:{color}_bolted_encased_cogwheel",
+        "loconautics:{color}_bolted_encased_large_cogwheel",
+        "loconautics:{color}_bolted_encased_fluid_pipe"
       ]
     },
     {
@@ -1718,6 +1933,18 @@
       "path": "data/loconautics/tags/item/slatted_fireboxes.json",
       "values": [
         "loconautics:{color}_slatted_firebox"
+      ]
+    },
+    {
+      "path": "data/create/tags/block/casing.json",
+      "values": [
+        "loconautics:{color}_bolted_casing"
+      ]
+    },
+    {
+      "path": "data/create/tags/item/casing.json",
+      "values": [
+        "loconautics:{color}_bolted_casing"
       ]
     }
   ]

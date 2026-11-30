@@ -154,6 +154,43 @@
       ],
       "keep": 0.0,
       "gamma": 1.4
+    },
+    {
+      "type": "loconautics:palette_swap",
+      "source": "loconautics:block/block/boltedcasing/red/casing",
+      "from": "red",
+      "target": "loconautics:block/block/boltedcasing/{color}/casing"
+    },
+    {
+      "type": "loconautics:palette_swap",
+      "source": "loconautics:block/block/boltedcasing/red/casing_connected",
+      "from": "red",
+      "target": "loconautics:block/block/boltedcasing/{color}/casing_connected"
+    },
+    {
+      "type": "loconautics:palette_swap",
+      "source": "loconautics:block/block/boltedcasing/red/cogwheel_side",
+      "from": "red",
+      "target": "loconautics:block/block/boltedcasing/{color}/cogwheel_side"
+    },
+    {
+      "type": "loconautics:palette_swap",
+      "source": "loconautics:block/block/boltedcasing/red/cogwheel_side_connected",
+      "from": "red",
+      "target": "loconautics:block/block/boltedcasing/{color}/cogwheel_side_connected"
+    },
+    {
+      "type": "loconautics:palette_swap",
+      "source": "loconautics:block/block/boltedcasing/red/pipe",
+      "from": "red",
+      "target": "loconautics:block/block/boltedcasing/{color}/pipe",
+      "ignore": [[3, 3, 10, 10]]
+    },
+    {
+      "type": "loconautics:palette_swap",
+      "source": "loconautics:block/block/boltedcasing/red/opening",
+      "from": "red",
+      "target": "loconautics:block/block/boltedcasing/{color}/opening"
     }
   ]
 }

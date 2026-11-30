@@ -24,6 +24,7 @@ import com.lycoris.loconautics.compat.simulated.SpringTwistLinks;
 import com.lycoris.loconautics.config.ExperimentalConfig;
 import com.lycoris.loconautics.config.LoconauticsConfig;
 import com.lycoris.loconautics.content.bearingaxle.BogeyShaftPlacement;
+import com.lycoris.loconautics.content.block.boltedcasing.BoltedCasings;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.boiler.BoilerBodyInlet;
 import com.lycoris.loconautics.content.boiler.BoilerContributions;
@@ -140,6 +141,7 @@ public final class Loconautics {
         HoseSprayEntities.register(modEventBus);
         LocomotiveReadyWorld.register(modEventBus);
         IndustrialBlocks.init();
+        BoltedCasings.init();
         DashboardBlocks.init();
         BufferBlocks.init();
         NozzleSockets.init();

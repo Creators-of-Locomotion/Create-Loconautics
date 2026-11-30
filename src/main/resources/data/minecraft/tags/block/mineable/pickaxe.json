@@ -148,6 +148,16 @@
     "loconautics:brown_buffer",
     "loconautics:green_buffer",
     "loconautics:red_buffer",
-    "loconautics:black_buffer"
+    "loconautics:black_buffer",
+    "loconautics:red_bolted_casing",
+    "loconautics:red_bolted_encased_shaft",
+    "loconautics:red_bolted_encased_cogwheel",
+    "loconautics:red_bolted_encased_large_cogwheel",
+    "loconautics:red_bolted_encased_fluid_pipe",
+    "loconautics:industrial_bolted_casing",
+    "loconautics:industrial_bolted_encased_shaft",
+    "loconautics:industrial_bolted_encased_cogwheel",
+    "loconautics:industrial_bolted_encased_large_cogwheel",
+    "loconautics:industrial_bolted_encased_fluid_pipe"
   ]
 }
