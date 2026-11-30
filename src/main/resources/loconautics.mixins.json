@@ -107,6 +107,9 @@
     "create.kinetic.KineticPlacingMixin"
   ],
   "client": [
+    "client.ct.BakedModelWrapperAccessor",
+    "client.ct.CTModelAccessor",
+    "client.ct.ConnectedTextureSeamMixin",
     "client.gui.SubMenuConfigScreenAccessor",
     "client.ponder.PonderUiBlurMixin",
     "client.goggles.GoggleBoilerBodyMixin",

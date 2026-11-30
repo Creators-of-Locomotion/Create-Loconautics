@@ -27,6 +27,9 @@ import com.lycoris.loconautics.network.packets.train.StationParkedSyncPacket;
 import com.lycoris.loconautics.network.packets.train.StationSetTrainColorPacket;
 import com.lycoris.loconautics.network.packets.train.StationSetTrainNamePacket;
 import com.lycoris.loconautics.network.packets.train.TrainHornPacket;
+import com.lycoris.loconautics.network.packets.seam.SeamDeltaPacket;
+import com.lycoris.loconautics.network.packets.seam.SeamSyncPacket;
+import com.lycoris.loconautics.network.packets.seam.SeamTogglePacket;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -173,6 +176,9 @@ public final class LoconauticsNetwork {
                 MapColorRequestPacket::handle);
         r.playToClient(MapColorResponsePacket.TYPE, MapColorResponsePacket.STREAM_CODEC,
                 MapColorResponsePacket::handle);
+        r.playToServer(SeamTogglePacket.TYPE, SeamTogglePacket.STREAM_CODEC, SeamTogglePacket::handle);
+        r.playToClient(SeamDeltaPacket.TYPE, SeamDeltaPacket.STREAM_CODEC, SeamDeltaPacket::handle);
+        r.playToClient(SeamSyncPacket.TYPE, SeamSyncPacket.STREAM_CODEC, SeamSyncPacket::handle);
         r.playToClient(ConductorHatPacket.TYPE, ConductorHatPacket.STREAM_CODEC, ConductorHatPacket::handle);
         r.playToClient(com.lycoris.loconautics.network.packets.schedule.BlazeConductorHatPacket.TYPE,
                 com.lycoris.loconautics.network.packets.schedule.BlazeConductorHatPacket.STREAM_CODEC,

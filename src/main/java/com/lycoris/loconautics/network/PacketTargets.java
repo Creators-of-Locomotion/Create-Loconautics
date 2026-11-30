@@ -67,14 +67,21 @@ public final class PacketTargets {
     public static boolean canEditStation(ServerPlayer player, BlockPos pos) {
         if (player.isSpectator() || AdventureUtil.isAdventure(player)) return false;
         Level level = player.level();
-        if (!level.isLoaded(pos)) return false;
+        return level.isLoaded(pos) && player.position().closerThan(lifted(level, pos), STATION_REACH);
+    }
+
+    // blocks on a train sit in sable plot space
+    public static boolean withinBlockReach(ServerPlayer player, BlockPos pos) {
+        Level level = player.level();
+        return level.isLoaded(pos) && player.getEyePosition()
+                .closerThan(lifted(level, pos), player.blockInteractionRange() + 2.0);
+    }
+
+    private static Vec3 lifted(Level level, BlockPos pos) {
         Vec3 world = Vec3.atCenterOf(pos);
         SubLevel sub = Sable.HELPER.getContaining(level, pos);
-        if (sub != null) {
-            Vector3d lifted = sub.logicalPose().transformPosition(
-                    new Vector3d(world.x, world.y, world.z), new Vector3d());
-            world = new Vec3(lifted.x, lifted.y, lifted.z);
-        }
-        return player.position().closerThan(world, STATION_REACH);
+        if (sub == null) return world;
+        Vector3d lifted = sub.logicalPose().transformPosition(new Vector3d(world.x, world.y, world.z), new Vector3d());
+        return new Vec3(lifted.x, lifted.y, lifted.z);
     }
 }

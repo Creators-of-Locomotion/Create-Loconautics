@@ -29,6 +29,7 @@
 - Bolted Casing encases shafts, cogwheels and fluid pipes in 17 colors.
 - New creative tab Loco's Building Blocks with Deco and Blocks sections.
 - Right click a Bolted Casing with a shaft, cogwheel or pipe to encase it in place.
+- A wrench on the edge of any connected texture block cuts or rejoins that seam.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.
