@@ -421,7 +421,7 @@ public final class LoconauticsClient {
         AnalogControllerBlocks.CONTROLLER_ITEMS
                 .forEach((color, item) -> registerTooltip(item.get(), "block.loconautics.analog_controller"));
         registerTooltip(LoconauticsRegistries.BEARING_AXLE_ITEM.get(), "block.loconautics.bearing_axle",
-                new VariableStressTooltip(false, "tooltip.stress.variable",
+                new VariableStressTooltip(false, "tooltip.stress.bearing_axle_formula",
                         "tooltip.stress.bearing_axle_note"));
         registerTooltip(LoconauticsRegistries.TRANSMISSION_ITEM.get(), "block.loconautics.transmission");
         registerTooltip(LoconauticsRegistries.TURNTABLE_BEARING_ITEM.get(), "block.loconautics.turntable_bearing");

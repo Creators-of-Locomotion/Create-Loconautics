@@ -37,6 +37,7 @@
 - Portal twins are experimental now, turn them on in the experimental config.
 - A powered nozzle socket lets go of its nozzle and keeps the lid shut.
 - The front of a boiler locomotive is the side with the pistons.
+- Bearing Axle, Steam Takeoff and Hose Winch tooltips show their stress as a formula.
 
 ### Removed
 - Hullsteel sockets no longer feed water to fireboxes or link to hose nozzles.

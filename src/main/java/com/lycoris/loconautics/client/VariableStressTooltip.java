@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.client;
 
 import com.lycoris.loconautics.foundation.LoconauticsLang;
+import com.simibubi.create.foundation.item.TooltipHelper;
 import com.simibubi.create.foundation.item.TooltipModifier;
 import net.createmod.catnip.lang.Lang;
 import net.minecraft.ChatFormatting;
@@ -32,11 +33,26 @@ public final class VariableStressTooltip implements TooltipModifier {
                 .translate(capacity ? "tooltip.capacityProvided" : "tooltip.stressImpact")
                 .style(ChatFormatting.GRAY)
                 .addTo(tooltip);
-        LoconauticsLang.translate(valueKey, valueArgs)
-                .style(ChatFormatting.GOLD)
-                .addTo(tooltip);
-        LoconauticsLang.translate(noteKey)
-                .style(ChatFormatting.DARK_GRAY)
+        if (valueArgs.length == 0) {
+            Lang.builder("create")
+                    .text(TooltipHelper.makeProgressBar(3, 0))
+                    .space()
+                    .add(LoconauticsLang.translate(valueKey))
+                    .style(ChatFormatting.RED)
+                    .addTo(tooltip);
+        } else {
+            Lang.builder("create")
+                    .text(TooltipHelper.makeProgressBar(3, 1))
+                    .space()
+                    .add(LoconauticsLang.translate(valueKey, valueArgs))
+                    .style(ChatFormatting.RED)
+                    .addTo(tooltip);
+        }
+        if (valueArgs.length == 0) {
+            tooltip.add(CommonComponents.EMPTY);
+        }
+        LoconauticsLang.translate(noteKey, valueArgs)
+                .style(valueArgs.length == 0 ? ChatFormatting.DARK_GRAY : ChatFormatting.GRAY)
                 .addTo(tooltip);
     }
 }
