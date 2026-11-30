@@ -2,15 +2,22 @@ package com.lycoris.loconautics.mixin.client.conductor;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.lycoris.loconautics.client.ConductorHats;
+import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerVisual;
 import dev.engine_room.flywheel.api.visualization.VisualizationContext;
+import dev.engine_room.flywheel.lib.instance.InstanceTypes;
+import dev.engine_room.flywheel.lib.instance.TransformedInstance;
+import dev.engine_room.flywheel.lib.model.Models;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.engine_room.flywheel.lib.visual.AbstractBlockEntityVisual;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = BlazeBurnerVisual.class, remap = false)
 public abstract class BlazeVisualConductorHatMixin extends AbstractBlockEntityVisual<BlazeBurnerBlockEntity> {
@@ -22,6 +29,25 @@ public abstract class BlazeVisualConductorHatMixin extends AbstractBlockEntityVi
 
     @Unique
     private boolean loconautics$lastHat;
+
+    @Shadow
+    private TransformedInstance hat;
+
+    @Unique
+    private PartialModel loconautics$hatModel;
+
+    // create builds the hat only once
+    @Inject(method = "animate", at = @At("HEAD"))
+    private void loconautics$swapStaleHat(float partialTicks, CallbackInfo ci) {
+        if (blockEntity.stockKeeper) {
+            return;
+        }
+        PartialModel model = ConductorHats.hatFor(blockEntity, AllPartialModels.TRAIN_HAT);
+        if (hat != null && loconautics$hatModel != null && model != loconautics$hatModel) {
+            instancerProvider().instancer(InstanceTypes.TRANSFORMED, Models.partial(model)).stealInstance(hat);
+        }
+        loconautics$hatModel = model;
+    }
 
     // frame through or animate never runs. the distance guard measures the plot position against the world
     @ModifyExpressionValue(

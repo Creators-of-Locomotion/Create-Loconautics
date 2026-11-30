@@ -53,8 +53,8 @@ public final class ConductorHats {
         if (be.getLevel() instanceof PonderLevel) {
             return LoconauticsPartialModels.conductorsHat(be.getBlockPos().asLong());
         }
-        ClientSubLevel sub = Sable.HELPER.getContainingClient(be);
-        if (sub == null || !SableTrainClientRegistry.isTrain(sub.getUniqueId())) {
+        // train sync arrives late
+        if (Sable.HELPER.getContainingClient(be) == null) {
             return original;
         }
         return LoconauticsPartialModels.conductorsHat(be.getBlockPos().asLong());
