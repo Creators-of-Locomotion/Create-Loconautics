@@ -390,8 +390,6 @@
   "item.loconautics.white_conductors_goggles": "Óculos de Condutor Branco",
   "item.loconautics.yellow_conductors_hat": "Chapéu de Condutor Amarelo",
   "item.loconautics.yellow_conductors_goggles": "Óculos de Condutor Amarelo",
-  "creative_section.loconautics.boilerworks": "Boilerworks",
-  "creative_section.loconautics.dieselworks": "Dieselworks",
   "item.loconautics.raw_cerisene.tooltip.summary": "Um _pedaço de combustível_ de cor cerise. _Não é comida_.",
   "item.loconautics.raw_cerisene.tooltip.condition1": "Quando Comido, mesmo sem Fome",
   "item.loconautics.raw_cerisene.tooltip.behaviour1": "Causa _náusea, _envenenamento_ e _brilho_, nunca letal.",

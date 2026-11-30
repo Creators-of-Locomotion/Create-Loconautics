@@ -391,8 +391,6 @@
   "item.loconautics.white_conductors_goggles": "白色列车长护目镜",
   "item.loconautics.yellow_conductors_hat": "黄色列车长帽",
   "item.loconautics.yellow_conductors_goggles": "黄色列车长护目镜",
-  "creative_section.loconautics.boilerworks": "锅炉工坊",
-  "creative_section.loconautics.dieselworks": "柴油工坊",
   "item.loconautics.raw_cerisene.tooltip.summary": "一块易挥发的樱桃粉色_燃料块_。它_不能食用_。",
   "item.loconautics.raw_cerisene.tooltip.condition1": "食用时，即使已经吃饱",
   "item.loconautics.raw_cerisene.tooltip.behaviour1": "会造成_反胃_、_中毒_和_发光_，但绝不致命。",

@@ -26,6 +26,9 @@ public final class CreativeSection {
     }
 
     public Component title() {
+        if (id.equals("boilerworks") || id.equals("dieselworks")) {
+            return Component.literal(Character.toUpperCase(id.charAt(0)) + id.substring(1));
+        }
         return Component.translatable("creative_section.loconautics." + id);
     }
 

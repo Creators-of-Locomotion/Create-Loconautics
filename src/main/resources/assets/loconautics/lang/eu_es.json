@@ -389,8 +389,6 @@
   "item.loconautics.white_conductors_goggles": "Makinistaren betaurreko zuriak",
   "item.loconautics.yellow_conductors_hat": "Makinistaren txapel horia",
   "item.loconautics.yellow_conductors_goggles": "Makinistaren betaurreko horiak",
-  "creative_section.loconautics.boilerworks": "Galdaragintza",
-  "creative_section.loconautics.dieselworks": "Diesel tailerra",
   "item.loconautics.raw_cerisene.tooltip.summary": "Gereziaren arrosa koloreko _fuel lump_ lurrunkorra. Hau _not food_ da.",
   "item.loconautics.raw_cerisene.tooltip.condition1": "Jatean, sabela beteta egon arren",
   "item.loconautics.raw_cerisene.tooltip.behaviour1": "_nausea_, _poison_ eta _glowing_ eragiten ditu; ez da inoiz hilgarria.",

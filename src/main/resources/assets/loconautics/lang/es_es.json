@@ -389,8 +389,6 @@
   "item.loconautics.white_conductors_goggles": "Gafas de maquinista blancas",
   "item.loconautics.yellow_conductors_hat": "Gorra de maquinista amarilla",
   "item.loconautics.yellow_conductors_goggles": "Gafas de maquinista amarillas",
-  "creative_section.loconautics.boilerworks": "Calderería",
-  "creative_section.loconautics.dieselworks": "Taller diésel",
   "item.loconautics.raw_cerisene.tooltip.summary": "Un _fuel lump_ volátil de color rosa cereza. Esto es _not food_.",
   "item.loconautics.raw_cerisene.tooltip.condition1": "Al comerlo, incluso con el estómago lleno",
   "item.loconautics.raw_cerisene.tooltip.behaviour1": "Provoca _nausea_, _poison_ y _glowing_; nunca es letal.",

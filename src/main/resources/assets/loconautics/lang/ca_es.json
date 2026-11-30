@@ -389,8 +389,6 @@
   "item.loconautics.white_conductors_goggles": "Ulleres de maquinista blanques",
   "item.loconautics.yellow_conductors_hat": "Gorra de maquinista groga",
   "item.loconautics.yellow_conductors_goggles": "Ulleres de maquinista grogues",
-  "creative_section.loconautics.boilerworks": "Caldereria",
-  "creative_section.loconautics.dieselworks": "Taller dièsel",
   "item.loconautics.raw_cerisene.tooltip.summary": "Un _fuel lump_ volàtil de color rosa cirera. Això és _not food_.",
   "item.loconautics.raw_cerisene.tooltip.condition1": "En menjar-lo, fins i tot amb l'estómac ple",
   "item.loconautics.raw_cerisene.tooltip.behaviour1": "Provoca _nausea_, _poison_ i _glowing_; mai no és letal.",

@@ -821,8 +821,6 @@
   "item.loconautics.tank_insert": "Tankeinsatz",
   "item.loconautics.white_conductors_goggles": "Weiße Schaffnerbrille",
   "item.loconautics.yellow_conductors_goggles": "Gelbe Schaffnerbrille",
-  "creative_section.loconautics.boilerworks": "Dampfkessel",
-  "creative_section.loconautics.dieselworks": "Dieselmotoren",
   "item.loconautics.raw_cerisene.tooltip.summary": "Ein flüchtiger, kirschrosa _Brennstoffklumpen_. Er ist _kein Essen_.",
   "item.loconautics.raw_cerisene.tooltip.condition1": "Beim Essen, auch mit vollem Magen",
   "item.loconautics.raw_cerisene.tooltip.behaviour1": "Verursacht _Übelkeit_, _Vergiftung_ und _Leuchten_, ist aber nie tödlich.",
