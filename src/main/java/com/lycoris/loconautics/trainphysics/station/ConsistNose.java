@@ -7,6 +7,7 @@ import com.lycoris.loconautics.trainphysics.drive.SableTrainDriver;
 import com.lycoris.loconautics.trainphysics.rail.RailCarriage;
 import com.lycoris.loconautics.trainphysics.rail.RailSeams;
 import com.lycoris.loconautics.trainphysics.state.CartEvent;
+import com.lycoris.loconautics.trainphysics.state.CreateTrainShadow;
 import com.lycoris.loconautics.trainphysics.state.SableTrainRegistry;
 import com.simibubi.create.content.trains.entity.TravellingPoint;
 import net.minecraft.server.level.ServerLevel;
@@ -230,8 +231,22 @@ public final class ConsistNose {
         return RELATIONS.computeIfAbsent(fromId + ">" + toId, key -> walkRelation(level, fromId, toId));
     }
 
+    // ghosts have no couplers
+    private static List<UUID> chainOf(ServerLevel level, UUID id) {
+        SableTrain car = SableTrainRegistry.bySubLevel(id);
+        List<SableTrain> mates = car == null ? List.of() : CreateTrainShadow.ghostMates(car);
+        if (mates.isEmpty()) {
+            return TrainConsist.orderedChainThisTick(level, id);
+        }
+        List<UUID> chain = new ArrayList<>(mates.size());
+        for (SableTrain mate : mates) {
+            chain.add(mate.car().subLevelId());
+        }
+        return chain;
+    }
+
     private static int walkRelation(ServerLevel level, UUID fromId, UUID toId) {
-        List<UUID> chain = TrainConsist.orderedChainThisTick(level, fromId);
+        List<UUID> chain = chainOf(level, fromId);
         int start = chain.indexOf(fromId);
         int end = chain.indexOf(toId);
         SableTrain first = SableTrainRegistry.bySubLevel(fromId);
@@ -447,7 +462,7 @@ public final class ConsistNose {
     }
 
     private static List<SableTrain> endCars(ServerLevel level, UUID id, List<SableTrain> cars) {
-        List<UUID> chain = TrainConsist.orderedChainThisTick(level, id);
+        List<UUID> chain = chainOf(level, id);
         if (chain.size() < 3) {
             return List.of();
         }
@@ -494,7 +509,7 @@ public final class ConsistNose {
     }
 
     private static Nose frontOfChain(ServerLevel level, UUID id, List<SableTrain> cars, Heading heading, Vec3 look) {
-        List<UUID> chain = TrainConsist.orderedChainThisTick(level, id);
+        List<UUID> chain = chainOf(level, id);
         int at = chain.indexOf(heading.ref().car().subLevelId());
         if (chain.size() < 2 || at < 0) {
             return null;

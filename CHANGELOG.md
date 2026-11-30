@@ -22,6 +22,7 @@
 - Saving the world no longer hangs when a steel cable reaches into an unloaded chunk.
 - Conductor hats no longer flash back to the Create hat when a train loads.
 - Unloaded trains keep their car order through a save and reload.
+- Long unloaded trains no longer freeze in place while they run a schedule.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.
