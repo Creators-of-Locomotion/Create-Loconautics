@@ -28,6 +28,7 @@
 - Bolted Casing can encase glass fluid pipes too.
 - Bolted Casing encases shafts, cogwheels and fluid pipes in 17 colors.
 - New creative tab Loco's Building Blocks with Deco and Blocks sections.
+- Right click a Bolted Casing with a shaft, cogwheel or pipe to encase it in place.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.

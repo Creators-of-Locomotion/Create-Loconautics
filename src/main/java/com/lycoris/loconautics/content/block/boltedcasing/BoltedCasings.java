@@ -70,7 +70,7 @@ public final class BoltedCasings {
     private static Variant register(String color, @Nullable DyeColor dye) {
         String prefix = color + "_bolted_";
         DeferredHolder<Block, BoltedCasingBlock> casing = LoconauticsRegistries.BLOCKS.register(prefix + "casing", () ->
-                new BoltedCasingBlock(LoconauticsBlockProperties.metallic(), dye));
+                new BoltedCasingBlock(LoconauticsBlockProperties.metallic(), color, dye));
         return new Variant(casing,
                 LoconauticsRegistries.ITEMS.register(prefix + "casing", () ->
                         new BlockItem(casing.get(), new Item.Properties())),
