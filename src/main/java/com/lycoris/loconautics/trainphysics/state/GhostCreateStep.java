@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -152,6 +153,11 @@ public final class GhostCreateStep {
     // only a body that unloaded while live, a refiled body went to disk from a ghost and its reading is the ghosts
     public static void noteFromLive(SableTrain train) {
         FROM_LIVE.add(train.id());
+    }
+
+    public static List<UUID> restOrder(UUID trainId) {
+        Rest rest = REST.get(trainId);
+        return rest == null ? null : rest.carts();
     }
 
     // creates spacing is whole blocks, so this is the real gap its spring has to hold
@@ -483,11 +489,13 @@ public final class GhostCreateStep {
 
         @Override
         public void retain(Set<UUID> liveTrains, Set<UUID> liveSubs) {
-            STATES.keySet().retainAll(liveTrains);
-            REST.keySet().retainAll(liveTrains);
+            Set<UUID> keep = new HashSet<>(liveTrains);
+            keep.addAll(CreateTrainShadow.liveIds());
+            STATES.keySet().retainAll(keep);
+            REST.keySet().retainAll(keep);
             FROM_LIVE.retainAll(liveTrains);
-            SETTLED.keySet().retainAll(liveTrains);
-            WARNED.keySet().retainAll(liveTrains);
+            SETTLED.keySet().retainAll(keep);
+            WARNED.keySet().retainAll(keep);
         }
 
         @Override

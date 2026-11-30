@@ -204,7 +204,9 @@ public final class SableTrainPersistence {
                 }
                 continue;
             }
-            GhostCreateStep.readRest(train.id(), pending.get(entry.getKey()));
+            if (train.consistId() != null) {
+                GhostCreateStep.readRest(train.consistId(), pending.get(entry.getKey()));
+            }
             SableTrainRegistry.register(train);
             SubLevelSplitWatcher.ensureObserver(train.level());
             SableTrainSpawner.noteRestored(train.id());
@@ -306,7 +308,10 @@ public final class SableTrainPersistence {
             }
             tag.put("Consist", consist);
         }
-        GhostCreateStep.writeRest(train.id(), tag);
+        if (train.consistId() != null) {
+            tag.putUUID("ConsistId", train.consistId());
+            GhostCreateStep.writeRest(train.consistId(), tag);
+        }
 
         DimensionPalette dims = new DimensionPalette();
         SableTrain.Car car = train.car();
@@ -538,6 +543,9 @@ public final class SableTrainPersistence {
                 consist.add(consistList.getCompound(i).getUUID("SubLevel"));
             }
             train.setConsistCache(consist);
+        }
+        if (tag.hasUUID("ConsistId")) {
+            train.setConsistId(tag.getUUID("ConsistId"));
         }
         train.setResidency(ghost ? SableTrain.Residency.GHOST : SableTrain.Residency.EMBODIED);
         if (ghost) {

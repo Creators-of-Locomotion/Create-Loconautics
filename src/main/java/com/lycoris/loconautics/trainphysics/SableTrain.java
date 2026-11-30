@@ -65,6 +65,7 @@ public final class SableTrain {
     private Vector3d lastKnownPos;
     // the coupled sub levels as of the last embodied tick, the coupler block entities sit inside the body and a ghost cannot ask them
     private final java.util.Set<UUID> consistCache = new java.util.LinkedHashSet<>();
+    private UUID consistId;
     private boolean scheduleDriven;
     // measured off the body while it is loaded, a ghost has no body to measure
     private CarExtent extent;
@@ -745,6 +746,14 @@ public final class SableTrain {
         if (ids != null) {
             consistCache.addAll(ids);
         }
+    }
+
+    public UUID consistId() {
+        return consistId;
+    }
+
+    public void setConsistId(UUID consistId) {
+        this.consistId = consistId;
     }
 
     public CarExtent extent() {

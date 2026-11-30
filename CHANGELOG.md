@@ -21,6 +21,7 @@
 - Boiler bogey pistons stay on their side when a station assembles the train.
 - Saving the world no longer hangs when a steel cable reaches into an unloaded chunk.
 - Conductor hats no longer flash back to the Create hat when a train loads.
+- Unloaded trains keep their car order through a save and reload.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.

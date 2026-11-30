@@ -4,6 +4,7 @@ import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.compat.crn.CrnTrainEvents;
 import com.lycoris.loconautics.content.schedule.RouteDistance;
 import com.lycoris.loconautics.content.schedule.SableScheduleRuntime;
+import com.lycoris.loconautics.content.schedule.ScheduleProgressStore;
 import com.lycoris.loconautics.mixin.create.train.TrainStressAccessor;
 import com.lycoris.loconautics.trainphysics.SableTrain;
 import com.lycoris.loconautics.common.sable.SubLevelData;
@@ -34,6 +35,7 @@ import net.createmod.catnip.data.Couple;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -43,6 +45,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -80,11 +83,14 @@ public final class CreateTrainShadow {
 
     public record Member(UUID cart, boolean reversed, boolean twoBogeys) {}
 
-    // the shadow keeps the id of the cart it is named after, so the head has to stay put while the rake does
     private static final Comparator<SableTrain> HEAD_FIRST = Comparator
             .comparing((SableTrain car) -> !scheduled(car))
-            .thenComparing(car -> !SHADOWS.containsKey(car.id()))
             .thenComparing(SableTrain::id);
+
+    private static final Comparator<List<SableTrain>> KEEPS_ID = Comparator
+            .comparing((List<SableTrain> cars) -> cars.stream().noneMatch(CreateTrainShadow::scheduled))
+            .thenComparing(cars -> -cars.size())
+            .thenComparing(cars -> cars.stream().map(SableTrain::id).min(Comparator.naturalOrder()).orElseThrow());
 
     public static void sync() {
         Map<UUID, SableTrain> bySubLevel = new HashMap<>();
@@ -93,7 +99,7 @@ public final class CreateTrainShadow {
                 bySubLevel.put(train.car().subLevelId(), train);
             }
         }
-        Set<UUID> live = new HashSet<>();
+        List<List<SableTrain>> rakes = new ArrayList<>();
         Set<UUID> placed = new HashSet<>();
         BY_CART.clear();
         for (SableTrain train : SableTrainRegistry.all()) {
@@ -103,15 +109,23 @@ public final class CreateTrainShadow {
             List<SableTrain> ghosts = ghostConsistOf(train, bySubLevel);
             List<SableTrain> cars = ghosts != null ? ghosts : consistOf(train, bySubLevel);
             cars.forEach(car -> placed.add(car.id()));
-            SableTrain head = cars.stream().min(HEAD_FIRST).orElse(train);
-            live.add(head.id());
+            rakes.add(cars);
+        }
+        List<UUID> ids = consistIds(rakes);
+        Set<UUID> live = new HashSet<>();
+        for (int i = 0; i < rakes.size(); i++) {
+            List<SableTrain> cars = rakes.get(i);
+            UUID id = ids.get(i);
+            cars.forEach(car -> car.setConsistId(id));
+            live.add(id);
+            SableTrain head = cars.stream().min(HEAD_FIRST).orElseThrow();
             try {
-                Train shadow = mirror(head, frontFirst(cars, head));
+                Train shadow = mirror(id, head, frontFirst(cars, head));
                 if (shadow != null) {
                     cars.forEach(car -> BY_CART.put(car.id(), shadow));
                 }
             } catch (Throwable t) {
-                LoconauticsConstants.LOGGER.error("[trainmap] error mirroring train {}", head.id(), t);
+                LoconauticsConstants.LOGGER.error("[trainmap] error mirroring train {}", id, t);
             }
         }
         SCHEDULES.keySet().retainAll(live);
@@ -131,8 +145,61 @@ public final class CreateTrainShadow {
         });
     }
 
+    private static List<UUID> consistIds(List<List<SableTrain>> rakes) {
+        Map<UUID, List<Integer>> claims = new HashMap<>();
+        for (int i = 0; i < rakes.size(); i++) {
+            claims.computeIfAbsent(claimedId(rakes.get(i)), id -> new ArrayList<>()).add(i);
+        }
+        UUID[] ids = new UUID[rakes.size()];
+        claims.forEach((id, claimants) -> {
+            claimants.sort(Comparator.comparing(rakes::get, KEEPS_ID));
+            ids[claimants.get(0)] = id;
+            for (int i = 1; i < claimants.size(); i++) {
+                ids[claimants.get(i)] = UUID.randomUUID();
+            }
+        });
+        return Arrays.asList(ids);
+    }
+
+    private static UUID claimedId(List<SableTrain> cars) {
+        Map<UUID, Integer> held = new HashMap<>();
+        UUID scheduledId = null;
+        for (SableTrain car : cars) {
+            UUID id = car.consistId();
+            if (id == null) {
+                continue;
+            }
+            held.merge(id, 1, Integer::sum);
+            if (scheduledId == null && scheduled(car)) {
+                scheduledId = id;
+            }
+        }
+        if (held.isEmpty()) {
+            return UUID.randomUUID();
+        }
+        if (scheduledId != null) {
+            return scheduledId;
+        }
+        // same tie rule as keeps_id
+        int most = Collections.max(held.values());
+        return cars.stream()
+                .filter(car -> car.consistId() != null && held.get(car.consistId()) == most)
+                .min(Comparator.comparing(SableTrain::id))
+                .orElseThrow().consistId();
+    }
+
     public static Train of(UUID cart) {
         return BY_CART.get(cart);
+    }
+
+    public static Set<UUID> liveIds() {
+        Set<UUID> ids = new HashSet<>(SHADOWS.keySet());
+        for (SableTrain train : SableTrainRegistry.all()) {
+            if (train.consistId() != null) {
+                ids.add(train.consistId());
+            }
+        }
+        return ids;
     }
 
     public static boolean isShadow(Train train) {
@@ -370,7 +437,19 @@ public final class CreateTrainShadow {
 
     private static boolean scheduled(SableTrain car) {
         SableScheduleRuntime runtime = SableScheduleRuntime.get(car.id());
-        return runtime != null && runtime.schedule != null && !runtime.completed;
+        if (runtime != null) {
+            return runtime.schedule != null && !runtime.completed;
+        }
+        // runtimes load after this sync
+        if (car.level() == null) {
+            return false;
+        }
+        ScheduleProgressStore store = ScheduleProgressStore.get(car.level().getServer());
+        if (!store.hasSchedule(car.id())) {
+            return false;
+        }
+        CompoundTag progress = store.getProgress(car.id());
+        return progress == null || !progress.getBoolean("Completed");
     }
 
     private static List<SableTrain> consistOf(SableTrain train, Map<UUID, SableTrain> bySubLevel) {
@@ -408,7 +487,37 @@ public final class CreateTrainShadow {
             }
             cars.add(car);
         }
-        return cars.size() < 2 || !cars.contains(train) ? null : alongRails(cars);
+        if (cars.size() < 2 || !cars.contains(train)) {
+            return null;
+        }
+        List<SableTrain> known = inKnownOrder(train.consistId(), cars);
+        if (known != null) {
+            return known;
+        }
+        return alongRails(cars);
+    }
+
+    // guessing scrambles rakes on curves
+    private static List<SableTrain> inKnownOrder(UUID consistId, List<SableTrain> cars) {
+        if (consistId == null) {
+            return null;
+        }
+        List<Member> layout = LAYOUTS.get(consistId);
+        List<UUID> order = layout != null ? layout.stream().map(Member::cart).toList() : GhostCreateStep.restOrder(consistId);
+        if (order == null || order.size() != cars.size()) {
+            return null;
+        }
+        Map<UUID, SableTrain> byId = new HashMap<>();
+        cars.forEach(car -> byId.put(car.id(), car));
+        List<SableTrain> ordered = new ArrayList<>(order.size());
+        for (UUID id : order) {
+            SableTrain car = byId.get(id);
+            if (car == null) {
+                return null;
+            }
+            ordered.add(car);
+        }
+        return ordered;
     }
 
     private static List<SableTrain> alongRails(List<SableTrain> cars) {
@@ -453,16 +562,16 @@ public final class CreateTrainShadow {
         return cars;
     }
 
-    private static Train mirror(SableTrain head, List<SableTrain> cars) {
+    private static Train mirror(UUID id, SableTrain head, List<SableTrain> cars) {
         List<SableTrain> railed = cars.stream().filter(CreateTrainShadow::onRails).toList();
-        Train shadow = SHADOWS.get(head.id());
+        Train shadow = SHADOWS.get(id);
         if (railed.isEmpty()) {
             return shadow;
         }
         List<Member> layout = layoutOf(railed);
         if (shadow == null) {
-            shadow = create(head, railed, layout);
-        } else if (!layout.equals(LAYOUTS.get(head.id()))) {
+            shadow = create(id, head, railed, layout);
+        } else if (!layout.equals(LAYOUTS.get(id))) {
             rebuild(shadow, railed, layout);
         }
         update(shadow, head, cars, railed, layout);
@@ -513,15 +622,15 @@ public final class CreateTrainShadow {
         return lead == null || trail == null ? null : lead.add(trail).scale(0.5);
     }
 
-    private static Train create(SableTrain head, List<SableTrain> railed, List<Member> layout) {
-        Train shadow = new Train(head.id(), head.owner(), railOf(railed.get(0)).graph(), buildCarriages(railed, layout),
+    private static Train create(UUID id, SableTrain head, List<SableTrain> railed, List<Member> layout) {
+        Train shadow = new Train(id, head.owner(), railOf(railed.get(0)).graph(), buildCarriages(railed, layout),
                 spacingsOf(railed, layout), false, 0);
         shadow.name = nameOf(head);
         shadow.mapColorIndex = head.mapColorIndex();
         shadow.icon = iconOf(head);
-        SHADOWS.put(head.id(), shadow);
-        LAYOUTS.put(head.id(), layout);
-        Create.RAILWAYS.trains.put(head.id(), shadow);
+        SHADOWS.put(id, shadow);
+        LAYOUTS.put(id, layout);
+        Create.RAILWAYS.trains.put(id, shadow);
         CatnipServices.NETWORK.sendToAllClients(new AddTrainPacket(shadow));
         return shadow;
     }
@@ -627,9 +736,9 @@ public final class CreateTrainShadow {
         float top = shadow.maxSpeed();
         double cruise = Math.max(Math.abs(train.targetSpeed()), Math.abs(train.speed()));
         if (cruise > 0.0) {
-            LAST_CRUISE.put(train.id(), cruise);
+            LAST_CRUISE.put(shadow.id, cruise);
         } else {
-            cruise = LAST_CRUISE.getOrDefault(train.id(), 0.0);
+            cruise = LAST_CRUISE.getOrDefault(shadow.id, 0.0);
         }
         if (top <= 0.0f || cruise <= 0.0) {
             return 1.0;
@@ -638,7 +747,7 @@ public final class CreateTrainShadow {
     }
 
     private static void mirrorStationEvents(Train shadow, SableTrain train, GlobalStation station) {
-        GlobalStation was = PARKED.get(train.id());
+        GlobalStation was = PARKED.get(shadow.id);
         UUID wasId = was == null ? null : was.id;
         UUID nowId = station == null ? null : station.id;
         if (Objects.equals(wasId, nowId)) {
@@ -648,12 +757,12 @@ public final class CreateTrainShadow {
             CrnTrainEvents.departed(shadow, was);
         }
         if (station == null) {
-            PARKED.remove(train.id());
+            PARKED.remove(shadow.id);
             LoconauticsConstants.LOGGER.debug("[crn] {} left {}, {}", shadow.name.getString(), was == null ? "?" : was.name,
                     CrnTrainEvents.describe(train.id()));
             return;
         }
-        PARKED.put(train.id(), station);
+        PARKED.put(shadow.id, station);
         CrnTrainEvents.arrived(shadow, station);
         LoconauticsConstants.LOGGER.debug("[crn] {} reached {}, {}", shadow.name.getString(), station.name,
                 CrnTrainEvents.describe(train.id()));
@@ -680,7 +789,7 @@ public final class CreateTrainShadow {
             return;
         }
 
-        Schedule translated = translate(train, runtime.schedule);
+        Schedule translated = translate(shadow, train, runtime.schedule);
         mirror.schedule = translated.entries.isEmpty() ? PRESENT : translated;
         mirror.paused = runtime.paused;
         mirror.completed = runtime.completed;
@@ -722,14 +831,14 @@ public final class CreateTrainShadow {
         }
     }
 
-    private static Schedule translate(SableTrain train, com.lycoris.loconautics.content.schedule.Schedule source) {
-        TranslatedSchedule cached = SCHEDULES.get(train.id());
+    private static Schedule translate(Train shadow, SableTrain train, com.lycoris.loconautics.content.schedule.Schedule source) {
+        TranslatedSchedule cached = SCHEDULES.get(shadow.id);
         if (cached != null && cached.source() == source) {
             return cached.translated();
         }
         HolderLookup.Provider registries = train.level().registryAccess();
         Schedule translated = Schedule.fromTag(registries, source.write(registries));
-        SCHEDULES.put(train.id(), new TranslatedSchedule(source, translated));
+        SCHEDULES.put(shadow.id, new TranslatedSchedule(source, translated));
         return translated;
     }
 
