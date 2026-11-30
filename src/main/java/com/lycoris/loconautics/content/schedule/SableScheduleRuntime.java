@@ -1647,6 +1647,8 @@ public final class SableScheduleRuntime implements PostalState {
         }
         if (parked && controller != null && !controller.hasUser() && controller.getCurrentPower() != 0) {
             command(controller, 0);
+            // stale notch after a reload
+            controller.setCurrentPower(0);
         }
         if (parked && (controller == null || !controller.hasUser())) {
             TrainBrakes.holdSoft(train);

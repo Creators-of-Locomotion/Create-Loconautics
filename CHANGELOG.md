@@ -24,6 +24,7 @@
 - Unloaded trains keep their car order through a save and reload.
 - Long unloaded trains no longer freeze in place while they run a schedule.
 - Scheduled trains no longer freeze after the driver car reloads at a station.
+- Wagons no longer creep into a stopped locomotive at a station after a reload.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.
