@@ -174,10 +174,13 @@ public final class RollDynamics {
         double speed = s.handle().getLinearVelocity(new Vector3d()).sub(railVelocity).dot(frame.tangent);
         long now = s.sub().getLevel().getGameTime();
         boolean derailOnCurve = LoconauticsConfig.DERAIL_ON_CURVE.get();
+        Vector3d relative = new Vector3d(s.md().getCenterOfMass()).sub(frame.gLocal);
+        double offset = relative.dot(frame.lateral0);
+        double height = relative.dot(frame.up0);
         if (noteCurve(roll, now, curvature, phi)) {
             double tipGravity = Math.max(0.0, -gravity(s).dot(frame.up));
-            double tipSpeed = Math.sqrt(tipGravity * Math.max(0.0, frame.half - Math.abs(roll.offset))
-                    / (Math.abs(curvature) * Math.max(roll.height, 0.05)));
+            double tipSpeed = Math.sqrt(tipGravity * Math.max(0.0, frame.half - Math.abs(offset))
+                    / (Math.abs(curvature) * Math.max(height, 0.05)));
             LoconauticsConstants.TRACE.warn("[rocktrace] car={} curve open k={} speed={} tipSpeed={} mode={}",
                     shortId(s.sub().getUniqueId()), f(curvature), f(speed), f(tipSpeed),
                     derailOnCurve ? "real overturn" : "lean out");
@@ -191,9 +194,6 @@ public final class RollDynamics {
         Vector3d gravity = gravity(s);
         double gN = -gravity.dot(frame.up);
         int outside = curvature > 0.0 ? -1 : 1;
-        Vector3d relative = new Vector3d(s.md().getCenterOfMass()).sub(frame.gLocal);
-        double offset = relative.dot(frame.lateral0);
-        double height = relative.dot(frame.up0);
         double gSide = gravity.dot(frame.lateral) * outside;
         double hold = mass * (gN * (frame.half - outside * offset) - gSide * height);
         Vector3d guide = s.pose().transformPosition(
