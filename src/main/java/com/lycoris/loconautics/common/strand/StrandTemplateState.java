@@ -127,7 +127,7 @@ public final class StrandTemplateState {
             BlockPos pos = be.getBlockPos().offset(flip[0], far[1], flip[1]);
             BlockEntity candidate = level.getBlockEntity(pos);
             if (candidate == null || candidate == be
-                    || !farBlock.equals(BuiltInRegistries.BLOCK.getKey(candidate.getBlockState().getBlock()).toString())) {
+                    || !farBlock.isEmpty() && !farBlock.equals(BuiltInRegistries.BLOCK.getKey(candidate.getBlockState().getBlock()).toString())) {
                 continue;
             }
             StrandTemplateState state = kind.stateOf(candidate);

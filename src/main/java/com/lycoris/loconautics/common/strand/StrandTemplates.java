@@ -31,8 +31,11 @@ public final class StrandTemplates {
         tag.putUUID("Id", id);
         BlockPos delta = farPos.subtract(self.getBlockPos());
         tag.putIntArray("Far", new int[]{delta.getX(), delta.getY(), delta.getZ()});
-        tag.putString("FarBlock",
-                BuiltInRegistries.BLOCK.getKey(self.getLevel().getBlockState(farPos).getBlock()).toString());
+        // saving must never load a chunk
+        if (self.getLevel().isLoaded(farPos)) {
+            tag.putString("FarBlock",
+                    BuiltInRegistries.BLOCK.getKey(self.getLevel().getBlockState(farPos).getBlock()).toString());
+        }
         tag.put("Data", data);
         return tag;
     }
