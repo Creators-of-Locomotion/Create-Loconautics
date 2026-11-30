@@ -77,7 +77,7 @@ public abstract class BogeyYawVisualMixin {
 
         CompoundTag bogeyData = be.getBogeyData();
         float angle = be.getVirtualAngle(partialTick);
-        this.bogey.update(bogeyData, angle, this.poseStack);
+        this.bogey.update(bogeyData, frame.turned() ? -angle : angle, this.poseStack);
         BogeyWheelAnimator.frame(be);
         ci.cancel();
     }

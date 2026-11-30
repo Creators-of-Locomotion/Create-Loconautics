@@ -2,6 +2,7 @@ package com.lycoris.loconautics.trainphysics.visual;
 
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.config.BogeyRenderConfig;
+import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyBlockEntity;
 import com.lycoris.loconautics.trainphysics.state.SableTrainClientRegistry;
 import com.simibubi.create.content.trains.bogey.AbstractBogeyBlock;
 import com.simibubi.create.content.trains.bogey.AbstractBogeyBlockEntity;
@@ -22,7 +23,7 @@ import java.util.WeakHashMap;
 public final class BogeyRenderFrame {
 
     public record Frame(Quaternionf local, Vector3f sway, Vector3f railOffset, Vector3f bodyCounter,
-                        boolean railed) { }
+                        boolean railed, boolean turned) { }
 
     private static final Set<AbstractBogeyBlockEntity> RAILED_BACKWARDS =
             Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
@@ -80,8 +81,14 @@ public final class BogeyRenderFrame {
             scaleTurn(local);
         }
 
+        // boiler pistons stay on their placed side
+        boolean turned = be instanceof BoilerBogeyBlockEntity && RAILED_BACKWARDS.contains(be);
+        if (turned) {
+            local.rotateY((float) Math.PI);
+            sway.set(-sway.x, sway.y, -sway.z);
+        }
         Vector3f counter = railed ? BogeyYawVisual.getBodyCounter(be, new Vector3f()) : new Vector3f();
-        return new Frame(local, sway, offset, counter, railed);
+        return new Frame(local, sway, offset, counter, railed, turned);
     }
 
     private static Quaternionf plateSwing(AbstractBogeyBlockEntity be, ClientSubLevel sub) {

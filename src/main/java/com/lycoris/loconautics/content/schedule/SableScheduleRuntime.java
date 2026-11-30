@@ -1443,7 +1443,7 @@ public final class SableScheduleRuntime implements PostalState {
         if (++lostMeasures >= MAX_LOST_MEASURES) {
             lostMeasures = 0;
             startCooldown();
-            LoconauticsConstants.LOGGER.info("[schedule] {} lost its route {} times in a row, {}",
+            LoconauticsConstants.LOGGER.warn("[schedule] {} lost its route {} times in a row, {}",
                     shortId(train.id()), MAX_LOST_MEASURES, reason);
         }
     }

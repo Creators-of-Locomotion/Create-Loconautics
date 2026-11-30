@@ -42,8 +42,9 @@ public abstract class BogeyRenderPoseMixin {
         ms.translate(frame.bodyCounter().x, frame.bodyCounter().y, frame.bodyCounter().z);
         ms.mulPose(frame.local());
         ms.translate(frame.sway().x, frame.sway().y, frame.sway().z);
+        float angle = be.getVirtualAngle(partialTicks);
         be.getStyle().render(block.getSize(), partialTicks, ms, buffer, light, overlay,
-                be.getVirtualAngle(partialTicks), be.getBogeyData(), false);
+                frame.turned() ? -angle : angle, be.getBogeyData(), false);
         ms.popPose();
 
         BogeyWheelAnimator.frame(be);
