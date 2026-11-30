@@ -1,0 +1,60 @@
+package com.lycoris.loconautics.common.creative;
+
+import com.lycoris.loconautics.common.experimental.ExperimentalFeature;
+import com.lycoris.loconautics.content.block.boltedcasing.BoltedCasings;
+import com.lycoris.loconautics.content.boiler.BoilerBlocks;
+import com.lycoris.loconautics.content.buffer.BufferBlocks;
+import com.lycoris.loconautics.content.dashboard.DashboardBlocks;
+import com.lycoris.loconautics.content.hatch.NozzleSockets;
+import com.lycoris.loconautics.registry.LoconauticsRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTab.TabVisibility;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.registries.DeferredHolder;
+
+import java.util.Map;
+import java.util.function.Supplier;
+
+public final class BuildingTab {
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB =
+            LoconauticsRegistries.CREATIVE_TABS.register("building", () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.loconautics.building"))
+                    .icon(() -> new ItemStack(BoilerBlocks.DYED_BODY_ITEMS.get(BoilerBlocks.BODY_TAB_KIND)
+                            .get(BoilerBlocks.BODY_TAB_COLOR).get()))
+                    .withTabsBefore(LoconauticsRegistries.LOCONAUTICS_TAB.getKey())
+                    .displayItems((params, rawOutput) -> fill((stack, visibility) -> {
+                        if (!ExperimentalFeature.disabled(stack.getItem())) {
+                            rawOutput.accept(stack, visibility);
+                        }
+                    }))
+                    .build());
+
+    private BuildingTab() {}
+
+    public static void init() {}
+
+    private static void fill(CreativeModeTab.Output output) {
+        colored(output, DashboardBlocks.DASHBOARD_ITEMS, DashboardBlocks.TAB_COLOR);
+        colored(output, BufferBlocks.BUFFER_ITEMS, BufferBlocks.TAB_COLOR);
+        output.accept(NozzleSockets.INDUSTRIAL_ITEM.get());
+        NozzleSockets.SOCKET_ITEMS.values().forEach(item ->
+                output.accept(new ItemStack(item.get()), TabVisibility.SEARCH_TAB_ONLY));
+        BoilerBlocks.forEachFireboxItem((item, inTab) -> output.accept(new ItemStack(item), visibility(inTab)));
+        BoilerBlocks.forEachBodyItem((item, inTab) -> output.accept(new ItemStack(item), visibility(inTab)));
+        output.accept(LoconauticsRegistries.SMOKESTACK_ITEM.get());
+
+        BoltedCasings.VARIANTS.forEach((color, variant) -> output.accept(new ItemStack(variant.item().get()),
+                visibility(color.equals(BoltedCasings.DEFAULT_COLOR))));
+    }
+
+    private static <K> void colored(CreativeModeTab.Output output, Map<K, ? extends Supplier<? extends Item>> items,
+                                    K shown) {
+        items.forEach((color, item) -> output.accept(new ItemStack(item.get()), visibility(color.equals(shown))));
+    }
+
+    private static TabVisibility visibility(boolean shown) {
+        return shown ? TabVisibility.PARENT_AND_SEARCH_TABS : TabVisibility.SEARCH_TAB_ONLY;
+    }
+}

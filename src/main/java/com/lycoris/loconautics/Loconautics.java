@@ -1,6 +1,7 @@
 package com.lycoris.loconautics;
 
 import com.lycoris.loconautics.common.ConnectorDetachers;
+import com.lycoris.loconautics.common.creative.BuildingTab;
 import com.lycoris.loconautics.common.experimental.ExperimentalCondition;
 import com.lycoris.loconautics.common.generated.ColorVariantPack;
 import com.lycoris.loconautics.common.railway.PointOverrides;
@@ -142,6 +143,7 @@ public final class Loconautics {
         LocomotiveReadyWorld.register(modEventBus);
         IndustrialBlocks.init();
         BoltedCasings.init();
+        BuildingTab.init();
         DashboardBlocks.init();
         BufferBlocks.init();
         NozzleSockets.init();

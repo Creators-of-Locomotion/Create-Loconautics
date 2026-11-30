@@ -2,7 +2,7 @@ package com.lycoris.loconautics.mixin.client.creativetab;
 
 import com.lycoris.loconautics.client.gui.CreativeSectionBanners;
 import com.lycoris.loconautics.client.gui.CreativeTabBanner;
-import com.lycoris.loconautics.registry.LoconauticsRegistries;
+import com.lycoris.loconautics.common.creative.CreativeSections;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.world.item.CreativeModeTab;
@@ -20,11 +20,14 @@ public class CreativeTabBannerMixin {
 
     @Inject(method = "render", at = @At("TAIL"))
     private void loconautics$renderBanner(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        if (!LoconauticsRegistries.LOCONAUTICS_TAB.isBound() || selectedTab != LoconauticsRegistries.LOCONAUTICS_TAB.get()) {
+        if (CreativeSections.hasTitleBanner(selectedTab)) {
+            CreativeTabBanner.render((CreativeModeInventoryScreen) (Object) this, graphics, mouseX, mouseY, selectedTab.getDisplayName());
+        } else {
             CreativeTabBanner.setPlaying(false);
+        }
+        if (!CreativeSections.hasSections(selectedTab)) {
             return;
         }
-        CreativeTabBanner.render((CreativeModeInventoryScreen) (Object) this, graphics, mouseX, mouseY, selectedTab.getDisplayName());
-        CreativeSectionBanners.render((CreativeModeInventoryScreen) (Object) this, graphics);
+        CreativeSectionBanners.render((CreativeModeInventoryScreen) (Object) this, graphics, selectedTab);
     }
 }

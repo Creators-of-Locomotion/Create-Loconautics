@@ -1,0 +1,29 @@
+{
+  "tab": "loconautics:building",
+  "tags": [
+    "loconautics:creative_fold/dashboards",
+    "loconautics:creative_fold/buffers",
+    "loconautics:creative_fold/nozzle_sockets",
+    {
+      "tag": "loconautics:creative_fold/fireboxes",
+      "subs": [
+        "loconautics:creative_fold/fireboxes/ribbed",
+        "loconautics:creative_fold/fireboxes/paneled",
+        "loconautics:creative_fold/fireboxes/plated",
+        "loconautics:creative_fold/fireboxes/framed",
+        "loconautics:creative_fold/fireboxes/slatted"
+      ]
+    },
+    {
+      "tag": "loconautics:creative_fold/boiler_bodies",
+      "subs": [
+        "loconautics:creative_fold/boiler_bodies/ribbed",
+        "loconautics:creative_fold/boiler_bodies/paneled",
+        "loconautics:creative_fold/boiler_bodies/plated",
+        "loconautics:creative_fold/boiler_bodies/framed",
+        "loconautics:creative_fold/boiler_bodies/slatted"
+      ]
+    },
+    "loconautics:creative_fold/bolted_casings"
+  ]
+}

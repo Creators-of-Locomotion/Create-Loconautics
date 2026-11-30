@@ -6,7 +6,6 @@ import com.lycoris.loconautics.client.creativetab.CreativeFold;
 import com.lycoris.loconautics.client.creativetab.CreativeFoldLoader;
 import com.lycoris.loconautics.client.creativetab.FoldSlot;
 import com.lycoris.loconautics.common.creative.CreativeSections;
-import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import net.minecraft.ChatFormatting;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import net.minecraft.client.Minecraft;
@@ -94,8 +93,9 @@ public abstract class CreativeTabFoldMixin {
     @Unique
     private void loconautics$apply(CreativeFold fold) {
         CreativeFold.Built built = fold.build();
-        boolean isLocoTab = LoconauticsRegistries.LOCONAUTICS_TAB.isBound() && selectedTab == LoconauticsRegistries.LOCONAUTICS_TAB.get();
-        List<ItemStack> laid = isLocoTab ? CreativeSections.layout(built.shown(), built.covers()) : built.shown();
+        List<ItemStack> laid = CreativeSections.hasSections(selectedTab)
+                ? CreativeSections.layout(selectedTab, built.shown(), built.covers())
+                : built.shown();
         fold.locateDots(laid);
         ItemPickerMenu menu = ((CreativeModeInventoryScreen) (Object) this).getMenu();
         menu.items.clear();

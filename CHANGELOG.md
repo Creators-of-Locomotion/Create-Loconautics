@@ -27,6 +27,7 @@
 - Fluid tanks touching a boiler or firebox join its water supply and only take water.
 - Bolted Casing can encase glass fluid pipes too.
 - Bolted Casing encases shafts, cogwheels and fluid pipes in 17 colors.
+- New creative tab Loco's Building Blocks with Deco and Blocks sections.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.
