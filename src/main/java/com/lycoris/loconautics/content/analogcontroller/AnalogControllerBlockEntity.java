@@ -762,6 +762,10 @@ public class AnalogControllerBlockEntity extends SmartBlockEntity implements Men
         tag.putInt("MaxPower", maxPower);
         tag.putInt("LimitNotches", limitNotches);
         if (currentUser != null) tag.putUUID("User", currentUser);
+        if (!clientPacket) {
+            tag.putBoolean("ScheduleControlled", scheduleControlled);
+            if (scheduleTargetPower != null) tag.putInt("ScheduleTarget", scheduleTargetPower);
+        }
         if (clientPacket) {
             tag.putBoolean("HasUser", currentUser != null);
             tag.putInt("Steer", steerInput);
@@ -804,6 +808,10 @@ public class AnalogControllerBlockEntity extends SmartBlockEntity implements Men
             axleFront = tag.contains("AxleFront") ? tag.getInt("AxleFront") : -1;
         } else {
             currentUser = null; // never restore stale user uuid on server
+        }
+        if (!clientPacket) {
+            scheduleControlled = tag.getBoolean("ScheduleControlled");
+            scheduleTargetPower = tag.contains("ScheduleTarget") ? tag.getInt("ScheduleTarget") : null;
         }
 
         if (tag.contains("Frequency")) {
