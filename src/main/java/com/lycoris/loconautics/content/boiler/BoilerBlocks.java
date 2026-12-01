@@ -1,6 +1,9 @@
 package com.lycoris.loconautics.content.boiler;
 
 import com.lycoris.loconautics.LoconauticsConstants;
+import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyItem;
+import com.lycoris.loconautics.compat.Mods;
+import com.lycoris.loconautics.common.track.Gauge;
 import com.lycoris.loconautics.content.boiler.barrel.DyedBoilerBarrelBlock;
 import com.lycoris.loconautics.content.boiler.firebox.DyedFireboxBlock;
 import com.lycoris.loconautics.content.boiler.firebox.FireboxBlockEntity;
@@ -35,6 +38,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
@@ -343,6 +347,38 @@ public final class BoilerBlocks {
     public static final DeferredHolder<Item, com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyItem> BOILER_BOGEY_ITEM =
             LoconauticsRegistries.ITEMS.register("boiler_bogey", () ->
                     new com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyItem(BOILER_BOGEY.get(), new Item.Properties().stacksTo(64)));
+
+    public static final DeferredHolder<Item, BoilerBogeyItem> BOILER_BOGEY_NARROW_ITEM = gaugedBogeyItem(Gauge.NARROW);
+
+    public static final DeferredHolder<Item, BoilerBogeyItem> BOILER_BOGEY_WIDE_ITEM = gaugedBogeyItem(Gauge.WIDE);
+
+    private static DeferredHolder<Item, BoilerBogeyItem> gaugedBogeyItem(Gauge gauge) {
+        if (!Mods.RAILWAYS.isLoaded()) {
+            return null;
+        }
+        return LoconauticsRegistries.ITEMS.register("boiler_bogey_" + gauge.name().toLowerCase(Locale.ROOT), () ->
+                new BoilerBogeyItem(BOILER_BOGEY.get(), new Item.Properties().stacksTo(64), gauge));
+    }
+
+    public static Item bogeyItem(Gauge gauge) {
+        DeferredHolder<Item, BoilerBogeyItem> holder = switch (gauge) {
+            case STANDARD -> BOILER_BOGEY_ITEM;
+            case NARROW -> BOILER_BOGEY_NARROW_ITEM;
+            case WIDE -> BOILER_BOGEY_WIDE_ITEM;
+        };
+        return (holder == null ? BOILER_BOGEY_ITEM : holder).get();
+    }
+
+    public static List<Item> bogeyItems() {
+        List<Item> items = new ArrayList<>();
+        for (Gauge gauge : Gauge.values()) {
+            Item item = bogeyItem(gauge);
+            if (!items.contains(item)) {
+                items.add(item);
+            }
+        }
+        return items;
+    }
 
     public static final DeferredHolder<BlockEntityType<?>,
             BlockEntityType<com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyBlockEntity>>

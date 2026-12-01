@@ -3,9 +3,9 @@ package com.lycoris.loconautics.content.frequency;
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.content.analogcontroller.AnalogControllerBlockEntity;
 import com.lycoris.loconautics.content.bearingaxle.BearingAxleBlockEntity;
-import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyBlockEntity;
 import com.lycoris.loconautics.content.transmission.TransmissionBlockEntity;
+import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyItem;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -47,7 +47,7 @@ public final class FrequencyCopyInteraction {
         boolean heldAnalog = isAnalogController(item);
         boolean heldAxle = item == LoconauticsRegistries.BEARING_AXLE_ITEM.get();
         boolean heldTrans = item == LoconauticsRegistries.TRANSMISSION_ITEM.get();
-        boolean heldBogey = item == BoilerBlocks.BOILER_BOGEY_ITEM.get();
+        boolean heldBogey = item instanceof BoilerBogeyItem;
         if (!heldAnalog && !heldAxle && !heldTrans && !heldBogey)
             return;
 
@@ -127,7 +127,7 @@ public final class FrequencyCopyInteraction {
         if (!isAnalogController(item)
                 && item != LoconauticsRegistries.BEARING_AXLE_ITEM.get()
                 && item != LoconauticsRegistries.TRANSMISSION_ITEM.get()
-                && item != BoilerBlocks.BOILER_BOGEY_ITEM.get())
+                && !(item instanceof BoilerBogeyItem))
             return;
         if (!FrequencyBindUtil.isBound(held) && !FrequencyBindUtil.hasGlint(held))
             return;

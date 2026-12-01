@@ -15,6 +15,7 @@ import com.lycoris.loconautics.common.strand.StrandTrackingSystem;
 import com.lycoris.loconautics.common.train.TrainStatusChat;
 import com.lycoris.loconautics.common.turntable.TurntableRegistry;
 import com.lycoris.loconautics.compat.Mods;
+import com.lycoris.loconautics.compat.railways.RailwaysGauges;
 import com.lycoris.loconautics.compat.cbc.CbcRecoilHandler;
 import com.lycoris.loconautics.compat.computercraft.LoconauticsCCPlugin;
 import com.lycoris.loconautics.compat.create.CreateStickerExtension;
@@ -233,6 +234,9 @@ public final class Loconautics {
         event.enqueueWork(ConductorsGoggles::registerWearing);
         if (Mods.COMPUTERCRAFT.isLoaded()) {
             LoconauticsCCPlugin.install();
+        }
+        if (Mods.RAILWAYS.isLoaded()) {
+            event.enqueueWork(RailwaysGauges::mapStyles);
         }
         ForceTrace.register();
         CartLifecycle.register(

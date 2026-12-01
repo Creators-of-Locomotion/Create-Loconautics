@@ -162,6 +162,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
+import com.lycoris.loconautics.common.track.Gauge;
+import com.lycoris.loconautics.content.casingpicker.BogeyChoice;
+import com.simibubi.create.content.trains.bogey.BogeySizes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.EventPriority;
@@ -269,11 +272,15 @@ public final class LoconauticsClient {
         event.registerItem(
                 BogeyItem.clientExtensions(),
                 LoconauticsRegistries.BOGEY.get());
-        event.registerItem(
-                BogeyItem.clientExtensions(
-                        new BogeyItemRenderer(
-                                stack -> BoilerBogeyStyles.CHOICE)),
-                BoilerBlocks.BOILER_BOGEY_ITEM.get());
+        for (Gauge gauge : Gauge.values()) {
+            if (BoilerBogeyStyles.styleOf(gauge) == null) {
+                continue;
+            }
+            BogeyChoice choice = new BogeyChoice(BoilerBogeyStyles.styleOf(gauge), BogeySizes.SMALL);
+            event.registerItem(
+                    BogeyItem.clientExtensions(new BogeyItemRenderer(stack -> choice)),
+                    BoilerBlocks.bogeyItem(gauge));
+        }
     }
 
     private void onRegisterSpriteSources(
@@ -341,8 +348,7 @@ public final class LoconauticsClient {
         CustomRenderedItems.register(
                 LoconauticsRegistries.CREATIVE_TRAIN_RELOCATOR.get());
         CustomRenderedItems.register(LoconauticsRegistries.BOGEY.get());
-        CustomRenderedItems.register(
-                BoilerBlocks.BOILER_BOGEY_ITEM.get());
+        BoilerBlocks.bogeyItems().forEach(CustomRenderedItems::register);
 
         event.enqueueWork(() -> ItemBlockRenderTypes.setRenderLayer(
                 CeriseneBlocks.CERISENE.get(), RenderType.translucent()));
@@ -427,9 +433,11 @@ public final class LoconauticsClient {
         registerTooltip(LoconauticsRegistries.TURNTABLE_BEARING_ITEM.get(), "block.loconautics.turntable_bearing");
         registerExtraTooltip(BoilerBlocks.STEAM_TAKEOFF_ITEM.get(),
                 new VariableStressTooltip(true, "tooltip.stress.takeoff_formula", null));
-        registerExtraTooltip(BoilerBlocks.BOILER_BOGEY_ITEM.get(),
-                new VariableStressTooltip(false, "tooltip.stress.boiler_bogey_formula",
-                        "tooltip.stress.boiler_bogey_note"));
+        for (Item bogey : BoilerBlocks.bogeyItems()) {
+            registerExtraTooltip(bogey,
+                    new VariableStressTooltip(false, "tooltip.stress.boiler_bogey_formula",
+                            "tooltip.stress.boiler_bogey_note"));
+        }
         registerExtraTooltip(LoconauticsRegistries.HOSE_WINCH_ITEM.get(),
                 new VariableStressTooltip(true, "tooltip.stress.up_to",
                         "tooltip.stress.winch_note",

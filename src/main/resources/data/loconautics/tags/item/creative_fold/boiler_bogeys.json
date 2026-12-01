@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "loconautics:boiler_bogey",
+    {"id": "loconautics:boiler_bogey_narrow", "required": false},
+    {"id": "loconautics:boiler_bogey_wide", "required": false}
+  ]
+}

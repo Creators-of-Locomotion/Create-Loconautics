@@ -7,6 +7,7 @@
     "loconautics:creative_fold/nozzle_sockets",
     "loconautics:creative_fold/conductors_hats",
     "loconautics:creative_fold/conductors_goggles",
+    "loconautics:creative_fold/boiler_bogeys",
     {
       "tag": "loconautics:creative_fold/fireboxes",
       "subs": [

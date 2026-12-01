@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.client.boilerbogey;
 
 import com.lycoris.loconautics.client.BoilerBogeyPartials;
+import com.lycoris.loconautics.common.track.Gauge;
 import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyWheels;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.content.trains.bogey.BogeyVisual;
@@ -23,16 +24,19 @@ import java.util.function.Consumer;
 @OnlyIn(Dist.CLIENT)
 public class BoilerBogeyVisual implements BogeyVisual {
 
+    private final Gauge gauge;
     private final List<TransformedInstance> all = new ArrayList<>();
     private final TransformedInstance[][] parts = new TransformedInstance[BoilerBogeyGearData.BY_PAIRS.length][];
     private final TransformedInstance[][] statics = new TransformedInstance[BoilerBogeyGearData.BY_PAIRS.length][];
     private final BoilerBogeyGear.Sample sample = new BoilerBogeyGear.Sample();
     private int shown = -1;
 
-    public BoilerBogeyVisual(VisualizationContext ctx, float partialTick, boolean inContraption) {
+    public BoilerBogeyVisual(Gauge gauge, VisualizationContext ctx, float partialTick,
+                             boolean inContraption) {
+        this.gauge = gauge;
         for (int pairs = 0; pairs < parts.length; pairs++) {
-            parts[pairs] = create(ctx, BoilerBogeyPartials.GEAR_PART[pairs]);
-            statics[pairs] = create(ctx, BoilerBogeyPartials.GEAR_STATIC[pairs]);
+            parts[pairs] = create(ctx, BoilerBogeyPartials.GEAR_PART[gauge.ordinal()][pairs]);
+            statics[pairs] = create(ctx, BoilerBogeyPartials.GEAR_STATIC[gauge.ordinal()][pairs]);
         }
         for (TransformedInstance instance : all) instance.setZeroTransform().setChanged();
     }
@@ -69,13 +73,13 @@ public class BoilerBogeyVisual implements BogeyVisual {
                         .translate(-pivot[0] / 16f, -pivot[1] / 16f, -pivot[2] / 16f);
             }
             float[] center = gear.partCenter[i];
-            instance.translate(center[0] / 16f, center[1] / 16f, center[2] / 16f).translate(-0.5f, -0.5f, -0.5f).setChanged();
+            instance.translate(BoilerBogeyPartials.lateral(gauge, gear.part[i], center[0]) / 16f, center[1] / 16f, center[2] / 16f).translate(-0.5f, -0.5f, -0.5f).setChanged();
         }
         TransformedInstance[] fixed = statics[pairs];
         for (int i = 0; i < fixed.length; i++) {
             float[] center = gear.staticCenter[i];
             fixed[i].setTransform(poseStack).rotateYDegrees(turn)
-                    .translate(center[0] / 16f, center[1] / 16f, center[2] / 16f).translate(-0.5f, -0.5f, -0.5f).setChanged();
+                    .translate(BoilerBogeyPartials.lateral(gauge, gear.staticPart[i], center[0]) / 16f, center[1] / 16f, center[2] / 16f).translate(-0.5f, -0.5f, -0.5f).setChanged();
         }
     }
 

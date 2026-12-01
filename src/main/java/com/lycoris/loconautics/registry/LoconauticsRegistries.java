@@ -641,7 +641,7 @@ public final class LoconauticsRegistries {
                         output.accept(BoilerBlocks.STEAM_TAKEOFF_ITEM.get());
                         output.accept(BoilerBlocks.SMART_SAFETY_VALVE_ITEM.get());
                         output.accept(BoilerBlocks.FIREBOX_STOCKER_ITEM.get());
-                        output.accept(BoilerBlocks.BOILER_BOGEY_ITEM.get());
+                        BoilerBlocks.bogeyItems().forEach(output::accept);
                         output.accept(BOILER_TUBES.get());
                         output.accept(VALVE_GEAR.get());
                         output.accept(TRAIN_WHEEL.get());

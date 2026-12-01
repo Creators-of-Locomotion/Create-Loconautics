@@ -39,6 +39,7 @@
 - Right click a Bolted Casing with a shaft, cogwheel or pipe to encase it in place.
 - A wrench on the edge of any connected texture block cuts or rejoins that seam.
 - Boiler Bogey tooltip shows its stress formula.
+- Narrow and wide boiler bogeys fit Railways gauges, folded in the creative tab.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.

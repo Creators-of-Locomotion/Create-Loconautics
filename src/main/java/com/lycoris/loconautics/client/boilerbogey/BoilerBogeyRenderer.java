@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.client.boilerbogey;
 
 import com.lycoris.loconautics.client.BoilerBogeyPartials;
+import com.lycoris.loconautics.common.track.Gauge;
 import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyWheels;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -19,7 +20,12 @@ import net.neoforged.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public class BoilerBogeyRenderer implements BogeyRenderer {
 
+    private final Gauge gauge;
     private final BoilerBogeyGear.Sample sample = new BoilerBogeyGear.Sample();
+
+    public BoilerBogeyRenderer(Gauge gauge) {
+        this.gauge = gauge;
+    }
 
     @Override
     public void render(CompoundTag bogeyData, float wheelAngle, float partialTick, PoseStack poseStack,
@@ -30,7 +36,7 @@ public class BoilerBogeyRenderer implements BogeyRenderer {
         float angle = turn == 0f ? wheelAngle : -wheelAngle;
         BoilerBogeyGearVariant gear = BoilerBogeyGear.variant(pairs);
         BoilerBogeyGear.sample(gear, angle, sample);
-        PartialModel[] moving = BoilerBogeyPartials.GEAR_PART[pairs];
+        PartialModel[] moving = BoilerBogeyPartials.GEAR_PART[gauge.ordinal()][pairs];
         for (int i = 0; i < moving.length; i++) {
             SuperByteBuffer part = buffer(moving[i]).rotateYDegrees(turn);
             for (int k : gear.chain[gear.partBone[i]]) {
@@ -40,14 +46,14 @@ public class BoilerBogeyRenderer implements BogeyRenderer {
                         .translate(-pivot[0] / 16f, -pivot[1] / 16f, -pivot[2] / 16f);
             }
             float[] center = gear.partCenter[i];
-            part.translate(center[0] / 16f, center[1] / 16f, center[2] / 16f).translate(-0.5f, -0.5f, -0.5f)
+            part.translate(BoilerBogeyPartials.lateral(gauge, gear.part[i], center[0]) / 16f, center[1] / 16f, center[2] / 16f).translate(-0.5f, -0.5f, -0.5f)
                     .light(light).overlay(overlay).renderInto(poseStack, buffer);
         }
-        PartialModel[] fixed = BoilerBogeyPartials.GEAR_STATIC[pairs];
+        PartialModel[] fixed = BoilerBogeyPartials.GEAR_STATIC[gauge.ordinal()][pairs];
         for (int i = 0; i < fixed.length; i++) {
             float[] center = gear.staticCenter[i];
             buffer(fixed[i]).rotateYDegrees(turn)
-                    .translate(center[0] / 16f, center[1] / 16f, center[2] / 16f).translate(-0.5f, -0.5f, -0.5f)
+                    .translate(BoilerBogeyPartials.lateral(gauge, gear.staticPart[i], center[0]) / 16f, center[1] / 16f, center[2] / 16f).translate(-0.5f, -0.5f, -0.5f)
                     .light(light).overlay(overlay).renderInto(poseStack, buffer);
         }
     }

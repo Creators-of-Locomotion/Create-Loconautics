@@ -73,7 +73,7 @@ public class BogeyItemRenderer extends CustomRenderedItemModelRenderer {
     }
 
     private static CompoundTag previewData(BogeyChoice choice) {
-        if (choice.style() != BoilerBogeyStyles.BOILER) return null;
+        if (!BoilerBogeyStyles.isBoiler(choice.style())) return null;
         CompoundTag data = new CompoundTag();
         data.putInt(BoilerBogeyWheels.KEY, 1);
         return data;

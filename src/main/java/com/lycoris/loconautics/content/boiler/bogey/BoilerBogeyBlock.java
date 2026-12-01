@@ -1,5 +1,7 @@
 package com.lycoris.loconautics.content.boiler.bogey;
 
+import com.lycoris.loconautics.common.track.Gauge;
+import com.lycoris.loconautics.compat.railways.RailwaysGauges;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.frequency.FrequencyBindUtil;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
@@ -19,6 +21,7 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -27,10 +30,14 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public class BoilerBogeyBlock extends AbstractBogeyBlock<BoilerBogeyBlockEntity> {
 
@@ -132,6 +139,9 @@ public class BoilerBogeyBlock extends AbstractBogeyBlock<BoilerBogeyBlockEntity>
         if (level.isClientSide || !(level.getBlockEntity(pos) instanceof BoilerBogeyBlockEntity bogey)) {
             return;
         }
+        if (stack.getItem() instanceof BoilerBogeyItem item && item.gauge() != Gauge.STANDARD) {
+            bogey.setBogeyStyle(BoilerBogeyStyles.styleOf(item.gauge()));
+        }
         if (placer != null) {
             bogey.setPistonsRear(placer.getDirection().getAxisDirection() == Direction.AxisDirection.NEGATIVE);
         }
@@ -149,7 +159,7 @@ public class BoilerBogeyBlock extends AbstractBogeyBlock<BoilerBogeyBlockEntity>
 
     @Override
     public TrackMaterial.TrackType getTrackType(BogeyStyle style) {
-        return TrackMaterial.TrackType.STANDARD;
+        return RailwaysGauges.trackType(BoilerBogeyStyles.gaugeOf(style));
     }
 
     @Override
@@ -176,7 +186,27 @@ public class BoilerBogeyBlock extends AbstractBogeyBlock<BoilerBogeyBlockEntity>
     @Override
     public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos,
                                        Player player) {
-        return new ItemStack(BoilerBlocks.BOILER_BOGEY_ITEM.get());
+        return new ItemStack(BoilerBlocks.bogeyItem(gaugeAt(level, pos)));
+    }
+
+    @Override
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
+        List<ItemStack> drops = super.getDrops(state, builder);
+        if (builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof BoilerBogeyBlockEntity bogey) {
+            Item item = BoilerBlocks.bogeyItem(BoilerBogeyStyles.gaugeOf(bogey.getStyle()));
+            for (int i = 0; i < drops.size(); i++) {
+                if (drops.get(i).is(BoilerBlocks.BOILER_BOGEY_ITEM.get())) {
+                    drops.set(i, new ItemStack(item, drops.get(i).getCount()));
+                }
+            }
+        }
+        return drops;
+    }
+
+    private static Gauge gaugeAt(LevelReader level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof BoilerBogeyBlockEntity bogey
+                ? BoilerBogeyStyles.gaugeOf(bogey.getStyle())
+                : Gauge.STANDARD;
     }
 
     @Override
