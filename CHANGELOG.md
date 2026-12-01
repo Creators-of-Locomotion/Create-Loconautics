@@ -25,6 +25,7 @@
 - Long unloaded trains no longer freeze in place while they run a schedule.
 - Scheduled trains no longer freeze after the driver car reloads at a station.
 - Wagons no longer creep into a stopped locomotive at a station after a reload.
+- The locomotive gauge fuel time counts every fuel item left in the portable engine.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.

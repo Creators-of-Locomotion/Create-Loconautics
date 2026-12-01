@@ -342,7 +342,7 @@ public enum GaugeMetric implements StringRepresentable {
 
     private static String engineFuel(PortableEngineBlockEntity be) {
         if (be.isCurrentFuelInfinite()) return "∞";
-        return FireboxBlockEntity.formatTime(be.getCurrentBurnTime() / 20);
+        return FireboxBlockEntity.formatTime(be.getTotalBurnTime() / 20);
     }
 
     private static float engineFuelFraction(PortableEngineBlockEntity be) {
