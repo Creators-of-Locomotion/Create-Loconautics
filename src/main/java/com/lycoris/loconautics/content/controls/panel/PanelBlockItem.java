@@ -2,6 +2,7 @@ package com.lycoris.loconautics.content.controls.panel;
 
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.common.advancement.TrainAdvancements;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -40,7 +41,7 @@ public abstract class PanelBlockItem extends BlockItem {
     @Nullable
     protected abstract PanelPart partFor(ItemStack stack);
 
-    protected void onPartPlaced(Player player, BlockPos pos, PanelSlot slot, ItemStack stack) {
+    protected void onPartPlaced(Player player, BlockPos pos, QuadrantSlot slot, ItemStack stack) {
     }
 
     protected void notifyCannotPlace(Player player) {
@@ -140,8 +141,8 @@ public abstract class PanelBlockItem extends BlockItem {
         if (panel.isFull()) return InteractionResult.FAIL;
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
-        PanelSlot targeted = host.targetedSlot(pos, clicked, context.getClickLocation());
-        PanelSlot free = panel.firstFreeSlot(targeted);
+        QuadrantSlot targeted = host.targetedSlot(pos, clicked, context.getClickLocation());
+        QuadrantSlot free = panel.firstFreeSlot(targeted);
         boolean center = host.supportsCenteredPart() && panel.partCount() == 0
                 && PanelBlock.aimedAtCenter(pos, clicked, context.getClickLocation());
         if (free == null || !panel.putPart(free, partFor(stack), center)) return InteractionResult.FAIL;
@@ -200,7 +201,7 @@ public abstract class PanelBlockItem extends BlockItem {
         PanelPart part = partFor(stack);
         BlockPos pos = context.getClickedPos();
         if (part != null && context.getLevel().getBlockEntity(pos) instanceof PanelBlockEntity panel) {
-            PanelSlot targeted = PanelBlock.getTargetedSlot(
+            QuadrantSlot targeted = PanelBlock.getTargetedSlot(
                     pos, context.getLevel().getBlockState(pos), context.getClickLocation());
             boolean center = PanelBlock.aimedAtCenter(pos, context.getLevel().getBlockState(pos),
                     context.getClickLocation());

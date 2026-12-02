@@ -4,7 +4,7 @@ import com.lycoris.loconautics.client.LoconauticsPartialModels;
 import com.lycoris.loconautics.client.LoconauticsSpriteShifts;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panelvalve.ValvePart;
 import com.lycoris.loconautics.content.controls.panelvalve.ValvePartRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -37,7 +37,7 @@ public final class ValvePartVisual extends PanelPartVisual {
     }
 
     @Override
-    public void update(PanelBlockEntity panel, PanelSlot slot, PoseStack ms, float partialTick,
+    public void update(PanelBlockEntity panel, QuadrantSlot slot, PoseStack ms, float partialTick,
                        int light, boolean full) {
         if (full) place(base, ms, light);
         float degrees = panel.animation(slot).getValue(partialTick);

@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panel;
 
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.simibubi.create.api.schematic.requirement.SpecialBlockItemRequirement;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.schematics.requirement.ItemRequirement;
@@ -73,7 +74,7 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock
 
     public static VoxelShape[][][] buildShapes(double[] slotBox, boolean centered) {
         VoxelShape[][][] shapes =
-                new VoxelShape[AttachFace.values().length][4][PanelSlot.values().length];
+                new VoxelShape[AttachFace.values().length][4][QuadrantSlot.values().length];
 
         int[] faceRot = {0, 0, 0};
         faceRot[AttachFace.FLOOR.ordinal()] = 0;
@@ -84,7 +85,7 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock
             for (int facingIndex = 0; facingIndex < 4; facingIndex++) {
                 int ceiling = face == AttachFace.CEILING ? 2 : 0;
                 int yaw = ((facingIndex + ceiling) % 4) * 90;
-                for (PanelSlot slot : PanelSlot.values()) {
+                for (QuadrantSlot slot : QuadrantSlot.values()) {
                     double offX = centered ? CENTER_OFFSET : slot.modelX;
                     double offZ = centered ? CENTER_OFFSET : slot.modelZ;
                     double[] box = {
@@ -131,7 +132,7 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock
     protected PanelBlock(Properties properties) {
         super(properties);
         BlockState state = defaultBlockState().setValue(WATERLOGGED, false);
-        for (BooleanProperty slot : PanelSlot.PROPERTIES) {
+        for (BooleanProperty slot : QuadrantSlot.PROPERTIES) {
             state = state.setValue(slot, false);
         }
         registerDefaultState(state);
@@ -160,7 +161,7 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock
     protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder.add(FACE, FACING));
         builder.add(WATERLOGGED);
-        builder.add(PanelSlot.PROPERTIES);
+        builder.add(QuadrantSlot.PROPERTIES);
     }
 
     @Override
@@ -259,7 +260,7 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock
         int facingIndex = yawIndex(state.getValue(FACING));
         PanelBlockEntity panel = panelAt(level, pos);
         VoxelShape shape = null;
-        for (PanelSlot slot : PanelSlot.values()) {
+        for (QuadrantSlot slot : QuadrantSlot.values()) {
             if (!state.getValue(slot.property())) continue;
             PanelPart held = panel == null ? null : panel.getPart(slot);
             boolean centered = panel != null && panel.isCentered();
@@ -272,7 +273,7 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock
     }
 
     @Override
-    public PanelSlot targetedSlot(BlockPos pos, BlockState state, Vec3 clickLocation) {
+    public QuadrantSlot targetedSlot(BlockPos pos, BlockState state, Vec3 clickLocation) {
         return getTargetedSlot(pos, state, clickLocation);
     }
 
@@ -288,14 +289,14 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock
         return vec.distanceToSqr(localClick) < 0.0324;
     }
 
-    public static PanelSlot getTargetedSlot(BlockPos pos, BlockState state, Vec3 clickLocation) {
+    public static QuadrantSlot getTargetedSlot(BlockPos pos, BlockState state, Vec3 clickLocation) {
         double bestDistance = Double.MAX_VALUE;
-        PanelSlot bestSlot = PanelSlot.BOTTOM_LEFT;
+        QuadrantSlot bestSlot = QuadrantSlot.BOTTOM_LEFT;
         Vec3 localClick = clickLocation.subtract(Vec3.atLowerCornerOf(pos));
         float xRot = Mth.RAD_TO_DEG * getXRot(state);
         float yRot = Mth.RAD_TO_DEG * getYRot(state);
 
-        for (PanelSlot slot : PanelSlot.values()) {
+        for (QuadrantSlot slot : QuadrantSlot.values()) {
             Vec3 vec = new Vec3(.25 + slot.xOffset * .5, 0, .25 + slot.yOffset * .5);
             vec = VecHelper.rotateCentered(vec, 180, Axis.Y);
             vec = VecHelper.rotateCentered(vec, xRot + 90, Axis.X);

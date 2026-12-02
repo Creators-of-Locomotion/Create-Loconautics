@@ -3,7 +3,7 @@ package com.lycoris.loconautics.client.ponder;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panellever.LeverPart;
 import com.lycoris.loconautics.content.controls.panelswitch.SwitchPart;
 import com.lycoris.loconautics.content.dashboard.DashboardBlock;
@@ -45,12 +45,12 @@ public class DashboardScenes {
                 .rightClick()
                 .withItem(new ItemStack(BoilerBlocks.GAUGE_LEVER_ITEM.get()));
         scene.idle(25);
-        put(scene, MIDDLE, PanelSlot.TOP_LEFT, new LeverPart(0, LINK, LeverPart.DEFAULT_BODY,
+        put(scene, MIDDLE, QuadrantSlot.TOP_LEFT, new LeverPart(0, LINK, LeverPart.DEFAULT_BODY,
                 LeverPart.DEFAULT_KNOB_COLOR, LeverPart.DEFAULT_STYLE, LeverPart.DEFAULT_OPTIONS));
         scene.idle(15);
-        put(scene, MIDDLE, PanelSlot.TOP_RIGHT, switchPart(0));
+        put(scene, MIDDLE, QuadrantSlot.TOP_RIGHT, switchPart(0));
         scene.idle(20);
-        put(scene, MIDDLE, PanelSlot.TOP_RIGHT, switchPart(SwitchPart.MAX_POWER));
+        put(scene, MIDDLE, QuadrantSlot.TOP_RIGHT, switchPart(SwitchPart.MAX_POWER));
         scene.world().modifyBlocks(util.select().position(LINK),
                 state -> state.setValue(RedstoneLinkBlock.POWERED, true), false);
         scene.effects().indicateRedstone(LINK);
@@ -99,7 +99,7 @@ public class DashboardScenes {
                 SwitchPart.DEFAULT_STYLE, SwitchPart.DEFAULT_OPTIONS);
     }
 
-    private static void put(CreateSceneBuilder scene, BlockPos pos, PanelSlot slot, PanelPart part) {
+    private static void put(CreateSceneBuilder scene, BlockPos pos, QuadrantSlot slot, PanelPart part) {
         scene.world().modifyBlockEntity(pos, PanelBlockEntity.class, be -> {
             if (be.hasPart(slot)) {
                 be.replacePart(slot, part);

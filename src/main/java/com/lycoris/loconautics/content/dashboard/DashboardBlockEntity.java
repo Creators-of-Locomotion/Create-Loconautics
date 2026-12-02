@@ -1,6 +1,6 @@
 package com.lycoris.loconautics.content.dashboard;
 
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panelgauge.GaugeBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -16,13 +16,13 @@ import java.util.Map;
 
 public class DashboardBlockEntity extends GaugeBlockEntity {
 
-    private static final PanelSlot[] SLOTS = {PanelSlot.TOP_RIGHT, PanelSlot.TOP_LEFT};
+    private static final QuadrantSlot[] SLOTS = {QuadrantSlot.TOP_RIGHT, QuadrantSlot.TOP_LEFT};
 
     private static final String SHOWN_TAG = "ShownItems";
 
     private static final int TURNS = 8;
 
-    private final Map<PanelSlot, ShownItem> shown = new EnumMap<>(PanelSlot.class);
+    private final Map<QuadrantSlot, ShownItem> shown = new EnumMap<>(QuadrantSlot.class);
 
     public record ShownItem(ItemStack stack, int turn) {}
 
@@ -31,12 +31,12 @@ public class DashboardBlockEntity extends GaugeBlockEntity {
     }
 
     @Override
-    public PanelSlot[] slots() {
+    public QuadrantSlot[] slots() {
         return SLOTS;
     }
 
     @Nullable
-    public ShownItem shownItem(PanelSlot slot) {
+    public ShownItem shownItem(QuadrantSlot slot) {
         return shown.get(slot);
     }
 
@@ -44,21 +44,21 @@ public class DashboardBlockEntity extends GaugeBlockEntity {
         return shown.values();
     }
 
-    public boolean showItem(PanelSlot slot, ItemStack stack) {
+    public boolean showItem(QuadrantSlot slot, ItemStack stack) {
         if (hasPart(slot) || shown.containsKey(slot)) return false;
         shown.put(slot, new ShownItem(stack.copyWithCount(1), 0));
         notifyUpdate();
         return true;
     }
 
-    public void turnItem(PanelSlot slot) {
+    public void turnItem(QuadrantSlot slot) {
         ShownItem item = shown.get(slot);
         if (item == null) return;
         shown.put(slot, new ShownItem(item.stack(), (item.turn() + 1) % TURNS));
         notifyUpdate();
     }
 
-    public ItemStack takeItem(PanelSlot slot) {
+    public ItemStack takeItem(QuadrantSlot slot) {
         ShownItem item = shown.remove(slot);
         if (item == null) return ItemStack.EMPTY;
         notifyUpdate();
@@ -72,15 +72,15 @@ public class DashboardBlockEntity extends GaugeBlockEntity {
 
     @Nullable
     @Override
-    public PanelSlot firstFreeSlot(PanelSlot preferred) {
+    public QuadrantSlot firstFreeSlot(QuadrantSlot preferred) {
         if (isFree(preferred)) return preferred;
-        for (PanelSlot slot : SLOTS) {
+        for (QuadrantSlot slot : SLOTS) {
             if (isFree(slot)) return slot;
         }
         return null;
     }
 
-    private boolean isFree(PanelSlot slot) {
+    private boolean isFree(QuadrantSlot slot) {
         return !hasPart(slot) && !shown.containsKey(slot);
     }
 
@@ -101,7 +101,7 @@ public class DashboardBlockEntity extends GaugeBlockEntity {
         super.read(tag, registries, clientPacket);
         shown.clear();
         CompoundTag items = tag.getCompound(SHOWN_TAG);
-        for (PanelSlot slot : SLOTS) {
+        for (QuadrantSlot slot : SLOTS) {
             CompoundTag entry = items.getCompound(slot.getSerializedName());
             ItemStack stack = ItemStack.parseOptional(registries, entry);
             if (!stack.isEmpty()) shown.put(slot, new ShownItem(stack, entry.getInt("Turn") % TURNS));

@@ -3,7 +3,7 @@ package com.lycoris.loconautics.content.controls.panelgauge;
 import com.lycoris.loconautics.content.controls.panel.PanelFrequencyMenu;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockItem;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
@@ -82,7 +82,7 @@ public class GaugeBlockItem extends PanelBlockItem {
     }
 
     @Override
-    protected void onPartPlaced(Player player, BlockPos pos, PanelSlot slot, ItemStack stack) {
+    protected void onPartPlaced(Player player, BlockPos pos, QuadrantSlot slot, ItemStack stack) {
         PanelFrequencyMenu.open(player, pos, slot);
     }
 

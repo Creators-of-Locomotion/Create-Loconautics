@@ -5,7 +5,7 @@ import com.lycoris.loconautics.client.LoconauticsSpriteShifts;
 import com.lycoris.loconautics.content.controls.panel.PanelBodyRenderer;
 import com.lycoris.loconautics.config.LoconauticsConfig;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panel.style.PanelBulbRenderer;
 import com.lycoris.loconautics.content.controls.panel.style.PanelStyles;
 import com.lycoris.loconautics.content.controls.panelgauge.GaugeBlockEntity.Gauge;
@@ -35,7 +35,7 @@ public class GaugePartRenderer {
 
     private static final float TWITCH_STRENGTH = 2.5f;
 
-    public static void render(Gauge gauge, PanelBlockEntity panel, PanelSlot slot, float shown,
+    public static void render(Gauge gauge, PanelBlockEntity panel, QuadrantSlot slot, float shown,
                               float partialTick, PoseStack ms, MultiBufferSource buffers, int light,
                               BlockState state) {
         TextureAtlasSprite sheet = LoconauticsSpriteShifts.LOCOMOTIVE_GAUGE.getTarget();
@@ -107,7 +107,7 @@ public class GaugePartRenderer {
         };
     }
 
-    public static float wobble(PanelBlockEntity panel, PanelSlot slot, float reading, float partialTick) {
+    public static float wobble(PanelBlockEntity panel, QuadrantSlot slot, float reading, float partialTick) {
         float amount = (float) (double) LoconauticsConfig.DIAL_WOBBLE_DEGREES.get();
         if (amount <= 0f || reading <= 0.01f || panel.getLevel() == null) return 0f;
 

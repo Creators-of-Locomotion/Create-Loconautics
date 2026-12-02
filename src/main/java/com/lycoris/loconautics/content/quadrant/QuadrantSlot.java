@@ -1,17 +1,17 @@
-package com.lycoris.loconautics.content.controls.panel;
+package com.lycoris.loconautics.content.quadrant;
 
 import com.mojang.serialization.Codec;
 import net.createmod.catnip.lang.Lang;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
-public enum PanelSlot implements StringRepresentable {
+public enum QuadrantSlot implements StringRepresentable {
     TOP_LEFT(1, 1),
     TOP_RIGHT(0, 1),
     BOTTOM_LEFT(1, 0),
     BOTTOM_RIGHT(0, 0);
 
-    public static final Codec<PanelSlot> CODEC = StringRepresentable.fromValues(PanelSlot::values);
+    public static final Codec<QuadrantSlot> CODEC = StringRepresentable.fromValues(QuadrantSlot::values);
 
     public static final BooleanProperty[] PROPERTIES = {
             BooleanProperty.create("slot_top_left"),
@@ -25,7 +25,7 @@ public enum PanelSlot implements StringRepresentable {
     public final int modelX;
     public final int modelZ;
 
-    PanelSlot(int xOffset, int yOffset) {
+    QuadrantSlot(int xOffset, int yOffset) {
         this.xOffset = xOffset;
         this.yOffset = yOffset;
         this.modelX = xOffset * 8;

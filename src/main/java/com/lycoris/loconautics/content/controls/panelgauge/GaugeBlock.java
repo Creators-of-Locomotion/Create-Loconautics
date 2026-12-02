@@ -3,7 +3,7 @@ package com.lycoris.loconautics.content.controls.panelgauge;
 import com.lycoris.loconautics.content.controls.panel.PanelBlock;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.client.particle.ParticleEngine;
@@ -57,7 +57,7 @@ public class GaugeBlock extends PanelBlock implements IBE<GaugeBlockEntity> {
     private static BlockState particleStateAt(BlockGetter level, BlockPos pos) {
         PanelBlockEntity panel = panelAt(level, pos);
         if (panel != null) {
-            for (PanelSlot slot : PanelSlot.values()) {
+            for (QuadrantSlot slot : QuadrantSlot.values()) {
                 PanelPart part = panel.getPart(slot);
                 if (part instanceof GaugeBlockEntity.Gauge gauge) {
                     return particleBlock(gauge.front());

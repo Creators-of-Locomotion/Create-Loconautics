@@ -2,7 +2,7 @@ package com.lycoris.loconautics.content.controls.panel.visual;
 
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.engine_room.flywheel.api.instance.Instance;
 import dev.engine_room.flywheel.api.model.Model;
@@ -25,7 +25,7 @@ public abstract class PanelPartVisual {
 
     public abstract boolean matches(PanelPart part);
 
-    public abstract void update(PanelBlockEntity panel, PanelSlot slot, PoseStack ms, float partialTick,
+    public abstract void update(PanelBlockEntity panel, QuadrantSlot slot, PoseStack ms, float partialTick,
                                 int light, boolean full);
 
     protected TransformedInstance create(Model model) {

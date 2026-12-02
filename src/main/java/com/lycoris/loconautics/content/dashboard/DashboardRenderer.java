@@ -1,7 +1,7 @@
 package com.lycoris.loconautics.content.dashboard;
 
 import com.lycoris.loconautics.content.controls.panel.PanelRenderer;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -26,7 +26,7 @@ public class DashboardRenderer extends PanelRenderer<DashboardBlockEntity> {
     @Override
     public void render(DashboardBlockEntity board, float partialTick, PoseStack ms, MultiBufferSource buffers,
                        int packedLight, int packedOverlay) {
-        for (PanelSlot slot : board.slots()) {
+        for (QuadrantSlot slot : board.slots()) {
             DashboardBlockEntity.ShownItem item = board.shownItem(slot);
             if (item == null) continue;
             ms.pushPose();

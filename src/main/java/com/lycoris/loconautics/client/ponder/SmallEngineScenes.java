@@ -8,7 +8,7 @@ import com.lycoris.loconautics.content.combustion.SmallEngineBlockEntity;
 import com.lycoris.loconautics.content.combustion.SmallEngineTuning;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panellever.LeverPart;
 import com.lycoris.loconautics.content.controls.panelswitch.SwitchPart;
 import com.lycoris.loconautics.content.controls.panelvalve.ValvePart;
@@ -335,7 +335,7 @@ public class SmallEngineScenes {
                 .pointAt(util.vector().topOf(FRONT));
         scene.idle(60);
 
-        put(scene, PanelSlot.TOP_LEFT, lever(0));
+        put(scene, QuadrantSlot.TOP_LEFT, lever(0));
         scene.idle(15);
         lever(scene, util, 8);
         scene.idle(15);
@@ -346,9 +346,9 @@ public class SmallEngineScenes {
                 .pointAt(util.vector().blockSurface(PANEL, Direction.NORTH));
         scene.idle(80);
 
-        scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class, be -> be.removePart(PanelSlot.TOP_LEFT));
+        scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class, be -> be.removePart(QuadrantSlot.TOP_LEFT));
         scene.idle(10);
-        put(scene, PanelSlot.TOP_RIGHT, new SwitchPart(0, FRONT, SwitchPart.DEFAULT_BODY, SwitchPart.DEFAULT_KNOB_COLOR,
+        put(scene, QuadrantSlot.TOP_RIGHT, new SwitchPart(0, FRONT, SwitchPart.DEFAULT_BODY, SwitchPart.DEFAULT_KNOB_COLOR,
                 SwitchPart.DEFAULT_STYLE, SwitchPart.DEFAULT_OPTIONS));
         drive(scene, util, OFF, turningRow(util), BACK, MIDDLE, FRONT);
         scene.idle(15);
@@ -360,13 +360,13 @@ public class SmallEngineScenes {
                 .pointAt(util.vector().blockSurface(PANEL, Direction.NORTH));
         scene.idle(70);
 
-        scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class, be -> be.removePart(PanelSlot.TOP_RIGHT));
+        scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class, be -> be.removePart(QuadrantSlot.TOP_RIGHT));
         scene.idle(10);
         scene.overlay().showControls(util.vector().topOf(FRONT), Pointing.DOWN, 40)
                 .rightClick()
                 .withItem(new ItemStack(BoilerBlocks.VALVE_ITEM.get()));
         scene.idle(25);
-        put(scene, PanelSlot.BOTTOM_LEFT, new ValvePart(360f, FRONT, ValvePart.DEFAULT_WHEEL_COLOR));
+        put(scene, QuadrantSlot.BOTTOM_LEFT, new ValvePart(360f, FRONT, ValvePart.DEFAULT_WHEEL_COLOR));
         drive(scene, util, 0, turningRow(util), BACK, MIDDLE, FRONT);
         scene.overlay().showText(50)
                 .text("A Valve is bound the same way")
@@ -485,18 +485,18 @@ public class SmallEngineScenes {
     private static void valve(CreateSceneBuilder scene, SceneBuildingUtil util, int stop) {
         float degrees = stop * ValvePart.FULL_TURN / SmallEngineTuning.SLOWEST_SIGNAL;
         scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class,
-                be -> be.replacePart(PanelSlot.BOTTOM_LEFT, new ValvePart(degrees, FRONT, ValvePart.DEFAULT_WHEEL_COLOR)));
+                be -> be.replacePart(QuadrantSlot.BOTTOM_LEFT, new ValvePart(degrees, FRONT, ValvePart.DEFAULT_WHEEL_COLOR)));
         drive(scene, util, SmallEngineTuning.SLOWEST_SIGNAL - stop, turningRow(util), BACK, MIDDLE, FRONT);
     }
 
     private static void lever(CreateSceneBuilder scene, SceneBuildingUtil util, int power) {
         scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class,
-                be -> be.replacePart(PanelSlot.TOP_LEFT, lever(power)));
+                be -> be.replacePart(QuadrantSlot.TOP_LEFT, lever(power)));
         drive(scene, util, power, turningRow(util), BACK, MIDDLE, FRONT);
     }
 
     private static void switchTo(CreateSceneBuilder scene, SceneBuildingUtil util, boolean on) {
-        scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class, be -> be.replacePart(PanelSlot.TOP_RIGHT,
+        scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class, be -> be.replacePart(QuadrantSlot.TOP_RIGHT,
                 new SwitchPart(on ? SwitchPart.MAX_POWER : 0, FRONT, SwitchPart.DEFAULT_BODY, SwitchPart.DEFAULT_KNOB_COLOR,
                         SwitchPart.DEFAULT_STYLE, SwitchPart.DEFAULT_OPTIONS)));
         drive(scene, util, on ? 0 : OFF, turningRow(util), BACK, MIDDLE, FRONT);
@@ -507,7 +507,7 @@ public class SmallEngineScenes {
                 LeverPart.DEFAULT_STYLE, LeverPart.DEFAULT_OPTIONS);
     }
 
-    private static void put(CreateSceneBuilder scene, PanelSlot slot, PanelPart part) {
+    private static void put(CreateSceneBuilder scene, QuadrantSlot slot, PanelPart part) {
         scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class, be -> {
             if (be.hasPart(slot)) {
                 be.replacePart(slot, part);

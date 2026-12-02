@@ -3,7 +3,7 @@ package com.lycoris.loconautics.content.controls.panelbutton;
 import com.lycoris.loconautics.common.advancement.TrainAdvancements;
 import com.lycoris.loconautics.content.controls.panel.LinkBoundBlockItem;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
@@ -29,7 +29,7 @@ public class ButtonBlockItem extends LinkBoundBlockItem {
     }
 
     @Override
-    protected void onPartPlaced(Player player, BlockPos pos, PanelSlot slot, ItemStack stack) {
+    protected void onPartPlaced(Player player, BlockPos pos, QuadrantSlot slot, ItemStack stack) {
         if (player instanceof ServerPlayer serverPlayer) {
             TrainAdvancements.buttonPlaced(serverPlayer);
         }

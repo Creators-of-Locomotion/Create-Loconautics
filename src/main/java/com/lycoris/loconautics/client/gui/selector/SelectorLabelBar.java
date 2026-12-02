@@ -1,7 +1,7 @@
 package com.lycoris.loconautics.client.gui.selector;
 
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.foundation.LabelText;
 import com.lycoris.loconautics.network.packets.controls.selector.PanelLabelPacket;
 import com.simibubi.create.content.trains.station.NoShadowFontWrapper;
@@ -26,7 +26,7 @@ public final class SelectorLabelBar {
     private final Font font;
     private final Consumer<GuiEventListener> focus;
     private final BlockPos panelPos;
-    private final PanelSlot slot;
+    private final QuadrantSlot slot;
     private final int left;
     private final int top;
 
@@ -34,7 +34,7 @@ public final class SelectorLabelBar {
     private String initial = "";
     private boolean editing;
 
-    public SelectorLabelBar(Font font, Consumer<GuiEventListener> focus, BlockPos panelPos, PanelSlot slot,
+    public SelectorLabelBar(Font font, Consumer<GuiEventListener> focus, BlockPos panelPos, QuadrantSlot slot,
                             int left, int top) {
         this.font = font;
         this.focus = focus;

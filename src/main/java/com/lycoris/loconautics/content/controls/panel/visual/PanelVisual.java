@@ -4,7 +4,7 @@ import com.lycoris.loconautics.content.controls.panel.PanelBlock;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
 import com.lycoris.loconautics.content.controls.panel.PanelRenderer;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panelbutton.ButtonPart;
 import com.lycoris.loconautics.content.controls.panelgauge.GaugeBlockEntity.Gauge;
 import com.lycoris.loconautics.content.controls.panellever.LeverPart;
@@ -29,7 +29,7 @@ import java.util.function.Consumer;
 public class PanelVisual extends AbstractBlockEntityVisual<PanelBlockEntity> implements SimpleDynamicVisual {
 
     private final VisualizationContext context;
-    private final Map<PanelSlot, PanelPartVisual> parts = new EnumMap<>(PanelSlot.class);
+    private final Map<QuadrantSlot, PanelPartVisual> parts = new EnumMap<>(QuadrantSlot.class);
     private final PoseStack pose = new PoseStack();
 
     private BlockState lastState;
@@ -71,7 +71,7 @@ public class PanelVisual extends AbstractBlockEntityVisual<PanelBlockEntity> imp
         lastCentered = centered;
         lightChanged = false;
 
-        for (PanelSlot slot : PanelSlot.values()) {
+        for (QuadrantSlot slot : QuadrantSlot.values()) {
             PanelPart part = blockEntity.getPart(slot);
             PanelPartVisual visual = parts.get(slot);
             boolean slotFull = full;

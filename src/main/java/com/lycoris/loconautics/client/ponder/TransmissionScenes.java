@@ -3,7 +3,7 @@ package com.lycoris.loconautics.client.ponder;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panellever.LeverPart;
 import com.lycoris.loconautics.content.controls.panelswitch.SwitchPart;
 import com.lycoris.loconautics.content.transmission.TransmissionBlock;
@@ -208,7 +208,7 @@ public class TransmissionScenes {
                 .whileSneaking()
                 .withItem(new ItemStack(BoilerBlocks.GAUGE_LEVER_ITEM.get()));
         scene.idle(25);
-        put(scene, PanelSlot.TOP_LEFT, lever(0));
+        put(scene, QuadrantSlot.TOP_LEFT, lever(0));
         scene.overlay().showText(70)
                 .text("Sneak and Right click a Transmission with a Gauge Lever to bind it")
                 .attachKeyFrame()
@@ -216,7 +216,7 @@ public class TransmissionScenes {
                 .pointAt(util.vector().topOf(TRANSMISSION));
         scene.idle(80);
 
-        put(scene, PanelSlot.TOP_LEFT, lever(8));
+        put(scene, QuadrantSlot.TOP_LEFT, lever(8));
         drive(scene, util, 8, false);
         scene.effects().rotationSpeedIndicator(new BlockPos(2, 1, 1));
         scene.overlay().showText(60)
@@ -231,7 +231,7 @@ public class TransmissionScenes {
                 .whileSneaking()
                 .withItem(new ItemStack(BoilerBlocks.GAUGE_SWITCH_ITEM.get()));
         scene.idle(25);
-        put(scene, PanelSlot.TOP_RIGHT, toggle(false));
+        put(scene, QuadrantSlot.TOP_RIGHT, toggle(false));
         scene.overlay().showText(60)
                 .text("A Gauge Switch bound the same way sets the direction")
                 .attachKeyFrame()
@@ -242,7 +242,7 @@ public class TransmissionScenes {
         scene.overlay().showControls(util.vector().blockSurface(PANEL, Direction.NORTH), Pointing.RIGHT, 30)
                 .rightClick();
         scene.idle(10);
-        put(scene, PanelSlot.TOP_RIGHT, toggle(true));
+        put(scene, QuadrantSlot.TOP_RIGHT, toggle(true));
         drive(scene, util, 8, true);
         scene.effects().rotationDirectionIndicator(new BlockPos(2, 1, 1));
         scene.idle(30);
@@ -298,7 +298,7 @@ public class TransmissionScenes {
                 SwitchPart.DEFAULT_KNOB_COLOR, SwitchPart.DEFAULT_STYLE, SwitchPart.DEFAULT_OPTIONS);
     }
 
-    private static void put(CreateSceneBuilder scene, PanelSlot slot, PanelPart part) {
+    private static void put(CreateSceneBuilder scene, QuadrantSlot slot, PanelPart part) {
         scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class, be -> {
             if (be.hasPart(slot)) {
                 be.replacePart(slot, part);

@@ -1,7 +1,7 @@
 package com.lycoris.loconautics.content.controls.panelvalve;
 
 import com.lycoris.loconautics.LoconauticsConstants;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.foundation.ui.NoBlurScreen;
 import com.lycoris.loconautics.network.packets.controls.ValveTurnPacket;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -43,7 +43,7 @@ public class ValveScreen extends NoBlurScreen {
     private static final int DIGIT_ADVANCE = 6;
 
     private final BlockPos panelPos;
-    private final PanelSlot slot;
+    private final QuadrantSlot slot;
 
     private float degrees;
     private int sentDegrees;
@@ -52,7 +52,7 @@ public class ValveScreen extends NoBlurScreen {
     private int guiLeft;
     private int guiTop;
 
-    private ValveScreen(BlockPos panelPos, PanelSlot slot, float degrees) {
+    private ValveScreen(BlockPos panelPos, QuadrantSlot slot, float degrees) {
         super(Component.translatable("gui.loconautics.valve"));
         this.panelPos = panelPos;
         this.slot = slot;
@@ -60,7 +60,7 @@ public class ValveScreen extends NoBlurScreen {
         this.sentDegrees = Mth.floor(this.degrees);
     }
 
-    public static void open(BlockPos panelPos, PanelSlot slot, float degrees) {
+    public static void open(BlockPos panelPos, QuadrantSlot slot, float degrees) {
         Minecraft.getInstance().setScreen(new ValveScreen(panelPos, slot, degrees));
     }
 

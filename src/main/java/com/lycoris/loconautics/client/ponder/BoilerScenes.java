@@ -1,7 +1,7 @@
 package com.lycoris.loconautics.client.ponder;
 
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panelgauge.GaugeBlockEntity;
 import com.lycoris.loconautics.content.controls.panelgauge.GaugeMetric;
 import com.simibubi.create.AllBlocks;
@@ -395,7 +395,7 @@ public class BoilerScenes {
 
         scene.world().showSection(util.select().position(PANEL), Direction.SOUTH);
         scene.world().modifyBlockEntity(PANEL, GaugeBlockEntity.class,
-                be -> be.addGauge(PanelSlot.TOP_LEFT, FIREBOX, GaugeMetric.PRESSURE));
+                be -> be.addGauge(QuadrantSlot.TOP_LEFT, FIREBOX, GaugeMetric.PRESSURE));
         scene.idle(20);
         scene.overlay().showText(60)
                 .text("Up to 4 Gauges fit on one face of a panel")

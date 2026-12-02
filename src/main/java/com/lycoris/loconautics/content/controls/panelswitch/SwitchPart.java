@@ -7,7 +7,7 @@ import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
 import com.lycoris.loconautics.content.controls.panel.PanelPartNbt;
 import com.lycoris.loconautics.content.controls.panel.PanelPartType;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panel.RedstoneLinkedPart;
 import com.lycoris.loconautics.content.controls.panel.style.PanelStyles;
 import com.lycoris.loconautics.content.transmission.TransmissionBlockEntity;
@@ -90,7 +90,7 @@ public record SwitchPart(int power, @Nullable BlockPos link, int body, int knobC
     }
 
     @Override
-    public void serverTick(PanelBlockEntity panel, PanelSlot slot) {
+    public void serverTick(PanelBlockEntity panel, QuadrantSlot slot) {
         Level level = panel.getLevel();
         if (link == null || level == null) return;
 
@@ -113,7 +113,7 @@ public record SwitchPart(int power, @Nullable BlockPos link, int body, int knobC
     }
 
     @Override
-    public InteractionResult use(PanelBlockEntity panel, PanelSlot slot, Player player) {
+    public InteractionResult use(PanelBlockEntity panel, QuadrantSlot slot, Player player) {
         Level level = panel.getLevel();
         if (level == null) return InteractionResult.PASS;
         if (level.isClientSide) return InteractionResult.SUCCESS;
@@ -126,7 +126,7 @@ public record SwitchPart(int power, @Nullable BlockPos link, int body, int knobC
     }
 
     @Override
-    public InteractionResult configure(PanelBlockEntity panel, PanelSlot slot, Player player) {
+    public InteractionResult configure(PanelBlockEntity panel, QuadrantSlot slot, Player player) {
         PanelFrequencyMenu.open(player, panel.getBlockPos(), slot);
         return InteractionResult.CONSUME;
     }

@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panel;
 
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panelbutton.ButtonPart;
 import com.lycoris.loconautics.content.controls.panelbutton.ButtonPartRenderer;
 import com.lycoris.loconautics.content.controls.panelgauge.GaugeBlockEntity.Gauge;
@@ -32,7 +33,7 @@ public class PanelRenderer<T extends PanelBlockEntity> implements BlockEntityRen
         if (VisualizationManager.supportsVisualization(panel.getLevel())) return;
         BlockState state = panel.getBlockState();
 
-        for (PanelSlot slot : PanelSlot.values()) {
+        for (QuadrantSlot slot : QuadrantSlot.values()) {
             PanelPart part = panel.getPart(slot);
             if (part == null) continue;
 

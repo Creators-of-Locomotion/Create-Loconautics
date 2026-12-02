@@ -9,7 +9,7 @@ import com.lycoris.loconautics.content.bearingaxle.BearingAxleValidity;
 import com.lycoris.loconautics.content.combustion.SmallEngineTuning;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panelbutton.ButtonPart;
 import com.lycoris.loconautics.content.controls.panellever.LeverPart;
 import com.lycoris.loconautics.content.controls.panelswitch.SwitchPart;
@@ -119,7 +119,7 @@ public final class TrainAdvancements {
         boolean lever = false;
         boolean toggle = false;
         boolean valve = false;
-        for (PanelSlot slot : panel.slots()) {
+        for (QuadrantSlot slot : panel.slots()) {
             PanelPart part = panel.getPart(slot);
             button |= part instanceof ButtonPart;
             lever |= part instanceof LeverPart;

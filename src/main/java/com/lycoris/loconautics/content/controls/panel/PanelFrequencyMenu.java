@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.content.controls.panel;
 
 import com.lycoris.loconautics.content.frequency.BindFrequencyMenu;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.network.PacketTargets;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import com.lycoris.loconautics.client.ClientAccess;
@@ -21,7 +22,7 @@ public class PanelFrequencyMenu extends BindFrequencyMenu<PanelSlotTarget> {
     public static final String SIGNAL_KEY = "gui.loconautics.bind_frequency.signal";
 
     private BlockPos clientPos;
-    private PanelSlot clientSlot;
+    private QuadrantSlot clientSlot;
     private PanelPart clientPart;
 
     public PanelFrequencyMenu(MenuType<?> type, int id, Inventory inv, RegistryFriendlyByteBuf extraData) {
@@ -32,14 +33,14 @@ public class PanelFrequencyMenu extends BindFrequencyMenu<PanelSlotTarget> {
         super(type, id, inv, target, Component.translatable(SIGNAL_KEY));
     }
 
-    public static void open(Player player, BlockPos panelPos, PanelSlot slot) {
+    public static void open(Player player, BlockPos panelPos, QuadrantSlot slot) {
         if (!(player instanceof ServerPlayer serverPlayer)) return;
         PanelBlockEntity panel = PacketTargets.blockEntity(serverPlayer.level(), panelPos, PanelBlockEntity.class);
         if (panel == null || !panel.hasPart(slot)) return;
         open(player, panel, slot);
     }
 
-    public static void open(Player player, PanelBlockEntity panel, PanelSlot slot) {
+    public static void open(Player player, PanelBlockEntity panel, QuadrantSlot slot) {
         if (!(player instanceof ServerPlayer serverPlayer)) return;
         PanelSlotTarget target = new PanelSlotTarget(panel, slot);
         serverPlayer.openMenu(new SimpleMenuProvider(
@@ -60,7 +61,7 @@ public class PanelFrequencyMenu extends BindFrequencyMenu<PanelSlotTarget> {
         return contentHolder != null ? contentHolder.panel().getBlockPos() : clientPos;
     }
 
-    public PanelSlot slot() {
+    public QuadrantSlot slot() {
         return contentHolder != null ? contentHolder.slot() : clientSlot;
     }
 
@@ -93,7 +94,7 @@ public class PanelFrequencyMenu extends BindFrequencyMenu<PanelSlotTarget> {
         PanelPartType[] types = PanelPartType.values();
         int typeOrdinal = extraData.readVarInt();
         CompoundTag partTag = extraData.readNbt();
-        PanelSlot[] slots = PanelSlot.values();
+        QuadrantSlot[] slots = QuadrantSlot.values();
         if (ordinal < 0 || ordinal >= slots.length) return null;
         clientPos = pos;
         clientSlot = slots[ordinal];

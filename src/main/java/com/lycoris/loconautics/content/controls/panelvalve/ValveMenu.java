@@ -2,7 +2,7 @@ package com.lycoris.loconautics.content.controls.panelvalve;
 
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.network.PacketTargets;
 import com.lycoris.loconautics.network.packets.controls.ValveOpenPacket;
 import net.minecraft.core.BlockPos;
@@ -14,7 +14,7 @@ public final class ValveMenu {
 
     private ValveMenu() {}
 
-    public static void open(Player player, BlockPos panelPos, PanelSlot slot) {
+    public static void open(Player player, BlockPos panelPos, QuadrantSlot slot) {
         if (!(player instanceof ServerPlayer serverPlayer)) return;
         PanelBlockEntity panel = PacketTargets.blockEntity(
                 serverPlayer.level(), panelPos, PanelBlockEntity.class);

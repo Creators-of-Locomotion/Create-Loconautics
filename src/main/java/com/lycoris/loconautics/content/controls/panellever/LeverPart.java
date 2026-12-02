@@ -6,7 +6,7 @@ import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
 import com.lycoris.loconautics.content.controls.panel.PanelPartNbt;
 import com.lycoris.loconautics.content.controls.panel.PanelPartType;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panel.RedstoneLinkedPart;
 import com.lycoris.loconautics.content.controls.panel.style.PanelStyles;
 import com.lycoris.loconautics.foundation.LoconauticsLang;
@@ -82,7 +82,7 @@ public record LeverPart(int power, @Nullable BlockPos link, int body, int knobCo
     }
 
     @Override
-    public void serverTick(PanelBlockEntity panel, PanelSlot slot) {
+    public void serverTick(PanelBlockEntity panel, QuadrantSlot slot) {
         Level level = panel.getLevel();
         if (link == null || level == null) return;
         driveLink(panel, slot, level, link, new LeverPart(power, null, body, knobColor, style, options), power);
@@ -94,19 +94,19 @@ public record LeverPart(int power, @Nullable BlockPos link, int body, int knobCo
     }
 
     @Override
-    public InteractionResult use(PanelBlockEntity panel, PanelSlot slot, Player player) {
+    public InteractionResult use(PanelBlockEntity panel, QuadrantSlot slot, Player player) {
         return InteractionResult.CONSUME;
     }
 
     @Override
-    public void clientUse(PanelBlockEntity panel, PanelSlot slot, Player player) {
+    public void clientUse(PanelBlockEntity panel, QuadrantSlot slot, Player player) {
         if (panel.getLevel() == null || !player.isLocalPlayer()) return;
         LeverHoldInteraction.grab(panel.getLevel(), player, panel.getBlockPos(), slot, power,
                 panel.isInverted(slot), body, knobColor);
     }
 
     @Override
-    public InteractionResult configure(PanelBlockEntity panel, PanelSlot slot, Player player) {
+    public InteractionResult configure(PanelBlockEntity panel, QuadrantSlot slot, Player player) {
         PanelFrequencyMenu.open(player, panel.getBlockPos(), slot);
         return InteractionResult.CONSUME;
     }

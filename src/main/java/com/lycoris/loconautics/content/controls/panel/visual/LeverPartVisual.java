@@ -4,7 +4,7 @@ import com.lycoris.loconautics.client.LoconauticsPartialModels;
 import com.lycoris.loconautics.client.LoconauticsSpriteShifts;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panel.style.PanelStyle;
 import com.lycoris.loconautics.content.controls.panel.style.PanelStyles;
 import com.lycoris.loconautics.content.controls.panellever.LeverPart;
@@ -68,7 +68,7 @@ public final class LeverPartVisual extends PanelPartVisual {
     }
 
     @Override
-    public void update(PanelBlockEntity panel, PanelSlot slot, PoseStack ms, float partialTick,
+    public void update(PanelBlockEntity panel, QuadrantSlot slot, PoseStack ms, float partialTick,
                        int light, boolean full) {
         if (full) {
             if (plate != null) place(plate, ms, light);

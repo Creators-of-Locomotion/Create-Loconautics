@@ -4,7 +4,7 @@ import com.lycoris.loconautics.client.ponder.PartGui.Region;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panel.style.PanelStyles;
 import com.lycoris.loconautics.content.controls.panelbutton.ButtonPart;
 import com.lycoris.loconautics.content.controls.panellever.LeverPart;
@@ -67,7 +67,7 @@ public class PanelScenes {
         scene.idle(70);
 
         click(scene, face, new ItemStack(BoilerBlocks.GAUGE_LEVER_ITEM.get()), false,
-                () -> putCentered(scene, PanelSlot.BOTTOM_LEFT, new LeverPart(0, LEFT_LINK, LeverPart.DEFAULT_BODY,
+                () -> putCentered(scene, QuadrantSlot.BOTTOM_LEFT, new LeverPart(0, LEFT_LINK, LeverPart.DEFAULT_BODY,
                         LeverPart.DEFAULT_KNOB_COLOR, LeverPart.DEFAULT_STYLE, LeverPart.DEFAULT_OPTIONS)));
         scene.overlay().showText(70)
                 .text("A lone part sits centered until a second one moves it to a corner")
@@ -77,9 +77,9 @@ public class PanelScenes {
         scene.idle(80);
 
         click(scene, face, new ItemStack(BoilerBlocks.GAUGE_BUTTON_ITEM.get()), false,
-                () -> addButton(scene, PanelSlot.TOP_LEFT, LEFT_LINK));
+                () -> addButton(scene, QuadrantSlot.TOP_LEFT, LEFT_LINK));
         click(scene, face, new ItemStack(BoilerBlocks.GAUGE_SWITCH_ITEM.get()), false,
-                () -> addSwitch(scene, PanelSlot.TOP_RIGHT, RIGHT_LINK, false));
+                () -> addSwitch(scene, QuadrantSlot.TOP_RIGHT, RIGHT_LINK, false));
         scene.overlay().showText(60)
                 .text("Aim at a free quadrant to place the next part there")
                 .attachKeyFrame()
@@ -89,7 +89,7 @@ public class PanelScenes {
 
         click(scene, face, AllItems.WRENCH.asStack(), true,
                 () -> scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class,
-                        be -> be.removePart(PanelSlot.BOTTOM_LEFT)));
+                        be -> be.removePart(QuadrantSlot.BOTTOM_LEFT)));
         scene.overlay().showText(60)
                 .text("Sneak and right click with a Wrench to take a part back")
                 .attachKeyFrame()
@@ -99,9 +99,9 @@ public class PanelScenes {
 
         scene.overlay().showControls(face, Pointing.RIGHT, 50).leftClick();
         scene.idle(15);
-        scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class, be -> be.removePart(PanelSlot.TOP_LEFT));
+        scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class, be -> be.removePart(QuadrantSlot.TOP_LEFT));
         scene.idle(15);
-        scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class, be -> be.removePart(PanelSlot.TOP_RIGHT));
+        scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class, be -> be.removePart(QuadrantSlot.TOP_RIGHT));
         scene.idle(25);
         scene.overlay().showText(60)
                 .text("Breaking the panel takes its parts out one at a time")
@@ -122,7 +122,7 @@ public class PanelScenes {
         scene.idle(15);
 
         click(scene, leftLinkTop, new ItemStack(BoilerBlocks.GAUGE_BUTTON_ITEM.get()), false,
-                () -> addButton(scene, PanelSlot.TOP_LEFT, LEFT_LINK));
+                () -> addButton(scene, QuadrantSlot.TOP_LEFT, LEFT_LINK));
         scene.overlay().showText(60)
                 .text("Controls are bound to a Redstone Link receiver first")
                 .attachKeyFrame()
@@ -141,9 +141,9 @@ public class PanelScenes {
         scene.idle(70);
 
         click(scene, face, new ItemStack(BoilerBlocks.GAUGE_SWITCH_ITEM.get()), false,
-                () -> addSwitch(scene, PanelSlot.TOP_RIGHT, RIGHT_LINK, false));
+                () -> addSwitch(scene, QuadrantSlot.TOP_RIGHT, RIGHT_LINK, false));
         click(scene, face, ItemStack.EMPTY, false, () -> {
-            addSwitch(scene, PanelSlot.TOP_RIGHT, RIGHT_LINK, true);
+            addSwitch(scene, QuadrantSlot.TOP_RIGHT, RIGHT_LINK, true);
             press(scene, util, RIGHT_LAMP, true);
         });
         scene.overlay().showText(60)
@@ -154,10 +154,10 @@ public class PanelScenes {
         scene.idle(70);
 
         click(scene, face, new ItemStack(BoilerBlocks.GAUGE_LEVER_ITEM.get()), false,
-                () -> addLever(scene, PanelSlot.BOTTOM_LEFT, LEFT_LINK, 0));
+                () -> addLever(scene, QuadrantSlot.BOTTOM_LEFT, LEFT_LINK, 0));
         scene.overlay().showControls(face, Pointing.RIGHT, 50).rightClick();
         for (int power = 3; power <= 15; power += 4) {
-            addLever(scene, PanelSlot.BOTTOM_LEFT, LEFT_LINK, power);
+            addLever(scene, QuadrantSlot.BOTTOM_LEFT, LEFT_LINK, power);
             if (power == 3) press(scene, util, LEFT_LAMP, true);
             scene.idle(12);
         }
@@ -297,7 +297,7 @@ public class PanelScenes {
         gui.hide(scene);
         scene.idle(15);
         scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class,
-                be -> be.replacePart(PanelSlot.TOP_LEFT, new ButtonPart(0L, LEFT_LINK, 1, 14,
+                be -> be.replacePart(QuadrantSlot.TOP_LEFT, new ButtonPart(0L, LEFT_LINK, 1, 14,
                         ButtonPart.DEFAULT_STYLE, look)));
         scene.idle(30);
     }
@@ -311,7 +311,7 @@ public class PanelScenes {
         scene.idle(10);
         scene.world().showSection(util.select().position(PANEL), Direction.SOUTH);
         scene.world().showSection(util.select().fromTo(LEFT_LAMP, LEFT_LINK), Direction.DOWN);
-        putCentered(scene, PanelSlot.TOP_LEFT, new ButtonPart(0L, LEFT_LINK, ButtonPart.DEFAULT_BODY,
+        putCentered(scene, QuadrantSlot.TOP_LEFT, new ButtonPart(0L, LEFT_LINK, ButtonPart.DEFAULT_BODY,
                 ButtonPart.DEFAULT_CAP_COLOR, ButtonPart.DEFAULT_STYLE, cased));
         scene.idle(20);
 
@@ -326,7 +326,7 @@ public class PanelScenes {
 
         click(scene, face, ItemStack.EMPTY, true,
                 () -> scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class,
-                        be -> be.setGlassOpen(PanelSlot.TOP_LEFT, true)));
+                        be -> be.setGlassOpen(QuadrantSlot.TOP_LEFT, true)));
         scene.idle(15);
         scene.overlay().showText(60)
                 .text("Sneak and right click to open the case")
@@ -347,7 +347,7 @@ public class PanelScenes {
 
         click(scene, face, ItemStack.EMPTY, true,
                 () -> scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class,
-                        be -> be.setGlassOpen(PanelSlot.TOP_LEFT, false)));
+                        be -> be.setGlassOpen(QuadrantSlot.TOP_LEFT, false)));
         scene.idle(15);
         scene.overlay().showText(60)
                 .text("Sneak and right click again to close it")
@@ -378,7 +378,7 @@ public class PanelScenes {
                 .pointAt(targetTop);
         scene.idle(80);
 
-        click(scene, face, button, false, () -> addButton(scene, PanelSlot.TOP_LEFT, TARGET));
+        click(scene, face, button, false, () -> addButton(scene, QuadrantSlot.TOP_LEFT, TARGET));
         click(scene, face, ItemStack.EMPTY, false, () -> setTarget(scene, LAMP_ON, true));
         scene.overlay().showText(60)
                 .text("The part powers the block directly, no Link is needed")
@@ -432,7 +432,7 @@ public class PanelScenes {
         scene.world().showSection(util.select().fromTo(CASING_LOW, CASING_HIGH), Direction.DOWN);
         scene.idle(10);
         scene.world().showSection(util.select().position(PANEL), Direction.SOUTH);
-        putCentered(scene, PanelSlot.TOP_LEFT, new ButtonPart(0L, LEFT_LINK, ButtonPart.DEFAULT_BODY,
+        putCentered(scene, QuadrantSlot.TOP_LEFT, new ButtonPart(0L, LEFT_LINK, ButtonPart.DEFAULT_BODY,
                 ButtonPart.DEFAULT_CAP_COLOR, ButtonPart.DEFAULT_STYLE, ButtonPart.DEFAULT_OPTIONS));
         scene.idle(20);
     }
@@ -446,26 +446,26 @@ public class PanelScenes {
         scene.idle(CLICK_TICKS - CLICK_LANDS + 2);
     }
 
-    private static void addButton(CreateSceneBuilder scene, PanelSlot slot, BlockPos link) {
+    private static void addButton(CreateSceneBuilder scene, QuadrantSlot slot, BlockPos link) {
         put(scene, slot, new ButtonPart(0L, link, ButtonPart.DEFAULT_BODY, ButtonPart.DEFAULT_CAP_COLOR,
                 ButtonPart.DEFAULT_STYLE, ButtonPart.DEFAULT_OPTIONS));
     }
 
-    private static void addSwitch(CreateSceneBuilder scene, PanelSlot slot, BlockPos link, boolean on) {
+    private static void addSwitch(CreateSceneBuilder scene, QuadrantSlot slot, BlockPos link, boolean on) {
         put(scene, slot, new SwitchPart(on ? SwitchPart.MAX_POWER : 0, link,
                 SwitchPart.DEFAULT_BODY, SwitchPart.DEFAULT_KNOB_COLOR, SwitchPart.DEFAULT_STYLE, SwitchPart.DEFAULT_OPTIONS));
     }
 
-    private static void addLever(CreateSceneBuilder scene, PanelSlot slot, BlockPos link, int power) {
+    private static void addLever(CreateSceneBuilder scene, QuadrantSlot slot, BlockPos link, int power) {
         put(scene, slot, new LeverPart(power, link, LeverPart.DEFAULT_BODY, LeverPart.DEFAULT_KNOB_COLOR,
                 LeverPart.DEFAULT_STYLE, LeverPart.DEFAULT_OPTIONS));
     }
 
-    private static void putCentered(CreateSceneBuilder scene, PanelSlot slot, PanelPart part) {
+    private static void putCentered(CreateSceneBuilder scene, QuadrantSlot slot, PanelPart part) {
         scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class, be -> be.putPart(slot, part, true));
     }
 
-    private static void put(CreateSceneBuilder scene, PanelSlot slot, PanelPart part) {
+    private static void put(CreateSceneBuilder scene, QuadrantSlot slot, PanelPart part) {
         scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class, be -> {
             if (be.hasPart(slot)) {
                 be.replacePart(slot, part);

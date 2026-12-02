@@ -1,7 +1,7 @@
 package com.lycoris.loconautics.network.packets.controls;
 
 import com.lycoris.loconautics.LoconauticsConstants;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panelgauge.GaugeBlockEntity;
 import com.lycoris.loconautics.content.controls.panelgauge.GaugeMetric;
 import com.lycoris.loconautics.network.PacketTargets;
@@ -46,10 +46,10 @@ public record LocomotiveGaugeSelectPacket(BlockPos gaugePos, int slot, GaugeMetr
     public static void handle(LocomotiveGaugeSelectPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
-            if (packet.slot() < 0 || packet.slot() >= PanelSlot.values().length) return;
+            if (packet.slot() < 0 || packet.slot() >= QuadrantSlot.values().length) return;
             GaugeBlockEntity gauge = PacketTargets.editable(player, packet.gaugePos(), GaugeBlockEntity.class);
             if (gauge == null) return;
-            gauge.configure(PanelSlot.values()[packet.slot()], packet.metric(),
+            gauge.configure(QuadrantSlot.values()[packet.slot()], packet.metric(),
                     packet.background(), packet.front(), packet.needleColor(), packet.options());
         });
     }

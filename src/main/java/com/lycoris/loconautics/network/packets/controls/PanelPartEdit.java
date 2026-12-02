@@ -2,7 +2,7 @@ package com.lycoris.loconautics.network.packets.controls;
 
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.network.PacketTargets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,7 +12,7 @@ public final class PanelPartEdit {
 
     @FunctionalInterface
     public interface Action<T extends PanelPart> {
-        void apply(ServerPlayer player, PanelBlockEntity panel, PanelSlot slot, T part);
+        void apply(ServerPlayer player, PanelBlockEntity panel, QuadrantSlot slot, T part);
     }
 
     private PanelPartEdit() {
@@ -34,7 +34,7 @@ public final class PanelPartEdit {
             if (!(context.player() instanceof ServerPlayer player)) {
                 return;
             }
-            if (slotIndex < 0 || slotIndex >= PanelSlot.values().length) {
+            if (slotIndex < 0 || slotIndex >= QuadrantSlot.values().length) {
                 return;
             }
             PanelBlockEntity panel = edit ? PacketTargets.editable(player, panelPos, PanelBlockEntity.class)
@@ -42,7 +42,7 @@ public final class PanelPartEdit {
             if (panel == null) {
                 return;
             }
-            PanelSlot slot = PanelSlot.values()[slotIndex];
+            QuadrantSlot slot = QuadrantSlot.values()[slotIndex];
             PanelPart part = panel.getPart(slot);
             if (!partType.isInstance(part)) {
                 return;

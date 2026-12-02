@@ -2,7 +2,7 @@ package com.lycoris.loconautics.content.controls.panellever;
 
 import com.lycoris.loconautics.client.hold.HoldGuiSkins;
 import com.lycoris.loconautics.client.hold.HoldInteraction;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.network.packets.controls.LeverSetPacket;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -49,7 +49,7 @@ public class LeverHoldInteraction extends HoldInteraction {
 
     private static final float CHASE = 0.4f;
 
-    private PanelSlot slot = PanelSlot.BOTTOM_LEFT;
+    private QuadrantSlot slot = QuadrantSlot.BOTTOM_LEFT;
 
     private boolean inverted;
 
@@ -71,7 +71,7 @@ public class LeverHoldInteraction extends HoldInteraction {
         return INSTANCE.isActive();
     }
 
-    public static boolean grab(Level level, Player player, BlockPos panelPos, PanelSlot slot, int power,
+    public static boolean grab(Level level, Player player, BlockPos panelPos, QuadrantSlot slot, int power,
                                boolean inverted, int body, int knobColor) {
         if (INSTANCE.isActive()) return false;
         INSTANCE.slot = slot;

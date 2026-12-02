@@ -1,7 +1,7 @@
 package com.lycoris.loconautics.network.packets.controls;
 
 import com.lycoris.loconautics.LoconauticsConstants;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panelvalve.ValveScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -30,8 +30,8 @@ public record ValveOpenPacket(BlockPos panelPos, int slot, float degrees) implem
 
     public static void handle(ValveOpenPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (packet.slot() < 0 || packet.slot() >= PanelSlot.values().length) return;
-            ValveScreen.open(packet.panelPos(), PanelSlot.values()[packet.slot()], packet.degrees());
+            if (packet.slot() < 0 || packet.slot() >= QuadrantSlot.values().length) return;
+            ValveScreen.open(packet.panelPos(), QuadrantSlot.values()[packet.slot()], packet.degrees());
         });
     }
 }

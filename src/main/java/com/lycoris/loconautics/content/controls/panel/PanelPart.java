@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panel;
 
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.foundation.LoconauticsLang;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.minecraft.ChatFormatting;
@@ -22,9 +23,9 @@ public interface PanelPart {
 
     ItemStack asStack();
 
-    InteractionResult use(PanelBlockEntity panel, PanelSlot slot, Player player);
+    InteractionResult use(PanelBlockEntity panel, QuadrantSlot slot, Player player);
 
-    default InteractionResult configure(PanelBlockEntity panel, PanelSlot slot, Player player) {
+    default InteractionResult configure(PanelBlockEntity panel, QuadrantSlot slot, Player player) {
         return InteractionResult.PASS;
     }
 
@@ -35,20 +36,20 @@ public interface PanelPart {
         return null;
     }
 
-    default float lightLevel(PanelBlockEntity panel, PanelSlot slot) {
+    default float lightLevel(PanelBlockEntity panel, QuadrantSlot slot) {
         return 0f;
     }
 
-    default void serverTick(PanelBlockEntity panel, PanelSlot slot) {
+    default void serverTick(PanelBlockEntity panel, QuadrantSlot slot) {
     }
 
     default void onRemoved(PanelBlockEntity panel) {
     }
 
-    default void clientUse(PanelBlockEntity panel, PanelSlot slot, Player player) {
+    default void clientUse(PanelBlockEntity panel, QuadrantSlot slot, Player player) {
     }
 
-    default boolean bindFromHeld(PanelBlockEntity panel, PanelSlot slot, Player player) {
+    default boolean bindFromHeld(PanelBlockEntity panel, QuadrantSlot slot, Player player) {
         return false;
     }
 

@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panel;
 
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.equipment.wrench.WrenchItem;
 import net.minecraft.core.BlockPos;
@@ -27,7 +28,7 @@ import java.util.List;
 
 public interface PanelHost {
 
-    PanelSlot targetedSlot(BlockPos pos, BlockState state, Vec3 clickLocation);
+    QuadrantSlot targetedSlot(BlockPos pos, BlockState state, Vec3 clickLocation);
 
     default boolean supportsCenteredPart() {
         return true;
@@ -42,8 +43,8 @@ public interface PanelHost {
         return level.getBlockEntity(pos) instanceof PanelBlockEntity panel ? panel : null;
     }
 
-    default PanelSlot slotFor(@Nullable PanelBlockEntity panel, BlockPos pos, BlockState state, Vec3 click) {
-        PanelSlot sole = panel == null ? null : panel.soleSlot();
+    default QuadrantSlot slotFor(@Nullable PanelBlockEntity panel, BlockPos pos, BlockState state, Vec3 click) {
+        QuadrantSlot sole = panel == null ? null : panel.soleSlot();
         return sole != null ? sole : targetedSlot(pos, state, click);
     }
 
@@ -55,7 +56,7 @@ public interface PanelHost {
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         PanelBlockEntity panel = panelAt(level, pos);
         if (panel == null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        PanelSlot slot = slotFor(panel, pos, state, hit.getLocation());
+        QuadrantSlot slot = slotFor(panel, pos, state, hit.getLocation());
         PanelPart part = panel.getPart(slot);
         if (part == null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         InteractionResult result = part.configure(panel, slot, player);
@@ -70,7 +71,7 @@ public interface PanelHost {
         if (!stack.is(Items.NAME_TAG) || name == null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         PanelBlockEntity panel = panelAt(level, pos);
         if (panel == null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        PanelSlot slot = slotFor(panel, pos, state, hit.getLocation());
+        QuadrantSlot slot = slotFor(panel, pos, state, hit.getLocation());
         if (!panel.hasPart(slot)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         panel.setLabel(slot, name);
@@ -82,7 +83,7 @@ public interface PanelHost {
                                               Player player, BlockHitResult hit) {
         PanelBlockEntity panel = panelAt(level, pos);
         if (panel == null) return InteractionResult.PASS;
-        PanelSlot slot = slotFor(panel, pos, state, hit.getLocation());
+        QuadrantSlot slot = slotFor(panel, pos, state, hit.getLocation());
         PanelPart part = panel.getPart(slot);
         if (part != null && part.glass() != null) {
             if (player.isShiftKeyDown()) {
@@ -116,7 +117,7 @@ public interface PanelHost {
         PanelBlockEntity panel = panelAt(level, pos);
         if (panel == null || panel.partCount() <= 1) return false;
         if (level.isClientSide) return true;
-        PanelSlot slot = null;
+        QuadrantSlot slot = null;
         if (player.pick(10.0, 0, false) instanceof BlockHitResult hit && hit.getBlockPos().equals(pos)) {
             slot = slotFor(panel, pos, state, hit.getLocation());
         }
@@ -134,7 +135,7 @@ public interface PanelHost {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         BlockPos pos = context.getClickedPos();
         PanelBlockEntity panel = panelAt(level, pos);
-        PanelSlot slot = slotFor(panel, pos, state, context.getClickLocation());
+        QuadrantSlot slot = slotFor(panel, pos, state, context.getClickLocation());
         if (panel != null && panel.hasPart(slot)) {
             takePart(panel, context.getPlayer(), slot);
             IWrenchable.playRemoveSound(level, pos);
@@ -150,21 +151,21 @@ public interface PanelHost {
             return null;
         }
         List<ItemStack> drops = new ArrayList<>();
-        for (PanelSlot slot : panel.slots()) {
+        for (QuadrantSlot slot : panel.slots()) {
             if (panel.hasPart(slot)) drops.add(panel.stackForSlot(slot));
         }
         return drops;
     }
 
     @Nullable
-    private static PanelSlot firstOccupied(PanelBlockEntity panel) {
-        for (PanelSlot slot : panel.slots()) {
+    private static QuadrantSlot firstOccupied(PanelBlockEntity panel) {
+        for (QuadrantSlot slot : panel.slots()) {
             if (panel.hasPart(slot)) return slot;
         }
         return null;
     }
 
-    private static void takePart(PanelBlockEntity panel, @Nullable Player player, PanelSlot slot) {
+    private static void takePart(PanelBlockEntity panel, @Nullable Player player, QuadrantSlot slot) {
         ItemStack stack = panel.stackForSlot(slot);
         panel.removePart(slot);
         if (player == null || player.isCreative()) return;

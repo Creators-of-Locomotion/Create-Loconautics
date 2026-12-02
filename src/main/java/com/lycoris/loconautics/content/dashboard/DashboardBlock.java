@@ -9,7 +9,7 @@ import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockItem;
 import com.lycoris.loconautics.content.controls.panel.PanelHost;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.foundation.math.TiltedShape;
 import com.lycoris.loconautics.foundation.math.VoxelShapes;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -141,7 +141,7 @@ public class DashboardBlock extends HorizontalDirectionalBlock
 
         PanelBlockEntity panel = PanelHost.panelAt(level, pos);
         if (panel != null) {
-            for (PanelSlot slot : panel.slots()) {
+            for (QuadrantSlot slot : panel.slots()) {
                 PanelPart part = panel.getPart(slot);
                 if (part != null) tilted.add(part.type().localBox(slot.modelX, slot.modelZ));
             }
@@ -316,7 +316,7 @@ public class DashboardBlock extends HorizontalDirectionalBlock
         if (stack.isEmpty() || !(level.getBlockEntity(pos) instanceof DashboardBlockEntity board)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        PanelSlot slot = targetedSlot(pos, state, hit.getLocation());
+        QuadrantSlot slot = targetedSlot(pos, state, hit.getLocation());
         if (board.shownItem(slot) != null) {
             if (!level.isClientSide) turnItem(board, slot, level, pos);
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
@@ -339,7 +339,7 @@ public class DashboardBlock extends HorizontalDirectionalBlock
         if (result != InteractionResult.PASS || !(level.getBlockEntity(pos) instanceof DashboardBlockEntity board)) {
             return result;
         }
-        PanelSlot slot = targetedSlot(pos, state, hit.getLocation());
+        QuadrantSlot slot = targetedSlot(pos, state, hit.getLocation());
         if (board.shownItem(slot) == null) return InteractionResult.PASS;
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (player.isShiftKeyDown()) {
@@ -351,16 +351,16 @@ public class DashboardBlock extends HorizontalDirectionalBlock
         return InteractionResult.SUCCESS;
     }
 
-    private static void turnItem(DashboardBlockEntity board, PanelSlot slot, Level level, BlockPos pos) {
+    private static void turnItem(DashboardBlockEntity board, QuadrantSlot slot, Level level, BlockPos pos) {
         board.turnItem(slot);
         level.playSound(null, pos, SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 1f, 1f);
     }
 
     @Override
-    public PanelSlot targetedSlot(BlockPos pos, BlockState state, Vec3 clickLocation) {
+    public QuadrantSlot targetedSlot(BlockPos pos, BlockState state, Vec3 clickLocation) {
         Vec3 local = clickLocation.subtract(Vec3.atLowerCornerOf(pos));
         return modelCoord(local, state.getValue(FACING).getClockWise()) < 0.5
-                ? PanelSlot.TOP_RIGHT : PanelSlot.TOP_LEFT;
+                ? QuadrantSlot.TOP_RIGHT : QuadrantSlot.TOP_LEFT;
     }
 
     private static double modelCoord(Vec3 local, Direction axis) {
@@ -369,9 +369,9 @@ public class DashboardBlock extends HorizontalDirectionalBlock
     }
 
     @Nullable
-    private static PanelSlot aimedPart(BlockState state, BlockPos pos, PanelBlockEntity panel, Vec3 hit) {
+    private static QuadrantSlot aimedPart(BlockState state, BlockPos pos, PanelBlockEntity panel, Vec3 hit) {
         Vec3 board = blockToBoard(state.getValue(FACING), hit.subtract(Vec3.atLowerCornerOf(pos)));
-        for (PanelSlot slot : panel.slots()) {
+        for (QuadrantSlot slot : panel.slots()) {
             PanelPart part = panel.getPart(slot);
             if (part == null) continue;
             if (part.type().localBox(slot.modelX, slot.modelZ).inflate(1 / 512.0).contains(board)) {
@@ -396,7 +396,7 @@ public class DashboardBlock extends HorizontalDirectionalBlock
                                        BlockPos pos, Player player) {
         PanelBlockEntity panel = PanelHost.panelAt(level, pos);
         if (panel != null && target instanceof BlockHitResult hit) {
-            PanelSlot aimed = aimedPart(state, pos, panel, hit.getLocation());
+            QuadrantSlot aimed = aimedPart(state, pos, panel, hit.getLocation());
             ItemStack stack = aimed == null ? ItemStack.EMPTY : panel.stackForSlot(aimed);
             if (!stack.isEmpty()) {
                 return player != null && player.isShiftKeyDown() ? stack : new ItemStack(stack.getItem());
@@ -413,7 +413,7 @@ public class DashboardBlock extends HorizontalDirectionalBlock
             return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
         }
 
-        PanelSlot aimed = player.pick(10.0, 0, false) instanceof BlockHitResult hit && hit.getBlockPos().equals(pos)
+        QuadrantSlot aimed = player.pick(10.0, 0, false) instanceof BlockHitResult hit && hit.getBlockPos().equals(pos)
                 ? aimedPart(state, pos, panel, hit.getLocation()) : null;
         if (aimed == null) {
             dropAllParts(level, pos, panel, player);
@@ -429,7 +429,7 @@ public class DashboardBlock extends HorizontalDirectionalBlock
 
     private static void dropAllParts(Level level, BlockPos pos, PanelBlockEntity panel, Player player) {
         if (level.isClientSide) return;
-        for (PanelSlot slot : panel.slots()) {
+        for (QuadrantSlot slot : panel.slots()) {
             if (!panel.hasPart(slot)) continue;
             ItemStack stack = panel.stackForSlot(slot);
             panel.removePart(slot);

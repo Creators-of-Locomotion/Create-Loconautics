@@ -4,6 +4,7 @@ import com.lycoris.loconautics.content.combustion.SmallEngineBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.target.PanelSignals;
 import com.lycoris.loconautics.content.controls.panel.target.RedstoneTarget;
 import com.lycoris.loconautics.content.controls.panel.target.RedstoneTargets;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.transmission.TransmissionBlockEntity;
 import com.simibubi.create.content.redstone.link.RedstoneLinkBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -21,7 +22,7 @@ public interface RedstoneLinkedPart extends PanelPart {
     int signal(Level level);
 
     @Override
-    default float lightLevel(PanelBlockEntity panel, PanelSlot slot) {
+    default float lightLevel(PanelBlockEntity panel, QuadrantSlot slot) {
         return panel.outputSignal(slot, signal(panel.getLevel())) / (float) MAX_SIGNAL;
     }
 
@@ -37,7 +38,7 @@ public interface RedstoneLinkedPart extends PanelPart {
         transmission.driveSpeedFromPanel(signal);
     }
 
-    default void driveLink(PanelBlockEntity panel, PanelSlot slot, Level level, BlockPos link,
+    default void driveLink(PanelBlockEntity panel, QuadrantSlot slot, Level level, BlockPos link,
                            PanelPart unlinked, int signal) {
         SmallEngineBlockEntity engine = SmallEngineBlockEntity.resolve(level, link);
         if (engine != null) {

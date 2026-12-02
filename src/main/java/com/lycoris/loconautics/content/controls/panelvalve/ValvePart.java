@@ -11,7 +11,7 @@ import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelDriveBus;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
 import com.lycoris.loconautics.content.controls.panel.PanelPartType;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.foundation.LoconauticsLang;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import net.createmod.catnip.animation.LerpedFloat;
@@ -83,7 +83,7 @@ public record ValvePart(float degrees, @Nullable BlockPos safetyValve, int wheel
     }
 
     @Override
-    public void serverTick(PanelBlockEntity panel, PanelSlot slot) {
+    public void serverTick(PanelBlockEntity panel, QuadrantSlot slot) {
         Level level = panel.getLevel();
         if (safetyValve == null || level == null) return;
         SmallEngineBlockEntity engine = SmallEngineBlockEntity.resolve(level, safetyValve);
@@ -117,13 +117,13 @@ public record ValvePart(float degrees, @Nullable BlockPos safetyValve, int wheel
     }
 
     @Override
-    public InteractionResult use(PanelBlockEntity panel, PanelSlot slot, Player player) {
+    public InteractionResult use(PanelBlockEntity panel, QuadrantSlot slot, Player player) {
         ValveMenu.open(player, panel.getBlockPos(), slot);
         return InteractionResult.CONSUME;
     }
 
     @Override
-    public InteractionResult configure(PanelBlockEntity panel, PanelSlot slot, Player player) {
+    public InteractionResult configure(PanelBlockEntity panel, QuadrantSlot slot, Player player) {
         PanelFrequencyMenu.open(player, panel.getBlockPos(), slot);
         return InteractionResult.CONSUME;
     }

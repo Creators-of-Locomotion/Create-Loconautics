@@ -4,7 +4,7 @@ import com.lycoris.loconautics.content.controls.panel.PanelFrequencyMenu;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
 import com.lycoris.loconautics.content.controls.panel.PanelPartType;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panel.style.PanelStyles;
 import com.lycoris.loconautics.foundation.LoconauticsLang;
 import net.createmod.catnip.animation.LerpedFloat;
@@ -59,7 +59,7 @@ public class GaugeBlockEntity extends PanelBlockEntity {
         }
 
         @Override
-        public boolean bindFromHeld(PanelBlockEntity panel, PanelSlot slot, Player player) {
+        public boolean bindFromHeld(PanelBlockEntity panel, QuadrantSlot slot, Player player) {
             if (bound() || !(panel instanceof GaugeBlockEntity gaugePanel)) return false;
             ItemStack held = player.getMainHandItem();
             BlockPos target = held.getItem() instanceof GaugeBlockItem ? GaugeBlockItem.boundFirebox(held) : null;
@@ -92,7 +92,7 @@ public class GaugeBlockEntity extends PanelBlockEntity {
         }
 
         @Override
-        public InteractionResult use(PanelBlockEntity panel, PanelSlot slot, Player player) {
+        public InteractionResult use(PanelBlockEntity panel, QuadrantSlot slot, Player player) {
             return InteractionResult.PASS;
         }
 
@@ -102,7 +102,7 @@ public class GaugeBlockEntity extends PanelBlockEntity {
         }
 
         @Override
-        public InteractionResult configure(PanelBlockEntity panel, PanelSlot slot, Player player) {
+        public InteractionResult configure(PanelBlockEntity panel, QuadrantSlot slot, Player player) {
             PanelFrequencyMenu.open(player, panel.getBlockPos(), slot);
             return InteractionResult.CONSUME;
         }
@@ -113,7 +113,7 @@ public class GaugeBlockEntity extends PanelBlockEntity {
         }
 
         @Override
-        public float lightLevel(PanelBlockEntity panel, PanelSlot slot) {
+        public float lightLevel(PanelBlockEntity panel, QuadrantSlot slot) {
             return panel.animation(slot).getValue();
         }
 
@@ -143,16 +143,16 @@ public class GaugeBlockEntity extends PanelBlockEntity {
         super(type, pos, state);
     }
 
-    public LerpedFloat needle(PanelSlot slot) {
+    public LerpedFloat needle(QuadrantSlot slot) {
         return animation(slot);
     }
 
-    public boolean hasGauge(PanelSlot slot) {
+    public boolean hasGauge(QuadrantSlot slot) {
         return getGauge(slot) != null;
     }
 
     @Nullable
-    public Gauge getGauge(PanelSlot slot) {
+    public Gauge getGauge(QuadrantSlot slot) {
         return getPart(slot) instanceof Gauge gauge ? gauge : null;
     }
 
@@ -160,16 +160,16 @@ public class GaugeBlockEntity extends PanelBlockEntity {
         return partCount();
     }
 
-    public boolean addGauge(PanelSlot slot, BlockPos firebox, GaugeMetric metric) {
+    public boolean addGauge(QuadrantSlot slot, BlockPos firebox, GaugeMetric metric) {
         return putPart(slot, new Gauge(firebox, metric, metric.defaultBackground(), DEFAULT_FRONT,
                 DEFAULT_NEEDLE_COLOR, DEFAULT_OPTIONS));
     }
 
-    public boolean removeGauge(PanelSlot slot) {
+    public boolean removeGauge(QuadrantSlot slot) {
         return removePart(slot);
     }
 
-    public void configure(PanelSlot slot, GaugeMetric metric,
+    public void configure(QuadrantSlot slot, GaugeMetric metric,
                           int background, int front, int needleColor, int options) {
         Gauge gauge = getGauge(slot);
         if (gauge == null) return;
@@ -195,7 +195,7 @@ public class GaugeBlockEntity extends PanelBlockEntity {
                 ? gauge.metric() : GaugeMetric.defaultFor(live);
     }
 
-    public void openConfiguration(Player player, PanelSlot slot) {
+    public void openConfiguration(Player player, QuadrantSlot slot) {
         if (!hasGauge(slot) || level == null || level.isClientSide) return;
         PanelFrequencyMenu.open(player, worldPosition, slot);
     }

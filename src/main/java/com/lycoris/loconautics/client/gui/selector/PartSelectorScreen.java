@@ -5,7 +5,7 @@ import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelFrequencyMenu;
 import com.lycoris.loconautics.content.controls.panel.PanelPartLayout;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.network.packets.controls.selector.PanelInvertPacket;
 import com.lycoris.loconautics.content.controls.panel.style.PanelStyleSet;
 import com.simibubi.create.foundation.gui.AllIcons;
@@ -32,7 +32,7 @@ public abstract class PartSelectorScreen extends AbstractSimiContainerScreen<Pan
     }
 
     protected final BlockPos panelPos;
-    protected final PanelSlot slot;
+    protected final QuadrantSlot slot;
 
     protected SelectorLabelBar labelBar;
 
@@ -60,7 +60,7 @@ public abstract class PartSelectorScreen extends AbstractSimiContainerScreen<Pan
         super(menu, inventory, Component.translatable("gui.loconautics." + titleKey));
         this.bound = menu.part() != null;
         this.panelPos = bound ? menu.panelPos() : BlockPos.ZERO;
-        this.slot = bound ? menu.slot() : PanelSlot.values()[0];
+        this.slot = bound ? menu.slot() : QuadrantSlot.values()[0];
         this.titleKey = titleKey;
     }
 
