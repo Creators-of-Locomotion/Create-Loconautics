@@ -40,6 +40,7 @@
 - A wrench on the edge of any connected texture block cuts or rejoins that seam.
 - Boiler Bogey tooltip shows its stress formula.
 - Narrow and wide boiler bogeys fit Railways gauges, folded in the creative tab.
+- Folded creative tab slots fold in JEI too, right click a folder to open it.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.

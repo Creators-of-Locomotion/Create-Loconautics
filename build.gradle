@@ -155,6 +155,10 @@ dependencies {
     compileOnly("maven.modrinth:GWp4jCJj:5.11.7") { transitive = false }
     compileOnly("maven.modrinth:ApkoHNO9:1.1.4") { transitive = false }
     compileOnly("top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1") { transitive = false }
+    compileOnly("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
+    compileOnly("mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}")
+    compileOnly("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}")
+    localRuntime("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}")
     implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") {
         transitive = false
     }

@@ -21,6 +21,9 @@ config="loconautics.cbc.mixins.json"
 [[mixins]]
 config="loconautics.railways.mixins.json"
 
+[[mixins]]
+config="loconautics.jei.mixins.json"
+
 [[dependencies.loconautics]]
 modId="neoforge"
 type="required"

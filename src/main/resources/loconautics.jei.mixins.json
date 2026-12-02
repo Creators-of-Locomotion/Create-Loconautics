@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "package": "com.lycoris.loconautics.mixin.compat.jei",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "IngredientFilterAccessor",
+    "IngredientFilterFoldMixin",
+    "IngredientGridFoldMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

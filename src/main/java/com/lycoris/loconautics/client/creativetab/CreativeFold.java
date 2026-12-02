@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.client.creativetab;
 
 import com.lycoris.loconautics.common.experimental.ExperimentalFeature;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
@@ -16,6 +17,7 @@ import java.util.Set;
 
 public final class CreativeFold {
     private static final Set<TagKey<Item>> OPEN = new HashSet<>();
+    private static int version;
 
     private final List<Object> template = new ArrayList<>();
     private final List<FoldSlot> groups = new ArrayList<>();
@@ -111,13 +113,27 @@ public final class CreativeFold {
         return OPEN.contains(tag);
     }
 
+    public static int version() {
+        return version;
+    }
+
+    public static void drawDot(GuiGraphics graphics, int ax, int ay, boolean expanded) {
+        graphics.fill(ax + 11, ay + 11, ax + 16, ay + 16, 0xFF202020);
+        graphics.fill(ax + 12, ay + 13, ax + 15, ay + 14, 0xFFFFFFFF);
+        if (!expanded) {
+            graphics.fill(ax + 13, ay + 12, ax + 14, ay + 15, 0xFFFFFFFF);
+        }
+    }
+
     public static void toggle(TagKey<Item> tag) {
+        version++;
         if (!OPEN.remove(tag)) {
             OPEN.add(tag);
         }
     }
 
     public static void clearOpen() {
+        version++;
         OPEN.clear();
     }
 

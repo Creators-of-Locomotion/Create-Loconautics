@@ -38,6 +38,18 @@ public final class CreativeFoldLoader extends SimpleJsonResourceReloadListener {
         return folds.getOrDefault(tab, List.of());
     }
 
+    public static List<Group> allFolds() {
+        List<Group> all = new ArrayList<>();
+        for (List<Group> groups : folds.values()) {
+            for (Group group : groups) {
+                if (all.stream().noneMatch(g -> g.tag().equals(group.tag()))) {
+                    all.add(group);
+                }
+            }
+        }
+        return all;
+    }
+
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager,
                          ProfilerFiller profiler) {

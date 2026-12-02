@@ -160,7 +160,7 @@ public abstract class CreativeTabFoldMixin {
             }
             int ax = screen.getGuiLeft() + loconautics$SLOT_X + (slot % loconautics$COLS) * loconautics$SLOT_PITCH;
             int ay = screen.getGuiTop() + loconautics$SLOT_Y + (slot / loconautics$COLS) * loconautics$SLOT_PITCH;
-            loconautics$drawDot(graphics, ax, ay, e.getValue().isExpanded());
+            CreativeFold.drawDot(graphics, ax, ay, e.getValue().isExpanded());
         }
         graphics.pose().popPose();
     }
@@ -261,14 +261,5 @@ public abstract class CreativeTabFoldMixin {
         int y0 = ay + loconautics$HIT_Y0;
         return mouseX >= x0 && mouseX < x0 + loconautics$HIT_W
                 && mouseY >= y0 && mouseY < y0 + loconautics$HIT_H;
-    }
-
-    @Unique
-    private void loconautics$drawDot(GuiGraphics graphics, int ax, int ay, boolean expanded) {
-        graphics.fill(ax + 11, ay + 11, ax + 16, ay + 16, 0xFF202020);
-        graphics.fill(ax + 12, ay + 13, ax + 15, ay + 14, 0xFFFFFFFF);
-        if (!expanded) {
-            graphics.fill(ax + 13, ay + 12, ax + 14, ay + 15, 0xFFFFFFFF);
-        }
     }
 }
