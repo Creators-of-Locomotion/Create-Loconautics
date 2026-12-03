@@ -26,7 +26,7 @@ public class TurntableBearingVisual extends KineticBlockEntityVisual<TurntableBe
                 .instancer(AllInstanceTypes.ROTATING, Models.partial(LoconauticsPartialModels.TURNTABLE_COG))
                 .createInstance()
                 .rotateToFace(Direction.UP, facing.getOpposite())
-                .setup(blockEntity.getExtraKinetics())
+                .setup(blockEntity)
                 .setPosition(getVisualPosition());
 
         cogInstance.setChanged();
@@ -34,7 +34,7 @@ public class TurntableBearingVisual extends KineticBlockEntityVisual<TurntableBe
 
     @Override
     public void update(float partialTick) {
-        cogInstance.setup(blockEntity.getExtraKinetics()).setChanged();
+        cogInstance.setup(blockEntity).setChanged();
     }
 
     @Override

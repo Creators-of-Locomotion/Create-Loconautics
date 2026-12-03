@@ -3,13 +3,12 @@ package com.lycoris.loconautics.content.turntablebearing;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
-import com.simibubi.create.content.kinetics.base.IRotate;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
 import com.simibubi.create.foundation.block.IBE;
 import net.createmod.catnip.gui.ScreenOpener;
 import net.createmod.catnip.platform.CatnipServices;
 import dev.ryanhcode.sable.api.block.BlockSubLevelAssemblyListener;
-import dev.simulated_team.simulated.util.extra_kinetics.ExtraKinetics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -39,7 +38,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 public class TurntableBearingBlock extends DirectionalKineticBlock
-        implements IBE<TurntableBearingBlockEntity>, IRotate, ExtraKinetics.ExtraKineticsBlock,
+        implements IBE<TurntableBearingBlockEntity>, ICogWheel,
         BlockSubLevelAssemblyListener {
 
     public static final BooleanProperty ASSEMBLED = BooleanProperty.create("assembled");
@@ -107,8 +106,7 @@ public class TurntableBearingBlock extends DirectionalKineticBlock
 
     @Override
     public boolean hasShaftTowards(LevelReader world, BlockPos pos, BlockState state, Direction face) {
-        Direction facing = state.getValue(FACING);
-        return state.getValue(ASSEMBLED) ? face == facing.getOpposite() : face.getAxis() == facing.getAxis();
+        return false;
     }
 
     @Override
@@ -145,11 +143,6 @@ public class TurntableBearingBlock extends DirectionalKineticBlock
     @Override
     public BlockEntityType<? extends TurntableBearingBlockEntity> getBlockEntityType() {
         return LoconauticsRegistries.TURNTABLE_BEARING_BE.get();
-    }
-
-    @Override
-    public IRotate getExtraKineticsRotationConfiguration() {
-        return TurntableBearingBlockEntity.TurntableCogwheelBlockEntity.EXTRA_COGWHEEL_CONFIG;
     }
 
     @Override

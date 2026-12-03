@@ -700,7 +700,6 @@
   "loconautics.configuration.foundation.enableSableTrains": "Enable Sable Trains",
   "loconautics.configuration.train.trainMaxSpeed": "Train Max Speed (m/s)",
   "loconautics.configuration.train.trainMaxSpeed.tooltip": "Hard ceiling on any train's speed, overdrive included. -1 = only the physics safety ceiling of 200.",
-  "loconautics.extra_kinetics.turntable_cog": "Turntable Cogwheel",
   "loconautics.gui.goggles.axle_opposed": "Fighting the rest of the train",
   "loconautics.gui.goggles.axle_output": "Axle Output",
   "loconautics.gui.goggles.axle_gear": "Gear",

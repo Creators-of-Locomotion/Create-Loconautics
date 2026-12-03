@@ -34,8 +34,8 @@ public class TurntableBearingRenderer extends KineticBlockEntityRenderer<Turntab
         SuperByteBuffer cogwheel = kineticRotationTransform(
                 CachedBuffers.partialFacingVertical(LoconauticsPartialModels.TURNTABLE_COG, state,
                         facing.getOpposite()),
-                be.getExtraKinetics(), axis,
-                getAngleForBe(be.getExtraKinetics(), be.getBlockPos(), axis), light);
+                be, axis,
+                getAngleForBe(be, be.getBlockPos(), axis), light);
         cogwheel.renderInto(ms, vb);
     }
 }

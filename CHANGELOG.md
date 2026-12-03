@@ -51,6 +51,7 @@
 
 ### Removed
 - Hullsteel sockets no longer feed water to fireboxes or link to hose nozzles.
+- A shaft behind the Turntable Bearing no longer powers machines on its plate.
 
 ### Ponder
 #### Bolted Casing

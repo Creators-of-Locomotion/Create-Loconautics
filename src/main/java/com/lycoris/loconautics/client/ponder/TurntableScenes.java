@@ -2,7 +2,6 @@ package com.lycoris.loconautics.client.ponder;
 
 import com.lycoris.loconautics.common.turntable.sequence.TurntableSpeedModifier;
 import com.lycoris.loconautics.content.turntablebearing.TurntableBearingBlock;
-import com.lycoris.loconautics.content.turntablebearing.TurntableBearingBlockEntity;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
@@ -17,7 +16,6 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -778,12 +776,6 @@ public class TurntableScenes {
 
     private static void spin(CreateSceneBuilder scene, SceneBuildingUtil util, Drive drive, float rpm) {
         scene.world().setKineticSpeed(util.select().position(drive.bearing()), rpm);
-        scene.world().modifyBlockEntityNBT(util.select().position(drive.bearing()),
-                TurntableBearingBlockEntity.class, tag -> {
-                    CompoundTag cog = tag.getCompound("TurntableCog");
-                    cog.putFloat("Speed", rpm);
-                    tag.put("TurntableCog", cog);
-                });
         for (int link = 0; link < drive.chain().length; link++) {
             scene.world().setKineticSpeed(util.select().position(drive.chain()[link]), link % 2 == 0 ? -rpm : rpm);
         }

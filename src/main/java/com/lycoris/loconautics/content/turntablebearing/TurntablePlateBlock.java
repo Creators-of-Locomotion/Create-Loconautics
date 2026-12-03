@@ -32,7 +32,7 @@ public class TurntablePlateBlock extends DirectionalKineticBlock
 
     @Override
     public boolean hasShaftTowards(LevelReader world, BlockPos pos, BlockState state, Direction face) {
-        return face == state.getValue(FACING);
+        return false;
     }
 
     @Override

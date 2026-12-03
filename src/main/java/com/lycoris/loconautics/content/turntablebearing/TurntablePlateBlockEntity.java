@@ -1,7 +1,6 @@
 package com.lycoris.loconautics.content.turntablebearing;
 
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
-import com.simibubi.create.content.kinetics.base.IRotate;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.block.BlockEntitySubLevelActor;
@@ -56,28 +55,6 @@ public class TurntablePlateBlockEntity extends KineticBlockEntity implements Blo
         SubLevel subLevel = Sable.HELPER.getContaining(be);
         parent = be.getBlockPos();
         parentSubLevelId = subLevel != null ? subLevel.getUniqueId() : null;
-    }
-
-    @Override
-    public float propagateRotationTo(KineticBlockEntity target, BlockState stateFrom, BlockState stateTo,
-                                     BlockPos diff, boolean connectedViaAxes, boolean connectedViaCogs) {
-        if (parent != null && target.equals(level.getBlockEntity(parent))) {
-            return 1.0f;
-        }
-        return super.propagateRotationTo(target, stateFrom, stateTo, diff, connectedViaAxes, connectedViaCogs);
-    }
-
-    @Override
-    public boolean isCustomConnection(KineticBlockEntity other, BlockState state, BlockState otherState) {
-        return parent != null && other.equals(level.getBlockEntity(parent));
-    }
-
-    @Override
-    public List<BlockPos> addPropagationLocations(IRotate block, BlockState state, List<BlockPos> neighbours) {
-        if (parent != null) {
-            neighbours.add(parent);
-        }
-        return super.addPropagationLocations(block, state, neighbours);
     }
 
     @Override

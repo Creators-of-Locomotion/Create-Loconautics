@@ -87,7 +87,8 @@ public abstract class PanelBlock extends QuadrantBlock
     @Override
     public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player,
                                        boolean willHarvest, FluidState fluid) {
-        return !takeTargetedPartOnBreak(state, level, pos, player) && super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+        if (takeTargetedPartOnBreak(state, level, pos, player)) return false;
+        return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
     }
 
     @Override

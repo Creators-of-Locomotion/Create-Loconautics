@@ -17,7 +17,6 @@ import com.simibubi.create.content.contraptions.IDisplayAssemblyExceptions;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.base.IRotate;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
 import com.simibubi.create.content.trains.graph.TrackNodeLocation;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
@@ -39,8 +38,6 @@ import dev.ryanhcode.sable.sublevel.plot.ServerLevelPlot;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import dev.simulated_team.simulated.util.SimAssemblyHelper;
 import dev.simulated_team.simulated.util.SimLevelUtil;
-import dev.simulated_team.simulated.util.extra_kinetics.ExtraBlockPos;
-import dev.simulated_team.simulated.util.extra_kinetics.ExtraKinetics;
 import net.createmod.catnip.math.AngleHelper;
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
@@ -54,7 +51,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -66,7 +62,6 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -74,7 +69,7 @@ import java.util.UUID;
 import static com.lycoris.loconautics.foundation.LogFormat.shortId;
 
 public class TurntableBearingBlockEntity extends KineticBlockEntity
-        implements ExtraKinetics, IDisplayAssemblyExceptions, BlockEntitySubLevelActor, TurntableMotion.Host,
+        implements IDisplayAssemblyExceptions, BlockEntitySubLevelActor, TurntableMotion.Host,
                 TurntableGhosts.Source {
 
     private static final double SERVO_STIFFNESS = 1600.0;
@@ -83,8 +78,6 @@ public class TurntableBearingBlockEntity extends KineticBlockEntity
     private static final float MAX_COG_RPM = 96.0f;
     private static final float MAX_PLATE_RPM = 256.0f;
     private static final float PLATE_ANCHOR_SEPARATION_BIAS = 0.001f;
-
-    private final TurntableCogwheelBlockEntity cogwheel;
 
     public boolean assembleNextTick;
     protected AssemblyException lastException;
@@ -109,7 +102,6 @@ public class TurntableBearingBlockEntity extends KineticBlockEntity
 
     public TurntableBearingBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
         super(typeIn, pos, state);
-        cogwheel = new TurntableCogwheelBlockEntity(typeIn, pos, state, this);
     }
 
     @Override
@@ -124,7 +116,6 @@ public class TurntableBearingBlockEntity extends KineticBlockEntity
     @Override
     public void tick() {
         super.tick();
-        cogwheel.tick();
         if (level.isClientSide) {
             return;
         }
@@ -171,7 +162,7 @@ public class TurntableBearingBlockEntity extends KineticBlockEntity
         SubLevelPhysicsSystem physics = SubLevelPhysicsSystem.get(level);
         TurntableTrace.log("bearing without plate " + shortId(subLevelID) + " at " + getBlockPos().toShortString()
                 + " powered=" + turntablePowered() + " sched=" + turntableScheduleDriven() + " perTick="
-                + angularPerTick() + " cog=" + cogwheel.getSpeed() + " handle=" + (handle != null) + " target="
+                + angularPerTick() + " cog=" + getSpeed() + " handle=" + (handle != null) + " target="
                 + String.format("%.2f", motion.targetAngleDegrees()) + " alignTarget=" + (motion.alignTarget() != null)
                 + " aligned=" + motion.aligned() + " reserved=" + TurntableRegistry.reserved(subLevelID)
                 + " registered=" + (TurntableRegistry.byPlate(subLevelID) == this) + " frameLoaded="
@@ -268,7 +259,7 @@ public class TurntableBearingBlockEntity extends KineticBlockEntity
     }
 
     public float getCogSpeed() {
-        return limitCogSpeed(cogwheel.getSpeed());
+        return limitCogSpeed(getSpeed());
     }
 
     public double degreesPerTick() {
@@ -344,7 +335,7 @@ public class TurntableBearingBlockEntity extends KineticBlockEntity
 
     @Override
     public boolean turntablePowered() {
-        return isAssembled() && cogwheel.getSpeed() != 0.0f;
+        return isAssembled() && getSpeed() != 0.0f;
     }
 
     @Override
@@ -408,7 +399,7 @@ public class TurntableBearingBlockEntity extends KineticBlockEntity
     }
 
     public float plateSpeed() {
-        float cog = limitCogSpeed(cogwheel.getSpeed());
+        float cog = limitCogSpeed(getSpeed());
         if (cog == 0.0f || speedOverride == 0.0f) {
             return cog;
         }
@@ -431,14 +422,14 @@ public class TurntableBearingBlockEntity extends KineticBlockEntity
     }
 
     public void pushStress() {
-        if (level == null || level.isClientSide || !cogwheel.hasNetwork()) {
+        if (level == null || level.isClientSide || !hasNetwork()) {
             return;
         }
-        cogwheel.getOrCreateNetwork().updateStressFor(cogwheel, cogwheel.calculateStressApplied());
+        getOrCreateNetwork().updateStressFor(this, calculateStressApplied());
     }
 
     public float billedStress() {
-        return plateStressImpact(cogwheel.getTheoreticalSpeed()) * Math.abs(cogwheel.getTheoreticalSpeed());
+        return plateStressImpact(getTheoreticalSpeed()) * Math.abs(getTheoreticalSpeed());
     }
 
     float plateStressImpact(float networkSpeed) {
@@ -805,43 +796,6 @@ public class TurntableBearingBlockEntity extends KineticBlockEntity
         return triggerOption == null ? motion.trigger() : triggerOption.get();
     }
 
-    @Override
-    public @NotNull KineticBlockEntity getExtraKinetics() {
-        return cogwheel;
-    }
-
-    @Override
-    public boolean shouldConnectExtraKinetics() {
-        return false;
-    }
-
-    @Override
-    public String getExtraKineticsSaveName() {
-        return "TurntableCog";
-    }
-
-    @Override
-    public float propagateRotationTo(KineticBlockEntity target, BlockState stateFrom, BlockState stateTo,
-                                     BlockPos diff, boolean connectedViaAxes, boolean connectedViaCogs) {
-        if (getPlatePos() != null && stateTo.getBlock() instanceof TurntablePlateBlock) {
-            return 1.0f;
-        }
-        return super.propagateRotationTo(target, stateFrom, stateTo, diff, connectedViaAxes, connectedViaCogs);
-    }
-
-    @Override
-    public boolean isCustomConnection(KineticBlockEntity other, BlockState state, BlockState otherState) {
-        return getPlatePos() != null && otherState.getBlock() instanceof TurntablePlateBlock;
-    }
-
-    @Override
-    public List<BlockPos> addPropagationLocations(IRotate block, BlockState state, List<BlockPos> neighbours) {
-        if (getPlatePos() != null) {
-            neighbours.add(getPlatePos());
-        }
-        return super.addPropagationLocations(block, state, neighbours);
-    }
-
     @Nullable
     public BlockPos getPlatePos() {
         return platePos;
@@ -861,8 +815,22 @@ public class TurntableBearingBlockEntity extends KineticBlockEntity
     }
 
     @Override
+    public void onSpeedChanged(float previousSpeed) {
+        super.onSpeedChanged(previousSpeed);
+        if (speed != 0.0f && !isAssembled()) {
+            assembleNextTick = true;
+        }
+    }
+
+    @Override
     public float calculateStressApplied() {
-        return 0.0f;
+        this.lastStressApplied = plateStressImpact(getTheoreticalSpeed());
+        return this.lastStressApplied;
+    }
+
+    @Override
+    protected boolean canPropagateDiagonally(IRotate block, BlockState state) {
+        return true;
     }
 
     @Override
@@ -897,59 +865,6 @@ public class TurntableBearingBlockEntity extends KineticBlockEntity
         @Override
         public float getScale() {
             return 0.35f;
-        }
-    }
-
-    public static class TurntableCogwheelBlockEntity extends KineticBlockEntity
-            implements ExtraKinetics.ExtraKineticsBlockEntity {
-
-        public static final ICogWheel EXTRA_COGWHEEL_CONFIG = new ICogWheel() {
-            @Override
-            public boolean hasShaftTowards(LevelReader world, BlockPos pos, BlockState state, Direction face) {
-                return false;
-            }
-
-            @Override
-            public Direction.Axis getRotationAxis(BlockState state) {
-                return state.getValue(DirectionalKineticBlock.FACING).getAxis();
-            }
-        };
-
-        private final TurntableBearingBlockEntity parent;
-
-        public TurntableCogwheelBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state,
-                                              TurntableBearingBlockEntity parent) {
-            super(typeIn, new ExtraBlockPos(pos), state);
-            this.parent = parent;
-        }
-
-        @Override
-        public void onSpeedChanged(float previousSpeed) {
-            super.onSpeedChanged(previousSpeed);
-            if (speed != 0.0f && !parent.isAssembled()) {
-                parent.assembleNextTick = true;
-            }
-        }
-
-        @Override
-        public float calculateStressApplied() {
-            this.lastStressApplied = parent.plateStressImpact(getTheoreticalSpeed());
-            return this.lastStressApplied;
-        }
-
-        @Override
-        public KineticBlockEntity getParentBlockEntity() {
-            return parent;
-        }
-
-        @Override
-        protected boolean canPropagateDiagonally(IRotate block, BlockState state) {
-            return true;
-        }
-
-        @Override
-        public Component getKey() {
-            return Component.translatable("loconautics.extra_kinetics.turntable_cog");
         }
     }
 }
