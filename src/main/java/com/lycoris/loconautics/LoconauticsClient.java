@@ -16,6 +16,7 @@ import com.lycoris.loconautics.content.analogcontroller.AnalogControllerScreen;
 import com.lycoris.loconautics.content.bearingaxle.BearingAxleRenderer;
 import com.lycoris.loconautics.client.gui.selector.PanelPartScreens;
 import com.lycoris.loconautics.content.block.boltedcasing.BoltedCasingClient;
+import com.lycoris.loconautics.content.controls.panel.target.PanelSignals;
 import com.lycoris.loconautics.content.controls.panelgauge.GaugeBlock;
 import com.lycoris.loconautics.content.relocator.SableTrainRelocator;
 import com.lycoris.loconautics.content.transmission.TransmissionScreen;
@@ -748,5 +749,6 @@ public final class LoconauticsClient {
         AnalogControllerClientHandler.clear();
         CreativeFold.clearOpen();
         ConductorHats.clear();
+        PanelSignals.clearClient();
     }
 }

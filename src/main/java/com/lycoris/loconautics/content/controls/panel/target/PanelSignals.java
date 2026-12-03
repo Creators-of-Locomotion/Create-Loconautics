@@ -4,12 +4,15 @@ import com.lycoris.loconautics.LoconauticsConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
+import com.lycoris.loconautics.network.packets.controls.PanelSignalPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -20,21 +23,31 @@ public final class PanelSignals {
 
     private static final int LINGER_TICKS = 3;
 
+    private static final int RESEND_TICKS = 20;
+
+    private static final int CLIENT_LINGER_TICKS = 50;
+
     private record Key(ResourceKey<Level> dimension, long pos) {
     }
 
     private static final class Entry {
         int value;
         long tick;
+        long sent = Long.MIN_VALUE / 2;
+    }
+
+    private record ClientEntry(int value, long tick) {
     }
 
     private static final Map<Key, Entry> ENTRIES = new HashMap<>();
+
+    private static final Map<Long, ClientEntry> CLIENT = new HashMap<>();
 
     private PanelSignals() {
     }
 
     public static boolean any() {
-        return !ENTRIES.isEmpty();
+        return !ENTRIES.isEmpty() || !CLIENT.isEmpty();
     }
 
     public static void set(ServerLevel level, BlockPos target, int value) {
@@ -50,12 +63,19 @@ public final class PanelSignals {
         entry.value = value;
         entry.tick = now;
         if (before != value) notifyTarget(level, target);
+        if (before != value || now - entry.sent >= RESEND_TICKS) {
+            entry.sent = now;
+            send(level, target, value);
+        }
     }
 
     public static void release(Level level, BlockPos target) {
         if (!(level instanceof ServerLevel server)) return;
         Entry entry = ENTRIES.remove(new Key(server.dimension(), target.asLong()));
-        if (entry != null && entry.value > 0) notifyTarget(server, target);
+        if (entry != null && entry.value > 0) {
+            notifyTarget(server, target);
+            send(server, target, 0);
+        }
     }
 
     public static int at(ServerLevel level, BlockPos target) {
@@ -71,6 +91,28 @@ public final class PanelSignals {
 
     private static int live(Entry entry, long now) {
         return now - entry.tick > LINGER_TICKS ? 0 : entry.value;
+    }
+
+    public static void setClient(BlockPos target, int value, long tick) {
+        if (value == 0) {
+            CLIENT.remove(target.asLong());
+            return;
+        }
+        CLIENT.put(target.asLong(), new ClientEntry(value, tick));
+    }
+
+    public static int clientSignalFrom(Level level, BlockPos neighbor, Direction direction) {
+        ClientEntry entry = CLIENT.get(neighbor.relative(direction.getOpposite()).asLong());
+        if (entry == null || level.getGameTime() - entry.tick > CLIENT_LINGER_TICKS) return 0;
+        return entry.value;
+    }
+
+    public static void clearClient() {
+        CLIENT.clear();
+    }
+
+    private static void send(ServerLevel level, BlockPos target, int value) {
+        PacketDistributor.sendToPlayersTrackingChunk(level, new ChunkPos(target), new PanelSignalPacket(target, value));
     }
 
     private static void notifyTarget(ServerLevel level, BlockPos target) {
@@ -97,11 +139,16 @@ public final class PanelSignals {
             Entry entry = mapped.getValue();
             if (level.getGameTime() - entry.tick <= LINGER_TICKS) continue;
             it.remove();
-            if (entry.value > 0) notifyTarget(level, BlockPos.of(mapped.getKey().pos()));
+            if (entry.value > 0) {
+                BlockPos target = BlockPos.of(mapped.getKey().pos());
+                notifyTarget(level, target);
+                send(level, target, 0);
+            }
         }
     }
 
     public static void clear() {
         ENTRIES.clear();
+        CLIENT.clear();
     }
 }

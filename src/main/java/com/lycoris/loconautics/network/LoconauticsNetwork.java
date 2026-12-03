@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.network;
 
+import com.lycoris.loconautics.network.packets.controls.PanelSignalPacket;
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.network.packets.analogcontroller.AnalogControllerDismountPacket;
 import com.lycoris.loconautics.network.packets.analogcontroller.AnalogControllerInputPacket;
@@ -72,6 +73,9 @@ public final class LoconauticsNetwork {
         r.playToServer(com.lycoris.loconautics.network.packets.controls.ValveTurnPacket.TYPE,
                 com.lycoris.loconautics.network.packets.controls.ValveTurnPacket.STREAM_CODEC,
                 com.lycoris.loconautics.network.packets.controls.ValveTurnPacket::handle);
+        r.playToClient(PanelSignalPacket.TYPE,
+                PanelSignalPacket.STREAM_CODEC,
+                PanelSignalPacket::handle);
         r.playToClient(com.lycoris.loconautics.network.packets.controls.ValveOpenPacket.TYPE,
                 com.lycoris.loconautics.network.packets.controls.ValveOpenPacket.STREAM_CODEC,
                 com.lycoris.loconautics.network.packets.controls.ValveOpenPacket::handle);
