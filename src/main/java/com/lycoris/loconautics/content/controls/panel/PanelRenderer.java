@@ -1,6 +1,5 @@
 package com.lycoris.loconautics.content.controls.panel;
 
-import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panelbutton.ButtonPart;
 import com.lycoris.loconautics.content.controls.panelbutton.ButtonPartRenderer;
 import com.lycoris.loconautics.content.controls.panelgauge.GaugeBlockEntity.Gauge;
@@ -11,16 +10,14 @@ import com.lycoris.loconautics.content.controls.panelswitch.SwitchPart;
 import com.lycoris.loconautics.content.controls.panelswitch.SwitchPartRenderer;
 import com.lycoris.loconautics.content.controls.panelvalve.ValvePart;
 import com.lycoris.loconautics.content.controls.panelvalve.ValvePartRenderer;
+import com.lycoris.loconautics.content.quadrant.QuadrantFrame;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.AttachFace;
 
 public class PanelRenderer<T extends PanelBlockEntity> implements BlockEntityRenderer<T> {
 
@@ -76,15 +73,6 @@ public class PanelRenderer<T extends PanelBlockEntity> implements BlockEntityRen
     }
 
     public static void placePanel(PoseStack ms, BlockState state) {
-        AttachFace face = state.getValue(PanelBlock.FACE);
-        Direction facing = state.getValue(PanelBlock.FACING);
-
-        int x = face == AttachFace.WALL ? 90 : face == AttachFace.CEILING ? 180 : 0;
-        int yaw = ((facing.get2DDataValue() + 2) % 4) * 90 + (face == AttachFace.CEILING ? 180 : 0);
-
-        ms.translate(0.5, 0.5, 0.5);
-        ms.mulPose(Axis.YP.rotationDegrees(-Mth.wrapDegrees(yaw)));
-        ms.mulPose(Axis.XP.rotationDegrees(-x));
-        ms.translate(-0.5, -0.5, -0.5);
+        QuadrantFrame.place(ms, state);
     }
 }

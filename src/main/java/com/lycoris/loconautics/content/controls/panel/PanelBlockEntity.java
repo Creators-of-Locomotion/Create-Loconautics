@@ -1,9 +1,10 @@
 package com.lycoris.loconautics.content.controls.panel;
 
-import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.client.ClientAccess;
 import com.lycoris.loconautics.content.controls.panellever.LeverHoldInteraction;
+import com.lycoris.loconautics.content.quadrant.QuadrantBlockEntity;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.foundation.LabelText;
 import com.lycoris.loconautics.foundation.LoconauticsLang;
 import com.simibubi.create.api.contraption.transformable.TransformableBlockEntity;
@@ -11,8 +12,6 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.api.schematic.nbt.PartialSafeNBT;
 import com.simibubi.create.content.contraptions.StructureTransform;
 import com.simibubi.create.content.schematics.requirement.ItemRequirement;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.schematic.SubLevelSchematicSerializationContext;
 import net.createmod.catnip.animation.LerpedFloat;
@@ -39,7 +38,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public class PanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, PartialSafeNBT, TransformableBlockEntity {
+public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements IHaveGoggleInformation, PartialSafeNBT, TransformableBlockEntity {
 
     private static final String PARTS_TAG = "Gauges";
 
@@ -65,8 +64,6 @@ public class PanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 
     private static final long HOLD_REPEAT_TICKS = 5L;
 
-    protected final Map<QuadrantSlot, PanelPart> parts = new EnumMap<>(QuadrantSlot.class);
-
     private final Map<QuadrantSlot, LerpedFloat> animations = new EnumMap<>(QuadrantSlot.class);
 
     private final Map<QuadrantSlot, LerpedFloat> bulbs = new EnumMap<>(QuadrantSlot.class);
@@ -88,10 +85,6 @@ public class PanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 
     public PanelBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
-    }
-
-    @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
     }
 
     public void onAssembled(BlockPos shift) {
@@ -189,27 +182,6 @@ public class PanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
         });
     }
 
-    public boolean hasPart(QuadrantSlot slot) {
-        return parts.containsKey(slot);
-    }
-
-    public int partCount() {
-        return parts.size();
-    }
-
-    public boolean isFull() {
-        return parts.size() >= slots().length;
-    }
-
-    public QuadrantSlot[] slots() {
-        return QuadrantSlot.values();
-    }
-
-    @Nullable
-    public PanelPart getPart(QuadrantSlot slot) {
-        return parts.get(slot);
-    }
-
     public ItemStack stackForSlot(QuadrantSlot slot) {
         PanelPart part = parts.get(slot);
         if (part == null) return ItemStack.EMPTY;
@@ -285,58 +257,7 @@ public class PanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
         notifyUpdate();
     }
 
-    @Nullable
-    public QuadrantSlot firstFreeSlot(QuadrantSlot preferred) {
-        if (!hasPart(preferred)) return preferred;
-        for (QuadrantSlot slot : slots()) {
-            if (!hasPart(slot)) return slot;
-        }
-        return null;
-    }
-
     @Nullable private BlockPos assemblyShift;
-
-    private boolean centered;
-
-    public boolean isCentered() {
-        return centered && parts.size() == 1;
-    }
-
-    @Nullable
-    public QuadrantSlot soleSlot() {
-        return isCentered() ? parts.keySet().iterator().next() : null;
-    }
-
-    private void vacateCenter(QuadrantSlot incoming) {
-        QuadrantSlot sole = soleSlot();
-        centered = false;
-        if (sole == null || sole == QuadrantSlot.TOP_LEFT || incoming == QuadrantSlot.TOP_LEFT) return;
-        parts.put(QuadrantSlot.TOP_LEFT, parts.remove(sole));
-        LerpedFloat animation = animations.remove(sole);
-        if (animation != null) animations.put(QuadrantSlot.TOP_LEFT, animation);
-        LerpedFloat bulb = bulbs.remove(sole);
-        if (bulb != null) bulbs.put(QuadrantSlot.TOP_LEFT, bulb);
-        Component label = labels.remove(sole);
-        if (label != null) labels.put(QuadrantSlot.TOP_LEFT, label);
-        if (inverted.remove(sole)) inverted.add(QuadrantSlot.TOP_LEFT);
-        if (glassOpen.remove(sole)) glassOpen.add(QuadrantSlot.TOP_LEFT);
-        lids.remove(sole);
-        PanelLinkTransmitter transmitter = transmitters.remove(sole);
-        if (transmitter != null) transmitters.put(QuadrantSlot.TOP_LEFT, transmitter);
-    }
-
-    public boolean putPart(QuadrantSlot slot, PanelPart part, boolean center) {
-        if (hasPart(slot)) return false;
-        vacateCenter(slot);
-        if (parts.isEmpty()) centered = center;
-        parts.put(slot, part);
-        syncSlots();
-        return true;
-    }
-
-    public boolean putPart(QuadrantSlot slot, PanelPart part) {
-        return putPart(slot, part, false);
-    }
 
     public void replacePart(QuadrantSlot slot, PanelPart part) {
         if (!hasPart(slot)) return;
@@ -344,9 +265,23 @@ public class PanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
         notifyUpdate();
     }
 
-    public boolean removePart(QuadrantSlot slot) {
-        PanelPart removed = parts.remove(slot);
-        if (removed == null) return false;
+    @Override
+    protected void onSlotMoved(QuadrantSlot from, QuadrantSlot to) {
+        LerpedFloat animation = animations.remove(from);
+        if (animation != null) animations.put(to, animation);
+        LerpedFloat bulb = bulbs.remove(from);
+        if (bulb != null) bulbs.put(to, bulb);
+        Component label = labels.remove(from);
+        if (label != null) labels.put(to, label);
+        if (inverted.remove(from)) inverted.add(to);
+        if (glassOpen.remove(from)) glassOpen.add(to);
+        lids.remove(from);
+        PanelLinkTransmitter transmitter = transmitters.remove(from);
+        if (transmitter != null) transmitters.put(to, transmitter);
+    }
+
+    @Override
+    protected void onPartRemoved(QuadrantSlot slot, PanelPart removed) {
         if (level != null && !level.isClientSide) removed.onRemoved(this);
         dropTransmitter(slot);
         animations.remove(slot);
@@ -356,27 +291,12 @@ public class PanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
         glassOpen.remove(slot);
         lids.remove(slot);
         lastGlassUse.remove(slot);
-        syncSlots();
-        return true;
     }
 
     public void releaseParts() {
         if (level == null || level.isClientSide) return;
         parts.values().forEach(part -> part.onRemoved(this));
         dropAllTransmitters();
-    }
-
-    protected void syncSlots() {
-        if (level == null) return;
-        BlockState state = getBlockState();
-        for (QuadrantSlot slot : QuadrantSlot.values()) {
-            if (!state.hasProperty(slot.property())) continue;
-            state = state.setValue(slot.property(), hasPart(slot));
-        }
-        if (state != getBlockState()) {
-            level.setBlock(worldPosition, state, 3);
-        }
-        notifyUpdate();
     }
 
     @Override
