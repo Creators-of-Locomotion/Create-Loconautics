@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "loconautics:models/block/headlight/obj/big.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "0": "loconautics:block/headlight/red/big",
+    "particle": "loconautics:block/headlight/red/big"
+  }
+}

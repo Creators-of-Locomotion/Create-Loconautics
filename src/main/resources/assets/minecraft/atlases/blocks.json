@@ -64,6 +64,30 @@
     },
     {
       "type": "loconautics:palette_swap",
+      "source": "loconautics:block/headlight/red/small",
+      "from": "red",
+      "target": "loconautics:block/headlight/{color}/small"
+    },
+    {
+      "type": "loconautics:palette_swap",
+      "source": "loconautics:block/headlight/red/medium",
+      "from": "red",
+      "target": "loconautics:block/headlight/{color}/medium"
+    },
+    {
+      "type": "loconautics:palette_swap",
+      "source": "loconautics:block/headlight/red/big",
+      "from": "red",
+      "target": "loconautics:block/headlight/{color}/big"
+    },
+    {
+      "type": "loconautics:palette_swap",
+      "source": "loconautics:block/headlight/red/double",
+      "from": "red",
+      "target": "loconautics:block/headlight/{color}/double"
+    },
+    {
+      "type": "loconautics:palette_swap",
       "source": "loconautics:item/conductors_hat/red",
       "from": "red",
       "target": "loconautics:item/conductors_hat/{color}"
@@ -192,5 +216,5 @@
       "from": "red",
       "target": "loconautics:block/block/boltedcasing/{color}/opening"
     }
-  ]
+]
 }

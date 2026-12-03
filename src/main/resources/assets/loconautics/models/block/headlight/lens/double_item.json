@@ -1,0 +1,37 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    32,
+    32
+  ],
+  "textures": {
+    "0": "loconautics:block/headlight/lens/double",
+    "particle": "loconautics:block/headlight/lens/double"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        10.5,
+        0.5
+      ],
+      "to": [
+        12,
+        10.5,
+        15.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            4,
+            7.5
+          ],
+          "rotation": 180,
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}
