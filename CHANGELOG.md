@@ -42,6 +42,7 @@
 - Boiler Bogey tooltip shows its stress formula.
 - Narrow and wide boiler bogeys fit Railways gauges, folded in the creative tab.
 - Folded creative tab slots fold in JEI too, right click a folder to open it.
+- Headlight blocks come in four types and sixteen colors, lit lenses follow redstone.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.

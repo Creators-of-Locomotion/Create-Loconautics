@@ -10,6 +10,78 @@
       "path": "assets/loconautics/blockstates/{color}_dashboard.json"
     },
     {
+      "path": "assets/loconautics/blockstates/{color}_small_headlight.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/headlight/{color}/small.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/headlight/{color}/small_item.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/headlight/{color}/small_particle.json"
+    },
+    {
+      "path": "assets/loconautics/models/item/{color}_small_headlight.json"
+    },
+    {
+      "path": "data/loconautics/loot_table/blocks/{color}_small_headlight.json"
+    },
+    {
+      "path": "assets/loconautics/blockstates/{color}_medium_headlight.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/headlight/{color}/medium.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/headlight/{color}/medium_item.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/headlight/{color}/medium_particle.json"
+    },
+    {
+      "path": "assets/loconautics/models/item/{color}_medium_headlight.json"
+    },
+    {
+      "path": "data/loconautics/loot_table/blocks/{color}_medium_headlight.json"
+    },
+    {
+      "path": "assets/loconautics/blockstates/{color}_big_headlight.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/headlight/{color}/big.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/headlight/{color}/big_item.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/headlight/{color}/big_particle.json"
+    },
+    {
+      "path": "assets/loconautics/models/item/{color}_big_headlight.json"
+    },
+    {
+      "path": "data/loconautics/loot_table/blocks/{color}_big_headlight.json"
+    },
+    {
+      "path": "assets/loconautics/blockstates/{color}_double_headlight.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/headlight/{color}/double.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/headlight/{color}/double_item.json"
+    },
+    {
+      "path": "assets/loconautics/models/block/headlight/{color}/double_particle.json"
+    },
+    {
+      "path": "assets/loconautics/models/item/{color}_double_headlight.json"
+    },
+    {
+      "path": "data/loconautics/loot_table/blocks/{color}_double_headlight.json"
+    },
+    {
       "path": "assets/loconautics/blockstates/{color}_small_combustion_engine.json"
     },
     {

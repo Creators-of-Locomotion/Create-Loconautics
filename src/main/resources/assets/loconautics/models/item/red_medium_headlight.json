@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "children": {
+    "body": {
+      "parent": "loconautics:block/headlight/red/medium_item"
+    },
+    "lens": {
+      "parent": "loconautics:block/headlight/lens/medium_item"
+    }
+  },
+  "item_render_order": [
+    "body",
+    "lens"
+  ]
+}

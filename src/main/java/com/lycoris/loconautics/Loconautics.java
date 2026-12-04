@@ -45,6 +45,7 @@ import com.lycoris.loconautics.content.controls.panel.PanelDriveBus;
 import com.lycoris.loconautics.content.controls.panel.target.PanelSignals;
 import com.lycoris.loconautics.content.controls.panel.target.RedstoneTargets;
 import com.lycoris.loconautics.content.dashboard.DashboardBlocks;
+import com.lycoris.loconautics.content.headlight.HeadlightBlocks;
 import com.lycoris.loconautics.content.hatch.NozzleSockets;
 import com.lycoris.loconautics.content.hose.HoseStrandRemap;
 import com.lycoris.loconautics.content.hose.rope.HoseRopeManager;
@@ -146,6 +147,7 @@ public final class Loconautics {
         BoltedCasings.init();
         BuildingTab.init();
         DashboardBlocks.init();
+        HeadlightBlocks.init();
         BufferBlocks.init();
         NozzleSockets.init();
         SmallEngineBlocks.init();

@@ -2,6 +2,7 @@ package com.lycoris.loconautics;
 
 import com.lycoris.loconautics.client.BoilerSeamPreview;
 import com.lycoris.loconautics.client.ConductorHats;
+import com.lycoris.loconautics.client.HeadlightPartials;
 import com.lycoris.loconautics.client.LoconauticsPartialModels;
 import com.lycoris.loconautics.client.LoconauticsSpriteShifts;
 import com.lycoris.loconautics.client.StationParkingFlagClient;
@@ -102,6 +103,8 @@ import com.lycoris.loconautics.content.controls.panel.PanelRenderer;
 import com.lycoris.loconautics.content.controls.panel.visual.PanelVisual;
 import com.lycoris.loconautics.content.dashboard.DashboardBlocks;
 import com.lycoris.loconautics.content.dashboard.DashboardRenderer;
+import com.lycoris.loconautics.content.headlight.HeadlightBlocks;
+import com.lycoris.loconautics.content.headlight.HeadlightRenderer;
 import com.lycoris.loconautics.content.ghostwheel.GhostWheelBlock;
 import com.lycoris.loconautics.content.grab.GrabClientHandler;
 import com.lycoris.loconautics.content.grab.GrabCrosshair;
@@ -190,6 +193,7 @@ public final class LoconauticsClient {
     public LoconauticsClient(ModContainer container, IEventBus modBus) {
         LoconauticsPartialModels.init();
         BoilerBogeyPartials.init();
+        HeadlightPartials.init();
         container.registerConfig(ModConfig.Type.CLIENT, LoconauticsConfig.CLIENT_SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, LoconauticsConfigScreen::create);
 
@@ -524,6 +528,10 @@ public final class LoconauticsClient {
         event.registerBlockEntityRenderer(
                 DashboardBlocks.DASHBOARD_BE.get(),
                 DashboardRenderer::new
+        );
+        event.registerBlockEntityRenderer(
+                HeadlightBlocks.HEADLIGHT_BE.get(),
+                HeadlightRenderer::new
         );
         event.registerBlockEntityRenderer(
                 LoconauticsRegistries.TRANSMISSION_BE.get(),
