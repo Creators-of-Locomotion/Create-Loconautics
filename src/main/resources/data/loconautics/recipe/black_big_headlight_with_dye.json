@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AAA",
+    "ABA",
+    " D "
+  ],
+  "key": {
+    "A": {
+      "item": "loconautics:industrial_iron_sheet"
+    },
+    "B": {
+      "item": "minecraft:redstone_lamp"
+    },
+    "D": {
+      "item": "minecraft:black_dye"
+    }
+  },
+  "result": {
+    "id": "loconautics:black_big_headlight",
+    "count": 2
+  }
+}

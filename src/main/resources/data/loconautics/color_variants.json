@@ -166,6 +166,86 @@
       "path": "data/loconautics/recipe/reset_{color}_analog_controller.json"
     },
     {
+      "path": "data/loconautics/recipe/{color}_small_headlight_with_dye.json",
+      "parent": "black",
+      "colors": [
+        "white",
+        "orange",
+        "magenta",
+        "light_blue",
+        "yellow",
+        "lime",
+        "pink",
+        "gray",
+        "light_gray",
+        "cyan",
+        "purple",
+        "blue",
+        "brown",
+        "green"
+      ]
+    },
+    {
+      "path": "data/loconautics/recipe/{color}_medium_headlight_with_dye.json",
+      "parent": "black",
+      "colors": [
+        "white",
+        "orange",
+        "magenta",
+        "light_blue",
+        "yellow",
+        "lime",
+        "pink",
+        "gray",
+        "light_gray",
+        "cyan",
+        "purple",
+        "blue",
+        "brown",
+        "green"
+      ]
+    },
+    {
+      "path": "data/loconautics/recipe/{color}_big_headlight_with_dye.json",
+      "parent": "black",
+      "colors": [
+        "white",
+        "orange",
+        "magenta",
+        "light_blue",
+        "yellow",
+        "lime",
+        "pink",
+        "gray",
+        "light_gray",
+        "cyan",
+        "purple",
+        "blue",
+        "brown",
+        "green"
+      ]
+    },
+    {
+      "path": "data/loconautics/recipe/{color}_double_headlight_with_dye.json",
+      "parent": "black",
+      "colors": [
+        "white",
+        "orange",
+        "magenta",
+        "light_blue",
+        "yellow",
+        "lime",
+        "pink",
+        "gray",
+        "light_gray",
+        "cyan",
+        "purple",
+        "blue",
+        "brown",
+        "green"
+      ]
+    },
+    {
       "path": "data/loconautics/recipe/{color}_buffer_with_dye.json",
       "parent": "black",
       "colors": [
