@@ -6,6 +6,7 @@ import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.buffer.BufferBlocks;
 import com.lycoris.loconautics.content.dashboard.DashboardBlocks;
 import com.lycoris.loconautics.content.hatch.NozzleSockets;
+import com.lycoris.loconautics.content.headlight.HeadlightBlocks;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -38,6 +39,7 @@ public final class BuildingTab {
     private static void fill(CreativeModeTab.Output output) {
         colored(output, DashboardBlocks.DASHBOARD_ITEMS, DashboardBlocks.TAB_COLOR);
         colored(output, BufferBlocks.BUFFER_ITEMS, BufferBlocks.TAB_COLOR);
+        HeadlightBlocks.ITEMS.values().forEach(items -> colored(output, items, HeadlightBlocks.TAB_COLOR));
         output.accept(NozzleSockets.INDUSTRIAL_ITEM.get());
         NozzleSockets.SOCKET_ITEMS.values().forEach(item ->
                 output.accept(new ItemStack(item.get()), TabVisibility.SEARCH_TAB_ONLY));

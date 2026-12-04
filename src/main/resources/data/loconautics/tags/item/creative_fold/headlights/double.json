@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "loconautics:white_double_headlight",
+    "loconautics:light_gray_double_headlight",
+    "loconautics:gray_double_headlight",
+    "loconautics:black_double_headlight",
+    "loconautics:brown_double_headlight",
+    "loconautics:red_double_headlight",
+    "loconautics:orange_double_headlight",
+    "loconautics:yellow_double_headlight",
+    "loconautics:lime_double_headlight",
+    "loconautics:green_double_headlight",
+    "loconautics:cyan_double_headlight",
+    "loconautics:light_blue_double_headlight",
+    "loconautics:blue_double_headlight",
+    "loconautics:purple_double_headlight",
+    "loconautics:magenta_double_headlight",
+    "loconautics:pink_double_headlight"
+  ]
+}

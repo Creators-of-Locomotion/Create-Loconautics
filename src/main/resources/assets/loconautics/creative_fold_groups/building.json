@@ -24,6 +24,10 @@
         "loconautics:creative_fold/boiler_bodies/slatted"
       ]
     },
-    "loconautics:creative_fold/bolted_casings"
+    "loconautics:creative_fold/bolted_casings",
+    "loconautics:creative_fold/headlights/small",
+    "loconautics:creative_fold/headlights/medium",
+    "loconautics:creative_fold/headlights/big",
+    "loconautics:creative_fold/headlights/double"
   ]
 }

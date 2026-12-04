@@ -1,0 +1,88 @@
+{
+  "types": [
+    {
+      "name": "small",
+      "colors": {
+        "white": "loconautics:white_small_headlight",
+        "light_gray": "loconautics:light_gray_small_headlight",
+        "gray": "loconautics:gray_small_headlight",
+        "black": "loconautics:black_small_headlight",
+        "brown": "loconautics:brown_small_headlight",
+        "red": "loconautics:red_small_headlight",
+        "orange": "loconautics:orange_small_headlight",
+        "yellow": "loconautics:yellow_small_headlight",
+        "lime": "loconautics:lime_small_headlight",
+        "green": "loconautics:green_small_headlight",
+        "cyan": "loconautics:cyan_small_headlight",
+        "light_blue": "loconautics:light_blue_small_headlight",
+        "blue": "loconautics:blue_small_headlight",
+        "purple": "loconautics:purple_small_headlight",
+        "magenta": "loconautics:magenta_small_headlight",
+        "pink": "loconautics:pink_small_headlight"
+      }
+    },
+    {
+      "name": "medium",
+      "colors": {
+        "white": "loconautics:white_medium_headlight",
+        "light_gray": "loconautics:light_gray_medium_headlight",
+        "gray": "loconautics:gray_medium_headlight",
+        "black": "loconautics:black_medium_headlight",
+        "brown": "loconautics:brown_medium_headlight",
+        "red": "loconautics:red_medium_headlight",
+        "orange": "loconautics:orange_medium_headlight",
+        "yellow": "loconautics:yellow_medium_headlight",
+        "lime": "loconautics:lime_medium_headlight",
+        "green": "loconautics:green_medium_headlight",
+        "cyan": "loconautics:cyan_medium_headlight",
+        "light_blue": "loconautics:light_blue_medium_headlight",
+        "blue": "loconautics:blue_medium_headlight",
+        "purple": "loconautics:purple_medium_headlight",
+        "magenta": "loconautics:magenta_medium_headlight",
+        "pink": "loconautics:pink_medium_headlight"
+      }
+    },
+    {
+      "name": "big",
+      "colors": {
+        "white": "loconautics:white_big_headlight",
+        "light_gray": "loconautics:light_gray_big_headlight",
+        "gray": "loconautics:gray_big_headlight",
+        "black": "loconautics:black_big_headlight",
+        "brown": "loconautics:brown_big_headlight",
+        "red": "loconautics:red_big_headlight",
+        "orange": "loconautics:orange_big_headlight",
+        "yellow": "loconautics:yellow_big_headlight",
+        "lime": "loconautics:lime_big_headlight",
+        "green": "loconautics:green_big_headlight",
+        "cyan": "loconautics:cyan_big_headlight",
+        "light_blue": "loconautics:light_blue_big_headlight",
+        "blue": "loconautics:blue_big_headlight",
+        "purple": "loconautics:purple_big_headlight",
+        "magenta": "loconautics:magenta_big_headlight",
+        "pink": "loconautics:pink_big_headlight"
+      }
+    },
+    {
+      "name": "double",
+      "colors": {
+        "white": "loconautics:white_double_headlight",
+        "light_gray": "loconautics:light_gray_double_headlight",
+        "gray": "loconautics:gray_double_headlight",
+        "black": "loconautics:black_double_headlight",
+        "brown": "loconautics:brown_double_headlight",
+        "red": "loconautics:red_double_headlight",
+        "orange": "loconautics:orange_double_headlight",
+        "yellow": "loconautics:yellow_double_headlight",
+        "lime": "loconautics:lime_double_headlight",
+        "green": "loconautics:green_double_headlight",
+        "cyan": "loconautics:cyan_double_headlight",
+        "light_blue": "loconautics:light_blue_double_headlight",
+        "blue": "loconautics:blue_double_headlight",
+        "purple": "loconautics:purple_double_headlight",
+        "magenta": "loconautics:magenta_double_headlight",
+        "pink": "loconautics:pink_double_headlight"
+      }
+    }
+  ]
+}

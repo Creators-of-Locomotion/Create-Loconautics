@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "loconautics:white_big_headlight",
+    "loconautics:light_gray_big_headlight",
+    "loconautics:gray_big_headlight",
+    "loconautics:black_big_headlight",
+    "loconautics:brown_big_headlight",
+    "loconautics:red_big_headlight",
+    "loconautics:orange_big_headlight",
+    "loconautics:yellow_big_headlight",
+    "loconautics:lime_big_headlight",
+    "loconautics:green_big_headlight",
+    "loconautics:cyan_big_headlight",
+    "loconautics:light_blue_big_headlight",
+    "loconautics:blue_big_headlight",
+    "loconautics:purple_big_headlight",
+    "loconautics:magenta_big_headlight",
+    "loconautics:pink_big_headlight"
+  ]
+}
