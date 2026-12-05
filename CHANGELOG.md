@@ -44,6 +44,7 @@
 - Folded creative tab slots fold in JEI too, right click a folder to open it.
 - Headlight blocks come in four types and sixteen colors, lit lenses follow redstone.
 - Headlights cast light beams with glare, haze and optional shadows.
+- A Vanilla Light setting swaps headlight beams for plain Minecraft light.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.

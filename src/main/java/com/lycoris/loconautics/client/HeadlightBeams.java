@@ -44,6 +44,7 @@ public final class HeadlightBeams implements BeamSource {
 
     @Override
     public void submit(float partialTick, Vec3 camera) {
+        if (HeadlightVanillaLight.enabled()) return;
         for (HeadlightBlockEntity light : HeadlightTracker.all()) {
             Level level = light.getLevel();
             if (light.isRemoved()) {

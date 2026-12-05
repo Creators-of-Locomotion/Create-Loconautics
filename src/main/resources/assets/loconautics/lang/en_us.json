@@ -1205,6 +1205,8 @@
   "loconautics.configuration.headlights": "Headlights",
   "loconautics.configuration.headlights.beams": "Light Beams",
   "loconautics.configuration.headlights.beams.tooltip": "Draws the light beams of headlights.",
+  "loconautics.configuration.headlights.vanillaLight": "Vanilla Light",
+  "loconautics.configuration.headlights.vanillaLight.tooltip": "Swaps the beams for plain Minecraft light from 0 to 15, set by the redstone signal. No shaders.",
   "loconautics.configuration.headlights.maxBeams": "Max Beams",
   "loconautics.configuration.headlights.maxBeams.tooltip": "Most beams drawn at once, the nearest ones win. Lower is faster.",
   "loconautics.configuration.headlights.quality": "Beam Quality",

@@ -109,6 +109,7 @@ public final class LoconauticsConfig {
     public static ModConfigSpec.EnumValue<TemperatureUnit> TEMPERATURE_UNIT;
     public static ModConfigSpec.DoubleValue DIAL_WOBBLE_DEGREES;
     public static ModConfigSpec.BooleanValue HEADLIGHT_BEAMS;
+    public static ModConfigSpec.BooleanValue HEADLIGHT_VANILLA_LIGHT;
     public static ModConfigSpec.IntValue HEADLIGHT_MAX_BEAMS;
     public static ModConfigSpec.EnumValue<BeamQuality> HEADLIGHT_QUALITY;
     public static ModConfigSpec.BooleanValue HEADLIGHT_GROUND_LIGHTS;
@@ -589,6 +590,11 @@ public final class LoconauticsConfig {
                 .comment("Draws the light beams of headlights.")
                 .translation(TRANSLATION_PREFIX + "headlights.beams")
                 .define("beams", true);
+
+        HEADLIGHT_VANILLA_LIGHT = BUILDER
+                .comment("Swaps the beams for plain Minecraft light from 0 to 15, set by the redstone signal. No shaders.")
+                .translation(TRANSLATION_PREFIX + "headlights.vanillaLight")
+                .define("vanillaLight", false);
 
         HEADLIGHT_MAX_BEAMS = BUILDER
                 .comment("Most beams drawn at once, the nearest ones win. Lower is faster.")

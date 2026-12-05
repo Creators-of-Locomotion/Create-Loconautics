@@ -9,6 +9,7 @@ import com.lycoris.loconautics.client.StationParkingFlagClient;
 import com.lycoris.loconautics.client.gui.LoconauticsConfigScreen;
 import com.lycoris.loconautics.client.light.BeamRenderer;
 import com.lycoris.loconautics.client.HeadlightBeams;
+import com.lycoris.loconautics.client.HeadlightVanillaLight;
 import com.lycoris.loconautics.content.headlight.HeadlightTracker;
 import com.lycoris.loconautics.client.ponder.LoconauticsPonderPlugin;
 import com.lycoris.loconautics.compat.Mods;
@@ -632,6 +633,7 @@ public final class LoconauticsClient {
         GrabHandRenderer.tick();
         DebugLinesClient.tick();
         ScrollMenuHandler.tick();
+        HeadlightVanillaLight.tick();
     }
 
     private void onUseItem(InputEvent.InteractionKeyMappingTriggered event) {

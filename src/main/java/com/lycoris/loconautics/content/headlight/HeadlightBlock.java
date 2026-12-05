@@ -18,6 +18,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.world.AuxiliaryLightManager;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -86,6 +87,17 @@ public class HeadlightBlock extends QuadrantBlock implements IBE<HeadlightBlockE
         light.setLens(key, dye.getDyeColor());
         if (!player.isCreative()) stack.shrink(1);
         return ItemInteractionResult.CONSUME;
+    }
+
+    @Override
+    public boolean hasDynamicLightEmission(BlockState state) {
+        return true;
+    }
+
+    @Override
+    public int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) {
+        AuxiliaryLightManager lights = level.getAuxLightManager(pos);
+        return lights == null ? 0 : lights.getLightAt(pos);
     }
 
     @Override
