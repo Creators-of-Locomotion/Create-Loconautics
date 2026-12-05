@@ -29,6 +29,7 @@
 - Blocks linked to a panel show their power on every player screen.
 - Trains you leave unsteered no longer turn off on their own at switches.
 - Panel parts no longer load far chunks to reach a block they are bound to.
+- A ctrl picked panel part can be bound to a new block or unbound again.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.

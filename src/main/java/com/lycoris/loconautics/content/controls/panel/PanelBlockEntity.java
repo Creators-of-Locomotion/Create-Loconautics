@@ -452,6 +452,13 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
         PanelPartType type = PanelPartType.byName(entry.getString(TYPE_KEY));
         LoconauticsConstants.LOGGER.info("[panelpick] types picked={} current={}", type, current == null ? null : current.type());
         if (current == null || type != current.type()) return;
+        CompoundTag bound = new CompoundTag();
+        current.write(bound);
+        for (String key : TARGET_KEYS) {
+            entry.remove(key);
+            entry.remove(key + OFFSET_SUFFIX);
+            if (bound.contains(key)) entry.putLong(key, bound.getLong(key));
+        }
         PanelPart part = type.read(entry);
         if (part != null) replacePart(target, part);
         setInverted(target, picked.getCompound(INVERTED_TAG).getBoolean(source));
