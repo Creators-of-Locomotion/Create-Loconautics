@@ -74,6 +74,12 @@ public record ValvePart(float degrees, @Nullable BlockPos safetyValve, int wheel
     }
 
     @Override
+    @Nullable
+    public BlockPos target() {
+        return safetyValve;
+    }
+
+    @Override
     public ItemStack asStack() {
         ItemStack stack = new ItemStack(BoilerBlocks.VALVE_ITEM.get());
         if (safetyValve != null) {

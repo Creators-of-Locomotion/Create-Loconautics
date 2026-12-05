@@ -22,6 +22,12 @@ public interface RedstoneLinkedPart extends PanelPart {
     int signal(Level level);
 
     @Override
+    @Nullable
+    default BlockPos target() {
+        return link();
+    }
+
+    @Override
     default float lightLevel(PanelBlockEntity panel, QuadrantSlot slot) {
         return panel.outputSignal(slot, signal(panel.getLevel())) / (float) MAX_SIGNAL;
     }

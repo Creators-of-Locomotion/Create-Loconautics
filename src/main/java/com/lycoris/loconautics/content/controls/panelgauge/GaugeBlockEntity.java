@@ -36,6 +36,12 @@ public class GaugeBlockEntity extends PanelBlockEntity {
             return !UNBOUND.equals(firebox);
         }
 
+        @Override
+        @Nullable
+        public BlockPos target() {
+            return bound() ? firebox : null;
+        }
+
         public GaugeNeedle needle() {
             return GaugeNeedle.forBackground(background);
         }

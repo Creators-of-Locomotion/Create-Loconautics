@@ -7,6 +7,7 @@ import com.lycoris.loconautics.content.quadrant.QuadrantBlockEntity;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.foundation.LabelText;
 import com.lycoris.loconautics.foundation.LoconauticsLang;
+import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import com.simibubi.create.api.contraption.transformable.TransformableBlockEntity;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.api.schematic.nbt.PartialSafeNBT;
@@ -20,6 +21,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -186,6 +188,12 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
         PanelPart part = parts.get(slot);
         if (part == null) return ItemStack.EMPTY;
         ItemStack stack = part.asStack();
+        BlockPos target = part.target();
+        if (target != null && level != null && level.isLoaded(target)) {
+            stack.set(LoconauticsRegistries.BOUND_BLOCK.get(),
+                    BuiltInRegistries.BLOCK.getKey(level.getBlockState(target).getBlock()));
+            stack.set(LoconauticsRegistries.BOUND_DIMENSION.get(), level.dimension());
+        }
         Component label = labels.get(slot);
         if (label != null) stack.set(DataComponents.CUSTOM_NAME, label);
         return stack;

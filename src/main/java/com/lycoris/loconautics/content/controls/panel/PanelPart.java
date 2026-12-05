@@ -32,6 +32,11 @@ public interface PanelPart {
     float animationTarget(PanelBlockEntity panel);
 
     @Nullable
+    default BlockPos target() {
+        return null;
+    }
+
+    @Nullable
     default PanelGlass glass() {
         return null;
     }
