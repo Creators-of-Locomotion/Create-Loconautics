@@ -85,7 +85,7 @@ public record ValvePart(float degrees, @Nullable BlockPos safetyValve, int wheel
     @Override
     public void serverTick(PanelBlockEntity panel, QuadrantSlot slot) {
         Level level = panel.getLevel();
-        if (safetyValve == null || level == null) return;
+        if (safetyValve == null || level == null || !level.isLoaded(safetyValve)) return;
         SmallEngineBlockEntity engine = SmallEngineBlockEntity.resolve(level, safetyValve);
         if (engine != null) {
             int step = Math.round(fraction() * SmallEngineTuning.SLOWEST_SIGNAL);
@@ -101,7 +101,7 @@ public record ValvePart(float degrees, @Nullable BlockPos safetyValve, int wheel
             valve.setOpening(PanelDriveBus.report(level, safetyValve, fraction()));
         } else if (level.getBlockEntity(safetyValve) instanceof SteamTakeoffBlockEntity takeoff) {
             takeoff.setRegulator(PanelDriveBus.report(level, safetyValve, fraction()));
-        } else if (level.isLoaded(safetyValve)) {
+        } else {
             PanelDriveBus.release(level, safetyValve);
             panel.replacePart(slot, new ValvePart(degrees, null, wheelColor));
         }
@@ -112,6 +112,7 @@ public record ValvePart(float degrees, @Nullable BlockPos safetyValve, int wheel
         Level level = panel.getLevel();
         if (safetyValve == null || level == null) return;
         PanelDriveBus.release(level, safetyValve);
+        if (!level.isLoaded(safetyValve)) return;
         if (level.getBlockEntity(safetyValve) instanceof SafetyValveBlockEntity valve) valve.setOpening(0f);
         if (level.getBlockEntity(safetyValve) instanceof SteamTakeoffBlockEntity takeoff) takeoff.setRegulator(1f);
     }

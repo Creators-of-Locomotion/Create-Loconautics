@@ -40,16 +40,17 @@ public interface RedstoneLinkedPart extends PanelPart {
 
     default void driveLink(PanelBlockEntity panel, QuadrantSlot slot, Level level, BlockPos link,
                            PanelPart unlinked, int signal) {
+        if (!level.isLoaded(link)) return;
         SmallEngineBlockEntity engine = SmallEngineBlockEntity.resolve(level, link);
         if (engine != null) {
             engine.driveFromPanel(panel.outputSignal(slot, engineSignal(signal)));
             return;
         }
-        if (level.isLoaded(link) && level.getBlockEntity(link) instanceof TransmissionBlockEntity transmission) {
+        if (level.getBlockEntity(link) instanceof TransmissionBlockEntity transmission) {
             driveTransmission(transmission, panel.outputSignal(slot, signal));
             return;
         }
-        RedstoneTarget target = level.isLoaded(link) ? RedstoneTargets.of(level.getBlockState(link)) : null;
+        RedstoneTarget target = RedstoneTargets.of(level.getBlockState(link));
         if (target != null && level instanceof ServerLevel server) {
             int driven = Math.round(PanelDriveBus.report(level, link, panel.outputSignal(slot, signal)));
             PanelSignals.set(server, link, target.level(driven));
@@ -75,6 +76,7 @@ public interface RedstoneLinkedPart extends PanelPart {
         if (link == null || level == null) return;
         PanelDriveBus.release(level, link);
         PanelSignals.release(level, link);
+        if (!level.isLoaded(link)) return;
         if (level.getBlockEntity(link) instanceof RedstoneLinkBlockEntity receiver) receiver.setSignal(0);
         PanelLink.set(level, link, false);
     }

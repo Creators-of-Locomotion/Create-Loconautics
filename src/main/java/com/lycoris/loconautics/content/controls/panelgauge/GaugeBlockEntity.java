@@ -207,7 +207,7 @@ public class GaugeBlockEntity extends PanelBlockEntity {
 
     @Nullable
     static BlockEntity sourceOf(PanelBlockEntity panel, @Nullable Gauge gauge) {
-        if (panel.getLevel() == null || gauge == null) return null;
+        if (panel.getLevel() == null || gauge == null || !panel.getLevel().isLoaded(gauge.firebox())) return null;
         BlockEntity source = panel.getLevel().getBlockEntity(gauge.firebox());
         if (source == null && gauge.metric().group() == GaugeMetric.Group.SMALL_ENGINE) {
             return SmallEngineBlockEntity.resolve(panel.getLevel(), gauge.firebox());
