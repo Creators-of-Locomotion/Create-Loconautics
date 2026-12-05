@@ -11,6 +11,8 @@ public final class LoconauticsConfig {
 
     public enum TemperatureUnit { CELSIUS, FAHRENHEIT, KELVIN }
 
+    public enum BeamQuality { LOW, MEDIUM, HIGH }
+
     public static ModConfigSpec.BooleanValue ENABLE_SABLE_TRAINS;
     public static ModConfigSpec.BooleanValue ENABLE_CREATE_TRAINS;
     public static ModConfigSpec.DoubleValue BEARING_AXLE_MAX_SPEED;
@@ -106,6 +108,15 @@ public final class LoconauticsConfig {
     public static ModConfigSpec.IntValue SMOKESTACK_TARGET_FPS;
     public static ModConfigSpec.EnumValue<TemperatureUnit> TEMPERATURE_UNIT;
     public static ModConfigSpec.DoubleValue DIAL_WOBBLE_DEGREES;
+    public static ModConfigSpec.BooleanValue HEADLIGHT_BEAMS;
+    public static ModConfigSpec.IntValue HEADLIGHT_MAX_BEAMS;
+    public static ModConfigSpec.EnumValue<BeamQuality> HEADLIGHT_QUALITY;
+    public static ModConfigSpec.BooleanValue HEADLIGHT_GROUND_LIGHTS;
+    public static ModConfigSpec.BooleanValue HEADLIGHT_SHADOWS;
+    public static ModConfigSpec.IntValue HEADLIGHT_MAX_DISTANCE;
+    public static ModConfigSpec.BooleanValue HEADLIGHT_GLARE;
+    public static ModConfigSpec.DoubleValue HEADLIGHT_GLARE_SIZE;
+    public static ModConfigSpec.DoubleValue HEADLIGHT_BEAM_NOISE;
     public static final ModConfigSpec SERVER_SPEC;
     public static final ModConfigSpec CLIENT_SPEC;
 
@@ -569,6 +580,55 @@ public final class LoconauticsConfig {
         DIAL_WOBBLE_DEGREES = BUILDER
                 .translation(TRANSLATION_PREFIX + "gauges.dialWobbleDegrees")
                 .defineInRange("dialWobbleDegrees", 1.2, 0.0, 20.0);
+
+        BUILDER.pop();
+
+        BUILDER.translation(TRANSLATION_PREFIX + "headlights").push("headlights");
+
+        HEADLIGHT_BEAMS = BUILDER
+                .comment("Draws the light beams of headlights.")
+                .translation(TRANSLATION_PREFIX + "headlights.beams")
+                .define("beams", true);
+
+        HEADLIGHT_MAX_BEAMS = BUILDER
+                .comment("Most beams drawn at once, the nearest ones win. Lower is faster.")
+                .translation(TRANSLATION_PREFIX + "headlights.maxBeams")
+                .defineInRange("maxBeams", 16, 1, 32);
+
+        HEADLIGHT_QUALITY = BUILDER
+                .comment("Beam quality. HIGH draws the lit spot at full resolution and the haze at half, MEDIUM draws both at half, LOW at quarter with the fewest samples.")
+                .translation(TRANSLATION_PREFIX + "headlights.quality")
+                .defineEnum("quality", BeamQuality.MEDIUM);
+
+        HEADLIGHT_GROUND_LIGHTS = BUILDER
+                .comment("Lights the ground under a beam with a real light. Has no effect while Iris is installed.")
+                .translation(TRANSLATION_PREFIX + "headlights.groundLights")
+                .define("groundLights", true);
+
+        HEADLIGHT_SHADOWS = BUILDER
+                .comment("Lets blocks and trains cast shadows in the lit spot of a beam. Costs some fps.")
+                .translation(TRANSLATION_PREFIX + "headlights.shadows")
+                .define("shadows", false);
+
+        HEADLIGHT_MAX_DISTANCE = BUILDER
+                .comment("A beam farther from the camera than this many blocks plus its own length is not drawn.")
+                .translation(TRANSLATION_PREFIX + "headlights.maxDistance")
+                .defineInRange("maxDistance", 96, 16, 256);
+
+        HEADLIGHT_GLARE = BUILDER
+                .comment("Draws a glare with a soft glow and a colored ring when you look into a headlight.")
+                .translation(TRANSLATION_PREFIX + "headlights.glare")
+                .define("glare", true);
+
+        HEADLIGHT_GLARE_SIZE = BUILDER
+                .comment("Size of the headlight glare. 0 hides it, 2 is twice as big.")
+                .translation(TRANSLATION_PREFIX + "headlights.glareSize")
+                .defineInRange("glareSize", 1.0, 0.0, 2.0);
+
+        HEADLIGHT_BEAM_NOISE = BUILDER
+                .comment("How much drifting haze, uneven edges and soft flicker the beams and glare get. 0 turns it off.")
+                .translation(TRANSLATION_PREFIX + "headlights.beamNoise")
+                .defineInRange("beamNoise", 0.5, 0.0, 1.0);
 
         BUILDER.pop();
     }
