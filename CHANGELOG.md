@@ -27,6 +27,7 @@
 - Wagons no longer creep into a stopped locomotive at a station after a reload.
 - The locomotive gauge fuel time counts every fuel item left in the portable engine.
 - Blocks linked to a panel show their power on every player screen.
+- Trains you leave unsteered no longer turn off on their own at switches.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.
