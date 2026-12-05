@@ -7,6 +7,9 @@ import com.lycoris.loconautics.client.LoconauticsPartialModels;
 import com.lycoris.loconautics.client.LoconauticsSpriteShifts;
 import com.lycoris.loconautics.client.StationParkingFlagClient;
 import com.lycoris.loconautics.client.gui.LoconauticsConfigScreen;
+import com.lycoris.loconautics.client.light.BeamRenderer;
+import com.lycoris.loconautics.client.HeadlightBeams;
+import com.lycoris.loconautics.content.headlight.HeadlightTracker;
 import com.lycoris.loconautics.client.ponder.LoconauticsPonderPlugin;
 import com.lycoris.loconautics.compat.Mods;
 import com.lycoris.loconautics.config.LoconauticsConfig;
@@ -225,6 +228,8 @@ public final class LoconauticsClient {
         NeoForge.EVENT_BUS.addListener(this::onUseItem);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, BoilerStatsTooltip::onTooltip);
         NeoForge.EVENT_BUS.addListener(this::onRenderLevelStage);
+        NeoForge.EVENT_BUS.addListener(BeamRenderer::onRenderLevelStage);
+        BeamRenderer.register(HeadlightBeams.INSTANCE);
         NeoForge.EVENT_BUS.addListener(this::onRenderGuiLayer);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, this::onCalculatePlayerTurn);
         NeoForge.EVENT_BUS.addListener(CreateConfigRedirect::onScreenInit);
@@ -757,6 +762,8 @@ public final class LoconauticsClient {
         AnalogControllerClientHandler.clear();
         CreativeFold.clearOpen();
         ConductorHats.clear();
+        BeamRenderer.clear();
+        HeadlightTracker.clear();
         PanelSignals.clearClient();
     }
 }

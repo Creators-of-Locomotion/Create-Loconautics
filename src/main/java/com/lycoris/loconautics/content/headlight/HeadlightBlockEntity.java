@@ -26,6 +26,14 @@ public class HeadlightBlockEntity extends QuadrantBlockEntity<HeadlightPart> {
         super(type, pos, state);
     }
 
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null && level.isClientSide()) {
+            HeadlightTracker.add(this);
+        }
+    }
+
     public HeadlightType type() {
         return ((HeadlightBlock) getBlockState().getBlock()).type();
     }
