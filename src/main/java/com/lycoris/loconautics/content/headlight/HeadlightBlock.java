@@ -90,6 +90,11 @@ public class HeadlightBlock extends QuadrantBlock implements IBE<HeadlightBlockE
     }
 
     @Override
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        return true;
+    }
+
+    @Override
     public boolean hasDynamicLightEmission(BlockState state) {
         return true;
     }
