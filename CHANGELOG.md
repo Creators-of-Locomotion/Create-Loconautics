@@ -50,6 +50,7 @@
 - Headlights cast light beams with glare, haze and optional shadows.
 - A Vanilla Light setting swaps headlight beams for plain Minecraft light.
 - Hold Ctrl over a headlight item to open its settings.
+- Bound panel parts show a cube on their block when held or toggled in their screen.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.

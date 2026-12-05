@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.client.gui.selector;
 
+import com.lycoris.loconautics.client.PanelBindOutline;
 import com.lycoris.loconautics.client.gui.gauge.GaugePartColumn;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
@@ -120,6 +121,10 @@ public abstract class PartSelectorScreen extends AbstractSimiContainerScreen<Pan
         return SelectorPanel.OPTION_X;
     }
 
+    protected int locateX() {
+        return SelectorPanel.CONFIRM_X - 28;
+    }
+
     protected boolean hasMetricBar() {
         return false;
     }
@@ -155,6 +160,16 @@ public abstract class PartSelectorScreen extends AbstractSimiContainerScreen<Pan
         confirm.withCallback(this::onClose);
         confirm.setToolTip(Component.translatable("gui.loconautics." + titleKey + ".done"));
         addRenderableWidget(confirm);
+
+        BlockPos target = menu.part() == null ? null : menu.part().target();
+        if (target != null) {
+            IconButton locate = new SelectorSpriteButton(guiLeft + locateX(), guiTop + SelectorPanel.CONFIRM_Y,
+                    AllIcons.I_TARGET);
+            locate.green = PanelBindOutline.isShown(target);
+            locate.withCallback(() -> locate.green = PanelBindOutline.toggle(target));
+            locate.setToolTip(Component.translatable("gui.loconautics.selector.show_target"));
+            addRenderableWidget(locate);
+        }
 
         PanelStyleSet set = styleSet();
         if (set != null) {
@@ -235,7 +250,7 @@ public abstract class PartSelectorScreen extends AbstractSimiContainerScreen<Pan
                 Component.translatable("gui.loconautics.selector.invert"),
                 Component.translatable(inverted
                                 ? "gui.loconautics.selector.invert.on" : "gui.loconautics.selector.invert.off")
-                        .withStyle(inverted ? net.minecraft.ChatFormatting.GREEN : net.minecraft.ChatFormatting.GRAY)),
+                        .withStyle(inverted ? ChatFormatting.GREEN : ChatFormatting.GRAY)),
                 mouseX, mouseY);
     }
 

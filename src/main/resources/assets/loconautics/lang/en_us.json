@@ -492,6 +492,7 @@
   "loconautics.tooltip.boiler_stats.capacity": "Boiler Capacity: %1$s %2$s",
   "loconautics.tooltip.boiler_stats.heat": "Firebox Heat: %1$s",
   "gui.loconautics.selector.invert": "Invert signal",
+  "gui.loconautics.selector.show_target": "Show bound block",
   "gui.loconautics.selector.invert.on": "Inverted, on sends off and off sends on",
   "gui.loconautics.selector.invert.off": "Normal",
   "gui.loconautics.selector.label": "Label",

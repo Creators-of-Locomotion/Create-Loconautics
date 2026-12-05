@@ -140,6 +140,11 @@ public class GaugeSelectorScreen extends PartSelectorScreen {
     }
 
     @Override
+    protected int locateX() {
+        return SelectorPanel.CONFIRM_X - 28 - SelectorPanel.OPTION_STEP;
+    }
+
+    @Override
     protected int initialOptions() {
         return initialOptions;
     }

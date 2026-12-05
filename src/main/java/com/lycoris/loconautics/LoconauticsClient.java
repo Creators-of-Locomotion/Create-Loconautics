@@ -1,6 +1,7 @@
 package com.lycoris.loconautics;
 
 import com.lycoris.loconautics.client.BoilerSeamPreview;
+import com.lycoris.loconautics.client.PanelBindOutline;
 import com.lycoris.loconautics.client.ConductorHats;
 import com.lycoris.loconautics.client.HeadlightPartials;
 import com.lycoris.loconautics.client.LoconauticsPartialModels;
@@ -629,6 +630,7 @@ public final class LoconauticsClient {
         StationParkingFlagClient.tick();
         HoseInteractionHandler.tickPreview();
         BoilerSeamPreview.tick();
+        PanelBindOutline.tick();
         SteelCablePreview.tickPreview();
         SteelCableHover.tick();
         GrabClientHandler.tick();
