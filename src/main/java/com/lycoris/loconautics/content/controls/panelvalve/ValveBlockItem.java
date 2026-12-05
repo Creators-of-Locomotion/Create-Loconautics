@@ -51,7 +51,7 @@ public class ValveBlockItem extends PanelBlockItem {
                 || state.getBlock() instanceof SmallEngineBlock) {
             if (!level.isClientSide) {
                 context.getItemInHand().set(LoconauticsRegistries.VALVE_TARGET.get(), pos);
-                announceBound(context.getItemInHand(), context.getPlayer(), state);
+                announceBound(context.getItemInHand(), context.getPlayer(), level, state);
             }
             return InteractionResult.SUCCESS;
         }
@@ -73,7 +73,7 @@ public class ValveBlockItem extends PanelBlockItem {
 
     @Override
     @Nullable
-    protected BlockPos boundTarget(ItemStack stack) {
+    public BlockPos boundTarget(ItemStack stack) {
         return boundValve(stack);
     }
 

@@ -470,6 +470,7 @@
   "gui.loconautics.bind_frequency.speed": "Speed",
   "gui.loconautics.bound_message": "Bound to %s ✔",
   "gui.loconautics.bound_to": "Bound to %s",
+  "gui.loconautics.bound_too_far": "The bound block is too far from here",
   "gui.loconautics.button.cleared": "Button unbound",
   "gui.loconautics.button.not_receiver": "That Redstone Link is a transmitter, toggle it to receiver",
   "gui.loconautics.button_selector": "Button Appearance",

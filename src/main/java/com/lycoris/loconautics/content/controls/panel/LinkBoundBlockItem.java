@@ -55,7 +55,7 @@ public abstract class LinkBoundBlockItem extends PanelBlockItem {
         if (state.getBlock() instanceof SmallEngineBlock || state.getBlock() instanceof TransmissionBlock
                 || RedstoneTargets.of(state) != null) {
             if (!level.isClientSide) {
-                bind(context.getItemInHand(), player, state, pos);
+                bind(context.getItemInHand(), player, level, state, pos);
             }
             return InteractionResult.SUCCESS;
         }
@@ -65,7 +65,7 @@ public abstract class LinkBoundBlockItem extends PanelBlockItem {
         boolean receiver = state.getValue(RedstoneLinkBlock.RECEIVER);
         if (!level.isClientSide) {
             if (receiver) {
-                bind(context.getItemInHand(), player, state, pos);
+                bind(context.getItemInHand(), player, level, state, pos);
             } else if (player != null) {
                 player.displayClientMessage(Component.translatable(langPrefix() + ".not_receiver"), true);
             }
@@ -73,14 +73,14 @@ public abstract class LinkBoundBlockItem extends PanelBlockItem {
         return InteractionResult.SUCCESS;
     }
 
-    private void bind(ItemStack stack, @Nullable Player player, BlockState state, BlockPos pos) {
+    private void bind(ItemStack stack, @Nullable Player player, Level level, BlockState state, BlockPos pos) {
         stack.set(targetComponent(), pos);
-        announceBound(stack, player, state);
+        announceBound(stack, player, level, state);
     }
 
     @Override
     @Nullable
-    protected BlockPos boundTarget(ItemStack stack) {
+    public BlockPos boundTarget(ItemStack stack) {
         return boundLink(stack);
     }
 
