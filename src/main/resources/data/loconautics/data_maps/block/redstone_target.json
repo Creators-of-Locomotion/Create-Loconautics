@@ -3,6 +3,9 @@
     "#loconautics:boiler_firebox": {
       "kind": "analog"
     },
+    "#loconautics:headlights": {
+      "kind": "analog"
+    },
     "loconautics:smart_safety_valve": {
       "kind": "binary"
     },
