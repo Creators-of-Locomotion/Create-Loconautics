@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.client;
 
+import net.minecraft.world.phys.AABB;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.ryanhcode.sable.Sable;
@@ -11,7 +12,6 @@ import net.createmod.catnip.render.SuperRenderTypeBuffer;
 import net.createmod.catnip.theme.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
 
@@ -36,9 +36,9 @@ final class PanelLinkOutline extends Outline {
 
     private Vec3 from = Vec3.ZERO;
 
-    private List<BlockPos> targets = List.of();
+    private List<AABB> targets = List.of();
 
-    void set(Vec3 start, List<BlockPos> ends) {
+    void set(Vec3 start, List<AABB> ends) {
         from = start;
         targets = ends;
     }
@@ -56,8 +56,8 @@ final class PanelLinkOutline extends Outline {
         params.colored(pulse());
         params.loadColor(colorTemp);
         Vec3 start = inWorld(level, from, partialTick);
-        for (BlockPos target : targets) {
-            drawLink(poseStack, consumer, camera, start, inWorld(level, Vec3.atCenterOf(target), partialTick));
+        for (AABB target : targets) {
+            drawLink(poseStack, consumer, camera, start, inWorld(level, target.getCenter(), partialTick), target);
         }
     }
 
@@ -67,13 +67,15 @@ final class PanelLinkOutline extends Outline {
         return new Vec3(world.x, world.y, world.z);
     }
 
-    private void drawLink(PoseStack poseStack, VertexConsumer consumer, Vec3 camera, Vec3 start, Vec3 center) {
+    private void drawLink(PoseStack poseStack, VertexConsumer consumer, Vec3 camera, Vec3 start, Vec3 center,
+                          AABB target) {
         Vec3 span = center.subtract(start);
         double distance = span.length();
         if (distance < 0.01) return;
         Vec3 way = span.scale(1 / distance);
-        // stops at the face of the bound block, a tip at its center would be buried
-        double face = 0.5 / Math.max(Math.abs(way.x), Math.max(Math.abs(way.y), Math.abs(way.z)));
+        // stops at the face of the bound box, a tip at its center would be buried
+        double face = Math.min(target.getXsize() / 2 / Math.abs(way.x),
+                Math.min(target.getYsize() / 2 / Math.abs(way.y), target.getZsize() / 2 / Math.abs(way.z)));
         double length = distance - face;
         if (length <= 0) return;
         double solidFrom = Math.max(0, length - SOLID);

@@ -26,17 +26,17 @@ public abstract class LinkBoundBlockItem extends PanelBlockItem {
         super(block, properties);
     }
 
-    protected abstract DataComponentType<List<BlockPos>> targetComponent();
+    protected abstract DataComponentType<List<PanelTarget>> targetComponent();
 
     protected abstract String langPrefix();
 
     @Override
-    public List<BlockPos> boundTargets(ItemStack stack) {
+    public List<PanelTarget> boundTargets(ItemStack stack) {
         return stack.getOrDefault(targetComponent(), List.of());
     }
 
     @Override
-    protected void keepTargets(ItemStack stack, List<BlockPos> targets) {
+    protected void keepTargets(ItemStack stack, List<PanelTarget> targets) {
         stack.set(targetComponent(), targets);
     }
 
@@ -60,7 +60,8 @@ public abstract class LinkBoundBlockItem extends PanelBlockItem {
         if (state.getBlock() instanceof SmallEngineBlock || state.getBlock() instanceof TransmissionBlock
                 || RedstoneTargets.of(state) != null) {
             if (!level.isClientSide) {
-                toggleTarget(targetComponent(), context.getItemInHand(), player, level, pos);
+                toggleTarget(targetComponent(), context.getItemInHand(), player, level,
+                        PanelTarget.clicked(level, pos, context.getClickLocation()));
             }
             return InteractionResult.SUCCESS;
         }
@@ -70,7 +71,7 @@ public abstract class LinkBoundBlockItem extends PanelBlockItem {
         boolean receiver = state.getValue(RedstoneLinkBlock.RECEIVER);
         if (!level.isClientSide) {
             if (receiver) {
-                toggleTarget(targetComponent(), context.getItemInHand(), player, level, pos);
+                toggleTarget(targetComponent(), context.getItemInHand(), player, level, new PanelTarget(pos));
             } else if (player != null) {
                 player.displayClientMessage(Component.translatable(langPrefix() + ".not_receiver"), true);
             }

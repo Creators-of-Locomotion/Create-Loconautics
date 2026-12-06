@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.client.ponder;
 
+import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import java.util.List;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
@@ -46,7 +47,7 @@ public class DashboardScenes {
                 .rightClick()
                 .withItem(new ItemStack(BoilerBlocks.GAUGE_LEVER_ITEM.get()));
         scene.idle(25);
-        put(scene, MIDDLE, QuadrantSlot.TOP_LEFT, new LeverPart(0, List.of(LINK), LeverPart.DEFAULT_BODY,
+        put(scene, MIDDLE, QuadrantSlot.TOP_LEFT, new LeverPart(0, List.of(new PanelTarget(LINK)), LeverPart.DEFAULT_BODY,
                 LeverPart.DEFAULT_KNOB_COLOR, LeverPart.DEFAULT_STYLE, LeverPart.DEFAULT_OPTIONS));
         scene.idle(15);
         put(scene, MIDDLE, QuadrantSlot.TOP_RIGHT, switchPart(0));
@@ -96,7 +97,7 @@ public class DashboardScenes {
     }
 
     private static SwitchPart switchPart(int power) {
-        return new SwitchPart(power, List.of(LINK), SwitchPart.DEFAULT_BODY, SwitchPart.DEFAULT_KNOB_COLOR,
+        return new SwitchPart(power, List.of(new PanelTarget(LINK)), SwitchPart.DEFAULT_BODY, SwitchPart.DEFAULT_KNOB_COLOR,
                 SwitchPart.DEFAULT_STYLE, SwitchPart.DEFAULT_OPTIONS);
     }
 

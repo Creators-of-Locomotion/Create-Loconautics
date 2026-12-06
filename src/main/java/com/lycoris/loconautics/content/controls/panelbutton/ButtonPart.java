@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panelbutton;
 
+import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import com.lycoris.loconautics.content.controls.panel.PanelGlass;
 import com.lycoris.loconautics.content.controls.panel.PanelFrequencyMenu;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
@@ -26,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public record ButtonPart(long pressedUntil, List<BlockPos> links,
+public record ButtonPart(long pressedUntil, List<PanelTarget> links,
                          int body, int capColor, int style, int options) implements RedstoneLinkedPart {
 
     public static final int PRESS_TICKS = 20;
@@ -99,7 +100,7 @@ public record ButtonPart(long pressedUntil, List<BlockPos> links,
     }
 
     @Override
-    public RedstoneLinkedPart withLinks(List<BlockPos> next) {
+    public RedstoneLinkedPart withLinks(List<PanelTarget> next) {
         return new ButtonPart(pressedUntil, next, body, capColor, style, options);
     }
 

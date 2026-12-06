@@ -52,13 +52,13 @@ public final class HeadlightBeams implements BeamSource {
                 continue;
             }
             if (level == null) continue;
-            int power = level.getBestNeighborSignal(light.getBlockPos());
-            if (power <= 0) continue;
             ClientSubLevel sub = Sable.HELPER.getContainingClient(light);
             Pose3dc pose = sub == null ? null : sub.renderPose(partialTick);
             for (QuadrantSlot slot : light.slots()) {
                 HeadlightPart part = light.getPart(slot);
                 if (part == null || !part.light().on()) continue;
+                int power = light.power(slot);
+                if (power <= 0) continue;
                 submitPart(light, slot, part, power, pose);
             }
         }

@@ -17,14 +17,14 @@ public interface RedstoneLinkedPart extends PanelPart {
 
     int MAX_SIGNAL = 15;
 
-    List<BlockPos> links();
+    List<PanelTarget> links();
 
-    RedstoneLinkedPart withLinks(List<BlockPos> links);
+    RedstoneLinkedPart withLinks(List<PanelTarget> links);
 
     int signal(Level level);
 
     @Override
-    default List<BlockPos> targets() {
+    default List<PanelTarget> targets() {
         return links();
     }
 
@@ -46,41 +46,46 @@ public interface RedstoneLinkedPart extends PanelPart {
     }
 
     default void driveLinks(PanelBlockEntity panel, QuadrantSlot slot, Level level, int signal) {
-        List<BlockPos> gone = new ArrayList<>();
-        for (BlockPos link : links()) {
+        List<PanelTarget> gone = new ArrayList<>();
+        for (PanelTarget link : links()) {
             if (!driveLink(panel, slot, level, link, signal)) gone.add(link);
         }
         if (gone.isEmpty()) return;
         panel.replacePart(slot, withLinks(links().stream().filter(link -> !gone.contains(link)).toList()));
     }
 
-    private boolean driveLink(PanelBlockEntity panel, QuadrantSlot slot, Level level, BlockPos link, int signal) {
-        if (!level.isLoaded(link)) return true;
-        SmallEngineBlockEntity engine = SmallEngineBlockEntity.resolve(level, link);
+    private boolean driveLink(PanelBlockEntity panel, QuadrantSlot slot, Level level, PanelTarget link, int signal) {
+        BlockPos pos = link.pos();
+        if (!level.isLoaded(pos)) return true;
+        if (link.slot() != null && link.gone(level)) {
+            release(level, link);
+            return false;
+        }
+        SmallEngineBlockEntity engine = SmallEngineBlockEntity.resolve(level, pos);
         if (engine != null) {
             engine.driveFromPanel(panel.outputSignal(slot, engineSignal(signal)));
             return true;
         }
-        if (level.getBlockEntity(link) instanceof TransmissionBlockEntity transmission) {
+        if (level.getBlockEntity(pos) instanceof TransmissionBlockEntity transmission) {
             driveTransmission(transmission, panel.outputSignal(slot, signal));
             return true;
         }
-        RedstoneTarget target = RedstoneTargets.of(level.getBlockState(link));
+        RedstoneTarget target = RedstoneTargets.of(level.getBlockState(pos));
         if (target != null && level instanceof ServerLevel server) {
             int driven = Math.round(PanelDriveBus.report(level, link, panel.outputSignal(slot, signal)));
             PanelSignals.set(server, link, target.level(driven));
             return true;
         }
-        if (!PanelLink.stillThere(level, link)) {
+        if (!PanelLink.stillThere(level, pos)) {
             PanelDriveBus.release(level, link);
             PanelSignals.release(level, link);
             return false;
         }
         float driven = PanelDriveBus.report(level, link, panel.outputSignal(slot, signal));
-        if (level.getBlockEntity(link) instanceof RedstoneLinkBlockEntity receiver) {
+        if (level.getBlockEntity(pos) instanceof RedstoneLinkBlockEntity receiver) {
             receiver.setSignal(Math.round(driven));
         }
-        PanelLink.set(level, link, true);
+        PanelLink.set(level, pos, true);
         return true;
     }
 
@@ -91,11 +96,12 @@ public interface RedstoneLinkedPart extends PanelPart {
         links().forEach(link -> release(level, link));
     }
 
-    private static void release(Level level, BlockPos link) {
+    private static void release(Level level, PanelTarget link) {
         PanelDriveBus.release(level, link);
         PanelSignals.release(level, link);
-        if (!level.isLoaded(link)) return;
-        if (level.getBlockEntity(link) instanceof RedstoneLinkBlockEntity receiver) receiver.setSignal(0);
-        PanelLink.set(level, link, false);
+        BlockPos pos = link.pos();
+        if (!level.isLoaded(pos)) return;
+        if (level.getBlockEntity(pos) instanceof RedstoneLinkBlockEntity receiver) receiver.setSignal(0);
+        PanelLink.set(level, pos, false);
     }
 }

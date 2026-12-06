@@ -2,7 +2,6 @@ package com.lycoris.loconautics.content.controls.panel;
 
 import java.util.List;
 import com.lycoris.loconautics.content.controls.panel.style.PanelStyleSet;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 
@@ -10,7 +9,7 @@ public final class PanelPartNbt {
 
     private PanelPartNbt() {}
 
-    public static List<BlockPos> readLinks(CompoundTag tag) {
+    public static List<PanelTarget> readLinks(CompoundTag tag) {
         return PanelTargets.read(tag, "Link");
     }
 
@@ -30,7 +29,7 @@ public final class PanelPartNbt {
         return set.clampOptions(tag.contains("Options") ? tag.getInt("Options") : fallback);
     }
 
-    public static void writeAppearance(CompoundTag tag, List<BlockPos> links, int body, String colorKey,
+    public static void writeAppearance(CompoundTag tag, List<PanelTarget> links, int body, String colorKey,
                                        int color, int style, int options) {
         PanelTargets.write(tag, links);
         tag.putInt("Body", body);

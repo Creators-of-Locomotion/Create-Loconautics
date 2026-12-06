@@ -1,21 +1,21 @@
 package com.lycoris.loconautics.network.packets.controls;
 
+import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.content.controls.panel.target.PanelSignals;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record PanelSignalPacket(BlockPos target, int value) implements CustomPacketPayload {
+public record PanelSignalPacket(PanelTarget target, int value) implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<PanelSignalPacket> TYPE =
             new CustomPacketPayload.Type<>(LoconauticsConstants.id("panel_signal"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, PanelSignalPacket> STREAM_CODEC =
             StreamCodec.composite(
-                    BlockPos.STREAM_CODEC, PanelSignalPacket::target,
+                    PanelTarget.STREAM_CODEC, PanelSignalPacket::target,
                     ByteBufCodecs.VAR_INT, PanelSignalPacket::value,
                     PanelSignalPacket::new
             );

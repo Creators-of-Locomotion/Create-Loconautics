@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panel;
 
+import java.util.stream.IntStream;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
@@ -15,22 +16,45 @@ public final class PanelTargets {
 
     public static final String KEY = "Targets";
 
-    // items bound before parts could hold several carry a single position
-    public static final Codec<List<BlockPos>> CODEC =
-            Codec.withAlternative(BlockPos.CODEC.listOf(), BlockPos.CODEC, List::of);
+    public static final String SLOTS_KEY = "TargetSlots";
 
-    public static final StreamCodec<ByteBuf, List<BlockPos>> STREAM_CODEC =
-            BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list(MAX));
+    // items bound before parts could hold several carry a single position
+    public static final Codec<List<PanelTarget>> CODEC = Codec.withAlternative(
+            PanelTarget.CODEC.listOf(), BlockPos.CODEC, pos -> List.of(new PanelTarget(pos)));
+
+    public static final StreamCodec<ByteBuf, List<PanelTarget>> STREAM_CODEC =
+            PanelTarget.STREAM_CODEC.apply(ByteBufCodecs.list(MAX));
 
     private PanelTargets() {
     }
 
-    public static List<BlockPos> read(CompoundTag tag, String oldKey) {
-        if (tag.contains(KEY)) return Arrays.stream(tag.getLongArray(KEY)).limit(MAX).mapToObj(BlockPos::of).toList();
-        return tag.contains(oldKey) ? List.of(BlockPos.of(tag.getLong(oldKey))) : List.of();
+    public static List<PanelTarget> read(CompoundTag tag, String oldKey) {
+        if (!tag.contains(KEY)) {
+            return tag.contains(oldKey) ? List.of(new PanelTarget(BlockPos.of(tag.getLong(oldKey)))) : List.of();
+        }
+        return withSlots(tag, Arrays.stream(tag.getLongArray(KEY)).mapToObj(BlockPos::of).toList());
     }
 
-    public static void write(CompoundTag tag, List<BlockPos> targets) {
-        if (!targets.isEmpty()) tag.putLongArray(KEY, targets.stream().mapToLong(BlockPos::asLong).toArray());
+    public static List<PanelTarget> withSlots(CompoundTag tag, List<BlockPos> positions) {
+        byte[] slots = tag.getByteArray(SLOTS_KEY);
+        return IntStream.range(0, Math.min(positions.size(), MAX))
+                .mapToObj(i -> PanelTarget.of(positions.get(i), i < slots.length ? slots[i] : 0))
+                .toList();
+    }
+
+    public static void write(CompoundTag tag, List<PanelTarget> targets) {
+        if (targets.isEmpty()) return;
+        tag.putLongArray(KEY, targets.stream().mapToLong(target -> target.pos().asLong()).toArray());
+        writeSlots(tag, targets);
+    }
+
+    public static void writeSlots(CompoundTag tag, List<PanelTarget> targets) {
+        tag.remove(SLOTS_KEY);
+        if (targets.stream().allMatch(target -> target.slot() == null)) return;
+        byte[] slots = new byte[targets.size()];
+        for (int i = 0; i < slots.length; i++) {
+            slots[i] = (byte) targets.get(i).slotIndex();
+        }
+        tag.putByteArray(SLOTS_KEY, slots);
     }
 }

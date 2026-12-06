@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panel.target;
 
+import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import com.lycoris.loconautics.LoconauticsConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,7 +28,7 @@ public final class PanelSignals {
 
     private static final int CLIENT_LINGER_TICKS = 50;
 
-    private record Key(ResourceKey<Level> dimension, long pos) {
+    private record Key(ResourceKey<Level> dimension, PanelTarget target) {
     }
 
     private static final class Entry {
@@ -41,7 +42,7 @@ public final class PanelSignals {
 
     private static final Map<Key, Entry> ENTRIES = new HashMap<>();
 
-    private static final Map<Long, ClientEntry> CLIENT = new HashMap<>();
+    private static final Map<PanelTarget, ClientEntry> CLIENT = new HashMap<>();
 
     private PanelSignals() {
     }
@@ -50,8 +51,8 @@ public final class PanelSignals {
         return !ENTRIES.isEmpty() || !CLIENT.isEmpty();
     }
 
-    public static void set(ServerLevel level, BlockPos target, int value) {
-        Key key = new Key(level.dimension(), target.asLong());
+    public static void set(ServerLevel level, PanelTarget target, int value) {
+        Key key = new Key(level.dimension(), target);
         long now = level.getGameTime();
         Entry entry = ENTRIES.get(key);
         if (entry == null) {
@@ -62,30 +63,30 @@ public final class PanelSignals {
         int before = live(entry, now);
         entry.value = value;
         entry.tick = now;
-        if (before != value) notifyTarget(level, target);
+        if (before != value) notifyTarget(level, target.pos());
         if (before != value || now - entry.sent >= RESEND_TICKS) {
             entry.sent = now;
             send(level, target, value);
         }
     }
 
-    public static void release(Level level, BlockPos target) {
+    public static void release(Level level, PanelTarget target) {
         if (!(level instanceof ServerLevel server)) return;
-        Entry entry = ENTRIES.remove(new Key(server.dimension(), target.asLong()));
+        Entry entry = ENTRIES.remove(new Key(server.dimension(), target));
         if (entry != null && entry.value > 0) {
-            notifyTarget(server, target);
+            notifyTarget(server, target.pos());
             send(server, target, 0);
         }
     }
 
     public static int at(ServerLevel level, BlockPos target) {
-        Entry entry = ENTRIES.get(new Key(level.dimension(), target.asLong()));
+        Entry entry = ENTRIES.get(new Key(level.dimension(), new PanelTarget(target)));
         return entry == null ? 0 : live(entry, level.getGameTime());
     }
 
     // the neighbor at pos is asked in direction, the reader is the block on the other side
     public static int signalFrom(ServerLevel level, BlockPos neighbor, Direction direction) {
-        Entry entry = ENTRIES.get(new Key(level.dimension(), neighbor.relative(direction.getOpposite()).asLong()));
+        Entry entry = ENTRIES.get(new Key(level.dimension(), new PanelTarget(neighbor.relative(direction.getOpposite()))));
         return entry == null ? 0 : live(entry, level.getGameTime());
     }
 
@@ -93,16 +94,20 @@ public final class PanelSignals {
         return now - entry.tick > LINGER_TICKS ? 0 : entry.value;
     }
 
-    public static void setClient(BlockPos target, int value, long tick) {
+    public static void setClient(PanelTarget target, int value, long tick) {
         if (value == 0) {
-            CLIENT.remove(target.asLong());
+            CLIENT.remove(target);
             return;
         }
-        CLIENT.put(target.asLong(), new ClientEntry(value, tick));
+        CLIENT.put(target, new ClientEntry(value, tick));
     }
 
     public static int clientSignalFrom(Level level, BlockPos neighbor, Direction direction) {
-        ClientEntry entry = CLIENT.get(neighbor.relative(direction.getOpposite()).asLong());
+        return clientAt(level, new PanelTarget(neighbor.relative(direction.getOpposite())));
+    }
+
+    public static int clientAt(Level level, PanelTarget target) {
+        ClientEntry entry = CLIENT.get(target);
         if (entry == null || level.getGameTime() - entry.tick > CLIENT_LINGER_TICKS) return 0;
         return entry.value;
     }
@@ -111,8 +116,8 @@ public final class PanelSignals {
         CLIENT.clear();
     }
 
-    private static void send(ServerLevel level, BlockPos target, int value) {
-        PacketDistributor.sendToPlayersTrackingChunk(level, new ChunkPos(target), new PanelSignalPacket(target, value));
+    private static void send(ServerLevel level, PanelTarget target, int value) {
+        PacketDistributor.sendToPlayersTrackingChunk(level, new ChunkPos(target.pos()), new PanelSignalPacket(target, value));
     }
 
     private static void notifyTarget(ServerLevel level, BlockPos target) {
@@ -140,8 +145,8 @@ public final class PanelSignals {
             if (level.getGameTime() - entry.tick <= LINGER_TICKS) continue;
             it.remove();
             if (entry.value > 0) {
-                BlockPos target = BlockPos.of(mapped.getKey().pos());
-                notifyTarget(level, target);
+                PanelTarget target = mapped.getKey().target();
+                notifyTarget(level, target.pos());
                 send(level, target, 0);
             }
         }

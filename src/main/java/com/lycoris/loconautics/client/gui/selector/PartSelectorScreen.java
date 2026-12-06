@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.client.gui.selector;
 
+import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import com.lycoris.loconautics.client.PanelBindOutline;
 import com.lycoris.loconautics.client.gui.gauge.GaugePartColumn;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
@@ -161,7 +162,7 @@ public abstract class PartSelectorScreen extends AbstractSimiContainerScreen<Pan
         confirm.setToolTip(Component.translatable("gui.loconautics." + titleKey + ".done"));
         addRenderableWidget(confirm);
 
-        List<BlockPos> targets = menu.part() == null ? List.of() : menu.part().targets();
+        List<PanelTarget> targets = menu.part() == null ? List.of() : menu.part().targets();
         if (!targets.isEmpty()) {
             IconButton locate = new SelectorSpriteButton(guiLeft + locateX(), guiTop + SelectorPanel.CONFIRM_Y,
                     AllIcons.I_TARGET);

@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panelswitch;
 
+import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import com.lycoris.loconautics.content.controls.panel.PanelGlass;
 import com.lycoris.loconautics.content.controls.panel.PanelFrequencyMenu;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
@@ -26,7 +27,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-public record SwitchPart(int power, List<BlockPos> links, int body, int knobColor, int style, int options) implements RedstoneLinkedPart {
+public record SwitchPart(int power, List<PanelTarget> links, int body, int knobColor, int style, int options) implements RedstoneLinkedPart {
 
     public static final int MAX_POWER = 15;
 
@@ -95,7 +96,7 @@ public record SwitchPart(int power, List<BlockPos> links, int body, int knobColo
     }
 
     @Override
-    public RedstoneLinkedPart withLinks(List<BlockPos> next) {
+    public RedstoneLinkedPart withLinks(List<PanelTarget> next) {
         return new SwitchPart(power, next, body, knobColor, style, options);
     }
 

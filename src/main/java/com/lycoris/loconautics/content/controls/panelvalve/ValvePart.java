@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panelvalve;
 
+import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import java.util.ArrayList;
 import com.lycoris.loconautics.content.controls.panel.PanelTargets;
 import com.lycoris.loconautics.content.controls.panel.PanelFrequencyMenu;
@@ -29,7 +30,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-public record ValvePart(float degrees, List<BlockPos> targets, int wheelColor) implements PanelPart {
+public record ValvePart(float degrees, List<PanelTarget> targets, int wheelColor) implements PanelPart {
 
     public static final float FULL_TURN = 360f;
 
@@ -85,8 +86,9 @@ public record ValvePart(float degrees, List<BlockPos> targets, int wheelColor) i
     public void serverTick(PanelBlockEntity panel, QuadrantSlot slot) {
         Level level = panel.getLevel();
         if (level == null) return;
-        List<BlockPos> gone = new ArrayList<>();
-        for (BlockPos target : targets) {
+        List<PanelTarget> gone = new ArrayList<>();
+        for (PanelTarget bound : targets) {
+            BlockPos target = bound.pos();
             if (!level.isLoaded(target)) continue;
             SmallEngineBlockEntity engine = SmallEngineBlockEntity.resolve(level, target);
             if (engine != null) {
@@ -105,7 +107,7 @@ public record ValvePart(float degrees, List<BlockPos> targets, int wheelColor) i
                 takeoff.setRegulator(PanelDriveBus.report(level, target, fraction()));
             } else {
                 PanelDriveBus.release(level, target);
-                gone.add(target);
+                gone.add(bound);
             }
         }
         if (gone.isEmpty()) return;
@@ -117,7 +119,8 @@ public record ValvePart(float degrees, List<BlockPos> targets, int wheelColor) i
     public void onRemoved(PanelBlockEntity panel) {
         Level level = panel.getLevel();
         if (level == null) return;
-        for (BlockPos target : targets) {
+        for (PanelTarget bound : targets) {
+            BlockPos target = bound.pos();
             PanelDriveBus.release(level, target);
             if (!level.isLoaded(target)) continue;
             if (level.getBlockEntity(target) instanceof SafetyValveBlockEntity valve) valve.setOpening(0f);
@@ -161,7 +164,8 @@ public record ValvePart(float degrees, List<BlockPos> targets, int wheelColor) i
         }
         Level level = panel.getLevel();
         if (level != null) {
-            for (BlockPos target : targets) {
+            for (PanelTarget bound : targets) {
+                BlockPos target = bound.pos();
                 if (!level.isLoaded(target)) continue;
                 LoconauticsLang.translate("gui.goggles.valve_linked_to",
                                 level.getBlockState(target).getBlock().getName())

@@ -189,7 +189,7 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
         PanelPart part = parts.get(slot);
         if (part == null) return ItemStack.EMPTY;
         ItemStack stack = part.asStack();
-        BlockPos target = part.targets().isEmpty() ? null : part.targets().getLast();
+        BlockPos target = part.targets().isEmpty() ? null : part.targets().getLast().pos();
         if (target != null && level != null && level.isLoaded(target)) {
             stack.set(LoconauticsRegistries.BOUND_BLOCK.get(),
                     BuiltInRegistries.BLOCK.getKey(level.getBlockState(target).getBlock()));
@@ -378,13 +378,16 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
         SubLevelSchematicSerializationContext context = SubLevelSchematicSerializationContext.getCurrentContext();
         boolean saving = context != null && context.getType() == SubLevelSchematicSerializationContext.Type.SAVE && level != null;
         if (entry.contains(PanelTargets.KEY)) {
-            int[] offsets = PanelTargets.read(entry, PanelTargets.KEY).stream()
-                    .filter(target -> !saving || sameBody(target))
-                    .map(target -> target.subtract(worldPosition))
+            List<PanelTarget> kept = PanelTargets.read(entry, PanelTargets.KEY).stream()
+                    .filter(target -> !saving || sameBody(target.pos()))
+                    .toList();
+            int[] offsets = kept.stream()
+                    .map(target -> target.pos().subtract(worldPosition))
                     .flatMapToInt(offset -> IntStream.of(offset.getX(), offset.getY(), offset.getZ()))
                     .toArray();
             entry.remove(PanelTargets.KEY);
             entry.putIntArray(PanelTargets.KEY + OFFSET_SUFFIX, offsets);
+            PanelTargets.writeSlots(entry, kept);
         }
         for (String key : TARGET_KEYS) {
             if (!entry.contains(key)) continue;
@@ -404,9 +407,9 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
         CompoundTag copy = entry.copy();
         int[] offsets = copy.getIntArray(PanelTargets.KEY + OFFSET_SUFFIX);
         copy.remove(PanelTargets.KEY + OFFSET_SUFFIX);
-        PanelTargets.write(copy, IntStream.range(0, offsets.length / 3)
+        PanelTargets.write(copy, PanelTargets.withSlots(copy, IntStream.range(0, offsets.length / 3)
                 .mapToObj(i -> worldPosition.offset(offsets[i * 3], offsets[i * 3 + 1], offsets[i * 3 + 2]))
-                .toList());
+                .toList()));
         for (String key : TARGET_KEYS) {
             int[] offset = copy.getIntArray(key + OFFSET_SUFFIX);
             copy.remove(key + OFFSET_SUFFIX);
@@ -424,7 +427,8 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
             part.write(entry);
             if (entry.contains(PanelTargets.KEY)) {
                 PanelTargets.write(entry, PanelTargets.read(entry, PanelTargets.KEY).stream()
-                        .map(target -> worldPosition.offset(transform.applyWithoutOffset(target.subtract(worldPosition))))
+                        .map(target -> target.movedTo(
+                                worldPosition.offset(transform.applyWithoutOffset(target.pos().subtract(worldPosition)))))
                         .toList());
             }
             for (String key : TARGET_KEYS) {
@@ -488,6 +492,7 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
         current.write(bound);
         entry.remove(PanelTargets.KEY);
         entry.remove(PanelTargets.KEY + OFFSET_SUFFIX);
+        entry.remove(PanelTargets.SLOTS_KEY);
         if (bound.contains(PanelTargets.KEY)) PanelTargets.write(entry, current.targets());
         for (String key : TARGET_KEYS) {
             entry.remove(key);

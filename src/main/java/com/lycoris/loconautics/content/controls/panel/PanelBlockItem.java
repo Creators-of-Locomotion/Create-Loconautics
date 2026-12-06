@@ -51,20 +51,18 @@ public abstract class PanelBlockItem extends BlockItem {
     @Nullable
     protected abstract PanelPart partFor(ItemStack stack);
 
-    protected void keepTargets(ItemStack stack, List<BlockPos> targets) {
+    protected void keepTargets(ItemStack stack, List<PanelTarget> targets) {
     }
 
-    public static List<BlockPos> unbroken(Level level, List<BlockPos> targets) {
-        return targets.stream()
-                .filter(target -> !level.isLoaded(target) || !level.getBlockState(target).isAir())
-                .toList();
+    public static List<PanelTarget> unbroken(Level level, List<PanelTarget> targets) {
+        return targets.stream().filter(target -> !target.gone(level)).toList();
     }
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         if (level.isClientSide || level.getGameTime() % PRUNE_TICKS != 0 || boundElsewhere(stack, level)) return;
-        List<BlockPos> targets = boundTargets(stack);
-        List<BlockPos> left = unbroken(level, targets);
+        List<PanelTarget> targets = boundTargets(stack);
+        List<PanelTarget> left = unbroken(level, targets);
         if (left.size() == targets.size()) return;
         if (left.isEmpty()) {
             clearTarget(stack);
@@ -80,7 +78,7 @@ public abstract class PanelBlockItem extends BlockItem {
     protected void notifyCannotPlace(Player player) {
     }
 
-    public List<BlockPos> boundTargets(ItemStack stack) {
+    public List<PanelTarget> boundTargets(ItemStack stack) {
         return List.of();
     }
 
@@ -90,11 +88,11 @@ public abstract class PanelBlockItem extends BlockItem {
     }
 
     private boolean outOfRange(ItemStack stack, Level level, BlockPos placedPos, @Nullable Player player) {
-        List<BlockPos> targets = boundTargets(stack);
+        List<PanelTarget> targets = boundTargets(stack);
         if (targets.isEmpty()) return false;
         double range = AllConfigs.server().logistics.linkRange.get();
         if (!boundElsewhere(stack, level) && targets.stream().allMatch(target -> Sable.HELPER
-                .distanceSquaredWithSubLevels(level, Vec3.atCenterOf(placedPos), Vec3.atCenterOf(target)) < range * range)) {
+                .distanceSquaredWithSubLevels(level, Vec3.atCenterOf(placedPos), Vec3.atCenterOf(target.pos())) < range * range)) {
             return false;
         }
         if (player != null) {
@@ -114,10 +112,11 @@ public abstract class PanelBlockItem extends BlockItem {
         }
     }
 
-    protected final void toggleTarget(DataComponentType<List<BlockPos>> component, ItemStack stack,
-                                      @Nullable Player player, Level level, BlockPos pos) {
-        List<BlockPos> targets = new ArrayList<>(boundElsewhere(stack, level) ? List.of() : boundTargets(stack));
-        if (!targets.remove(pos)) {
+    protected final void toggleTarget(DataComponentType<List<PanelTarget>> component, ItemStack stack,
+                                      @Nullable Player player, Level level, PanelTarget clicked) {
+        BlockPos pos = clicked.pos();
+        List<PanelTarget> targets = new ArrayList<>(boundElsewhere(stack, level) ? List.of() : boundTargets(stack));
+        if (!targets.remove(clicked)) {
             if (targets.size() >= PanelTargets.MAX) {
                 if (player != null) {
                     player.displayClientMessage(Component.translatable("gui.loconautics.bound_full")
@@ -125,7 +124,7 @@ public abstract class PanelBlockItem extends BlockItem {
                 }
                 return;
             }
-            targets.add(pos);
+            targets.add(clicked);
             stack.set(component, List.copyOf(targets));
             announceBound(stack, player, level, level.getBlockState(pos));
             return;
@@ -135,7 +134,7 @@ public abstract class PanelBlockItem extends BlockItem {
             forgetBoundBlock(stack);
         } else {
             stack.set(component, List.copyOf(targets));
-            BlockPos last = targets.getLast();
+            BlockPos last = targets.getLast().pos();
             if (level.isLoaded(last)) {
                 stack.set(LoconauticsRegistries.BOUND_BLOCK.get(),
                         BuiltInRegistries.BLOCK.getKey(level.getBlockState(last).getBlock()));

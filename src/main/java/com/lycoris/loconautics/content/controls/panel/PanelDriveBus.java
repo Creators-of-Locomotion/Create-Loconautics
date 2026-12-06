@@ -9,7 +9,7 @@ import java.util.Map;
 
 public class PanelDriveBus {
 
-    private record Target(ResourceKey<Level> dimension, BlockPos pos) {
+    private record Target(ResourceKey<Level> dimension, PanelTarget bound) {
     }
 
     private static final class Bid {
@@ -21,7 +21,11 @@ public class PanelDriveBus {
     private static final Map<Target, Bid> BIDS = new HashMap<>();
 
     public static float report(Level level, BlockPos pos, float value) {
-        Target target = new Target(level.dimension(), pos);
+        return report(level, new PanelTarget(pos), value);
+    }
+
+    public static float report(Level level, PanelTarget bound, float value) {
+        Target target = new Target(level.dimension(), bound);
         long now = level.getGameTime();
         Bid bid = BIDS.computeIfAbsent(target, key -> new Bid());
 
@@ -36,7 +40,11 @@ public class PanelDriveBus {
     }
 
     public static void release(Level level, BlockPos pos) {
-        BIDS.remove(new Target(level.dimension(), pos));
+        release(level, new PanelTarget(pos));
+    }
+
+    public static void release(Level level, PanelTarget bound) {
+        BIDS.remove(new Target(level.dimension(), bound));
     }
 
     public static void clear() {

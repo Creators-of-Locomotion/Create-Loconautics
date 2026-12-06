@@ -1,10 +1,10 @@
 package com.lycoris.loconautics.content.controls.panelswitch;
 
+import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import java.util.List;
 import com.lycoris.loconautics.content.controls.panel.LinkBoundBlockItem;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -16,7 +16,7 @@ public class SwitchBlockItem extends LinkBoundBlockItem {
     }
 
     @Override
-    protected DataComponentType<List<BlockPos>> targetComponent() {
+    protected DataComponentType<List<PanelTarget>> targetComponent() {
         return LoconauticsRegistries.SWITCH_TARGET.get();
     }
 

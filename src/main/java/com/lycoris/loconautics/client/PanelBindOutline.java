@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.client;
 
+import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
@@ -70,13 +71,21 @@ public final class PanelBindOutline {
             shownPanel = null;
             return;
         }
-        List<BlockPos> held = heldTargets(player, mc.level);
-        if (!held.isEmpty()) {
-            boxes(HELD_SLOT, held);
-            Vec3 aim = aimedPanel(mc, mc.level);
-            if (aim != null) links(HELD_SLOT, HELD_LINKS, aim, held);
-        }
+        showHeld(mc, player, mc.level);
         showPanel(mc.level);
+    }
+
+    private static void showHeld(Minecraft mc, LocalPlayer player, Level level) {
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (!(stack.getItem() instanceof PanelBlockItem item) || PanelBlockItem.boundElsewhere(stack, level)) continue;
+            List<PanelTarget> targets = PanelBlockItem.unbroken(level, item.boundTargets(stack));
+            if (targets.isEmpty()) continue;
+            List<AABB> bounds = boxes(HELD_SLOT, level, targets);
+            Vec3 origin = aimedPanel(mc, level);
+            if (origin != null) links(HELD_SLOT, HELD_LINKS, origin, bounds);
+            return;
+        }
     }
 
     // read from the panel every tick, so an unbound or broken block drops out
@@ -84,25 +93,26 @@ public final class PanelBindOutline {
         if (shownPanel == null || !level.dimension().equals(shownDimension) || !level.isLoaded(shownPanel)) return;
         PanelPart part = level.getBlockEntity(shownPanel) instanceof PanelBlockEntity panel
                 ? panel.getPart(shownSlot) : null;
-        List<BlockPos> targets = part == null ? List.of() : PanelBlockItem.unbroken(level, part.targets());
+        List<PanelTarget> targets = part == null ? List.of() : PanelBlockItem.unbroken(level, part.targets());
         if (targets.isEmpty()) {
             shownPanel = null;
             return;
         }
-        boxes(SHOWN_SLOT, targets);
-        links(SHOWN_SLOT, SHOWN_LINKS, Vec3.atCenterOf(shownPanel), targets);
+        links(SHOWN_SLOT, SHOWN_LINKS, Vec3.atCenterOf(shownPanel), boxes(SHOWN_SLOT, level, targets));
     }
 
-    private static void boxes(String slot, List<BlockPos> targets) {
-        for (int i = 0; i < targets.size(); i++) {
-            Outliner.getInstance().chaseAABB(slot + i, new AABB(targets.get(i)))
+    private static List<AABB> boxes(String slot, Level level, List<PanelTarget> targets) {
+        List<AABB> bounds = targets.stream().map(target -> target.bounds(level)).toList();
+        for (int i = 0; i < bounds.size(); i++) {
+            Outliner.getInstance().chaseAABB(slot + i, bounds.get(i))
                     .colored(PanelLinkOutline.pulse())
                     .withFaceTextures(AllSpecialTextures.CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED)
                     .lineWidth(LINE_WIDTH);
         }
+        return bounds;
     }
 
-    private static void links(String slot, PanelLinkOutline outline, Vec3 from, List<BlockPos> targets) {
+    private static void links(String slot, PanelLinkOutline outline, Vec3 from, List<AABB> targets) {
         outline.set(from, targets);
         Outliner.getInstance().showOutline(slot, outline).lineWidth(LINE_WIDTH / 2);
     }
@@ -114,15 +124,5 @@ public final class PanelBindOutline {
             return null;
         }
         return hit.getLocation();
-    }
-
-    private static List<BlockPos> heldTargets(LocalPlayer player, Level level) {
-        for (InteractionHand hand : InteractionHand.values()) {
-            ItemStack stack = player.getItemInHand(hand);
-            if (!(stack.getItem() instanceof PanelBlockItem item) || PanelBlockItem.boundElsewhere(stack, level)) continue;
-            List<BlockPos> targets = PanelBlockItem.unbroken(level, item.boundTargets(stack));
-            if (!targets.isEmpty()) return targets;
-        }
-        return List.of();
     }
 }

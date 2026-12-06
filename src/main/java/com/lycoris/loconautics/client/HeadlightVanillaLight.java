@@ -29,14 +29,15 @@ public final class HeadlightVanillaLight {
                 if (level.isLoaded(pos)) apply(level, pos, 0);
                 continue;
             }
-            apply(level, pos, enabled && lit(light) ? level.getBestNeighborSignal(pos) : 0);
+            apply(level, pos, enabled ? brightest(light) : 0);
         }
     }
 
-    private static boolean lit(HeadlightBlockEntity light) {
+    private static int brightest(HeadlightBlockEntity light) {
         return Arrays.stream(light.slots())
-                .map(light::getPart)
-                .anyMatch(part -> part != null && part.light().on());
+                .filter(slot -> light.getPart(slot) != null && light.getPart(slot).light().on())
+                .mapToInt(light::power)
+                .max().orElse(0);
     }
 
     private static void apply(Level level, BlockPos pos, int value) {

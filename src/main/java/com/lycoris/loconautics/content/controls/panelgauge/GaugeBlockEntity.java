@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panelgauge;
 
+import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import com.lycoris.loconautics.content.controls.panel.PanelFrequencyMenu;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
@@ -37,8 +38,8 @@ public class GaugeBlockEntity extends PanelBlockEntity {
         }
 
         @Override
-        public List<BlockPos> targets() {
-            return bound() ? List.of(firebox) : List.of();
+        public List<PanelTarget> targets() {
+            return bound() ? List.of(new PanelTarget(firebox)) : List.of();
         }
 
         public GaugeNeedle needle() {

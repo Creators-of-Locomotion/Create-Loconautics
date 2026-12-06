@@ -53,6 +53,7 @@
 - Bound panel parts show a cube on their block when held or toggled in their screen.
 - Panel parts other than gauges can bind up to eight blocks.
 - Moving dashed lines show which blocks a panel part drives.
+- Panel parts bind single headlights in a shared block.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.

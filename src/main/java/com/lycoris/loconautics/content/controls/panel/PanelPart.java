@@ -31,7 +31,7 @@ public interface PanelPart {
 
     float animationTarget(PanelBlockEntity panel);
 
-    default List<BlockPos> targets() {
+    default List<PanelTarget> targets() {
         return List.of();
     }
 
@@ -84,8 +84,8 @@ public interface PanelPart {
         return old;
     }
 
-    static List<BlockPos> followMoved(Level level, List<BlockPos> targets, BlockPos shift) {
-        return targets.stream().map(target -> followMoved(level, target, shift)).toList();
+    static List<PanelTarget> followMoved(Level level, List<PanelTarget> targets, BlockPos shift) {
+        return targets.stream().map(target -> target.movedTo(followMoved(level, target.pos(), shift))).toList();
     }
 
     static void addDisconnected(List<Component> tooltip) {

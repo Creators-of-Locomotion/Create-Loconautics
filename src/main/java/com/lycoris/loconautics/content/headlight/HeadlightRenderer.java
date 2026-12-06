@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
@@ -30,8 +29,6 @@ public class HeadlightRenderer implements BlockEntityRenderer<HeadlightBlockEnti
                        int packedLight, int packedOverlay) {
         BlockState state = light.getBlockState();
         HeadlightBlock block = (HeadlightBlock) state.getBlock();
-        Level level = light.getLevel();
-        int power = level == null ? 0 : level.getBestNeighborSignal(light.getBlockPos());
         for (QuadrantSlot slot : light.slots()) {
             HeadlightPart part = light.getPart(slot);
             if (part == null) continue;
@@ -39,6 +36,7 @@ public class HeadlightRenderer implements BlockEntityRenderer<HeadlightBlockEnti
             QuadrantFrame.place(ms, state);
             ms.translate(light.offsetX(slot) / 16f, 0, light.offsetZ(slot) / 16f);
             LightSettings settings = part.light();
+            int power = light.power(slot);
             drawBody(HeadlightPartials.body(block.type(), block.color()), state, ms, buffers, packedLight);
             drawLens(HeadlightPartials.lens(block.type()), state, ms, buffers, packedLight,
                     settings.on() ? power : 0, HeadlightLensColors.beam(part.lens()));

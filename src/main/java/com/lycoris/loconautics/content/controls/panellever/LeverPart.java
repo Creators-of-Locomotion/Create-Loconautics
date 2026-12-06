@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panellever;
 
+import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import com.lycoris.loconautics.content.controls.panel.PanelFrequencyMenu;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
@@ -23,7 +24,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-public record LeverPart(int power, List<BlockPos> links, int body, int knobColor, int style, int options) implements RedstoneLinkedPart {
+public record LeverPart(int power, List<PanelTarget> links, int body, int knobColor, int style, int options) implements RedstoneLinkedPart {
 
     public static final int MAX_POWER = 15;
 
@@ -87,7 +88,7 @@ public record LeverPart(int power, List<BlockPos> links, int body, int knobColor
     }
 
     @Override
-    public RedstoneLinkedPart withLinks(List<BlockPos> next) {
+    public RedstoneLinkedPart withLinks(List<PanelTarget> next) {
         return new LeverPart(power, next, body, knobColor, style, options);
     }
 

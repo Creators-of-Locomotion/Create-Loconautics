@@ -1,5 +1,7 @@
 package com.lycoris.loconautics.content.headlight;
 
+import com.lycoris.loconautics.content.controls.panel.target.PanelSignals;
+import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import com.lycoris.loconautics.common.light.LightSettings;
 import com.lycoris.loconautics.content.quadrant.QuadrantBlock;
 import com.lycoris.loconautics.content.quadrant.QuadrantBlockEntity;
@@ -59,6 +61,12 @@ public class HeadlightBlockEntity extends QuadrantBlockEntity<HeadlightPart> {
         return parts.keySet().stream()
                 .filter(key -> footprint(key, parts.get(key)).contains(slot))
                 .findFirst().orElse(null);
+    }
+
+    public int power(QuadrantSlot key) {
+        if (level == null) return 0;
+        return Math.max(level.getBestNeighborSignal(worldPosition),
+                PanelSignals.clientAt(level, new PanelTarget(worldPosition, key)));
     }
 
     public void setLens(QuadrantSlot key, @Nullable DyeColor lens) {

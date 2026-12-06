@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panelvalve;
 
+import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import java.util.List;
 import com.lycoris.loconautics.content.boiler.safetyvalve.SafetyValveBlock;
 import com.lycoris.loconautics.content.combustion.SmallEngineBlock;
@@ -28,7 +29,7 @@ public class ValveBlockItem extends PanelBlockItem {
     }
 
     @Override
-    protected void keepTargets(ItemStack stack, List<BlockPos> targets) {
+    protected void keepTargets(ItemStack stack, List<PanelTarget> targets) {
         stack.set(LoconauticsRegistries.VALVE_TARGET.get(), targets);
     }
 
@@ -52,7 +53,7 @@ public class ValveBlockItem extends PanelBlockItem {
                 || state.getBlock() instanceof SmallEngineBlock) {
             if (!level.isClientSide) {
                 toggleTarget(LoconauticsRegistries.VALVE_TARGET.get(), context.getItemInHand(), context.getPlayer(),
-                        level, pos);
+                        level, new PanelTarget(pos));
             }
             return InteractionResult.SUCCESS;
         }
@@ -63,7 +64,7 @@ public class ValveBlockItem extends PanelBlockItem {
     @Override
     @Nullable
     protected PanelPart partFor(ItemStack stack) {
-        List<BlockPos> targets = boundTargets(stack);
+        List<PanelTarget> targets = boundTargets(stack);
         return targets.isEmpty() ? null : new ValvePart(0f, targets, ValvePart.DEFAULT_WHEEL_COLOR);
     }
 
@@ -73,7 +74,7 @@ public class ValveBlockItem extends PanelBlockItem {
     }
 
     @Override
-    public List<BlockPos> boundTargets(ItemStack stack) {
+    public List<PanelTarget> boundTargets(ItemStack stack) {
         return stack.getOrDefault(LoconauticsRegistries.VALVE_TARGET.get(), List.of());
     }
 

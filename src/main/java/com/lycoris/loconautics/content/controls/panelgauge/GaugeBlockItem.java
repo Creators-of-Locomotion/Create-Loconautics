@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panelgauge;
 
+import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import java.util.List;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.controls.panel.PanelFrequencyMenu;
@@ -89,8 +90,8 @@ public class GaugeBlockItem extends PanelBlockItem {
     }
 
     @Override
-    public List<BlockPos> boundTargets(ItemStack stack) {
+    public List<PanelTarget> boundTargets(ItemStack stack) {
         BlockPos firebox = boundFirebox(stack);
-        return firebox == null ? List.of() : List.of(firebox);
+        return firebox == null ? List.of() : List.of(new PanelTarget(firebox));
     }
 }
