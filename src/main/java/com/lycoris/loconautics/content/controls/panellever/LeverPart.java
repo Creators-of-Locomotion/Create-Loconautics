@@ -13,7 +13,6 @@ import com.lycoris.loconautics.content.controls.panel.style.PanelStyles;
 import com.lycoris.loconautics.foundation.LoconauticsLang;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -59,11 +58,6 @@ public record LeverPart(int power, List<PanelTarget> links, int body, int knobCo
     }
 
     @Override
-    public PanelPart relocated(Level level, BlockPos shift) {
-        return new LeverPart(power, PanelPart.followMoved(level, links, shift), body, knobColor, style, options);
-    }
-
-    @Override
     public PanelPartType type() {
         return PanelPartType.LEVER;
     }
@@ -88,7 +82,7 @@ public record LeverPart(int power, List<PanelTarget> links, int body, int knobCo
     }
 
     @Override
-    public RedstoneLinkedPart withLinks(List<PanelTarget> next) {
+    public PanelPart withTargets(List<PanelTarget> next) {
         return new LeverPart(power, next, body, knobColor, style, options);
     }
 

@@ -4,19 +4,16 @@ import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.foundation.LoconauticsLang;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 public interface PanelPart {
-
     PanelPartType type();
 
     void write(CompoundTag tag);
@@ -72,20 +69,8 @@ public interface PanelPart {
     default void addToGoggleTooltip(PanelBlockEntity panel, List<Component> tooltip) {
     }
 
-    default PanelPart relocated(Level level, BlockPos shift) {
+    default PanelPart withTargets(List<PanelTarget> targets) {
         return this;
-    }
-
-    @Nullable
-    static BlockPos followMoved(Level level, @Nullable BlockPos target, BlockPos shift) {
-        if (target == null) return null;
-        BlockPos old = target.subtract(shift);
-        if (!level.isLoaded(old) || level.getBlockState(old).isAir()) return target;
-        return old;
-    }
-
-    static List<PanelTarget> followMoved(Level level, List<PanelTarget> targets, BlockPos shift) {
-        return targets.stream().map(target -> target.movedTo(followMoved(level, target.pos(), shift))).toList();
     }
 
     static void addDisconnected(List<Component> tooltip) {

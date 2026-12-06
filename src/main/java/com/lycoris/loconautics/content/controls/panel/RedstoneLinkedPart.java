@@ -19,8 +19,6 @@ public interface RedstoneLinkedPart extends PanelPart {
 
     List<PanelTarget> links();
 
-    RedstoneLinkedPart withLinks(List<PanelTarget> links);
-
     int signal(Level level);
 
     @Override
@@ -51,7 +49,7 @@ public interface RedstoneLinkedPart extends PanelPart {
             if (!driveLink(panel, slot, level, link, signal)) gone.add(link);
         }
         if (gone.isEmpty()) return;
-        panel.replacePart(slot, withLinks(links().stream().filter(link -> !gone.contains(link)).toList()));
+        panel.replacePart(slot, withTargets(links().stream().filter(link -> !gone.contains(link)).toList()));
     }
 
     private boolean driveLink(PanelBlockEntity panel, QuadrantSlot slot, Level level, PanelTarget link, int signal) {

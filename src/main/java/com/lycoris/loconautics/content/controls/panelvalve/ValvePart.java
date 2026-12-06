@@ -59,8 +59,8 @@ public record ValvePart(float degrees, List<PanelTarget> targets, int wheelColor
     }
 
     @Override
-    public PanelPart relocated(Level level, BlockPos shift) {
-        return new ValvePart(degrees, PanelPart.followMoved(level, targets, shift), wheelColor);
+    public PanelPart withTargets(List<PanelTarget> next) {
+        return new ValvePart(degrees, next, wheelColor);
     }
 
     @Override
@@ -111,8 +111,7 @@ public record ValvePart(float degrees, List<PanelTarget> targets, int wheelColor
             }
         }
         if (gone.isEmpty()) return;
-        panel.replacePart(slot, new ValvePart(degrees,
-                targets.stream().filter(target -> !gone.contains(target)).toList(), wheelColor));
+        panel.replacePart(slot, withTargets(targets.stream().filter(bound -> !gone.contains(bound)).toList()));
     }
 
     @Override

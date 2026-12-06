@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panel;
 
+import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.client.ClientAccess;
@@ -90,26 +91,27 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
         super(type, pos, state);
     }
 
-    public void onAssembled(BlockPos shift) {
-        assemblyShift = shift;
-    }
-
-    private void relocateParts() {
-        BlockPos shift = assemblyShift;
-        assemblyShift = null;
+    public void retarget(UnaryOperator<BlockPos> move) {
         for (QuadrantSlot slot : QuadrantSlot.values()) {
             PanelPart part = parts.get(slot);
             if (part == null) continue;
-            PanelPart moved = part.relocated(level, shift);
+            PanelPart moved = part.withTargets(part.targets().stream()
+                    .map(target -> target.movedTo(move.apply(target.pos())))
+                    .toList());
             if (!moved.equals(part)) replacePart(slot, moved);
         }
+    }
+
+    @Override
+    public void initialize() {
+        super.initialize();
+        if (level != null && !level.isClientSide) PanelMoves.track(this);
     }
 
     @Override
     public void tick() {
         super.tick();
         boolean server = level != null && !level.isClientSide;
-        if (server && assemblyShift != null) relocateParts();
         for (QuadrantSlot slot : QuadrantSlot.values()) {
             PanelPart part = parts.get(slot);
             if (part == null) continue;
@@ -175,6 +177,7 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
     @Override
     public void invalidate() {
         super.invalidate();
+        PanelMoves.forget(this);
         dropAllTransmitters();
     }
 
@@ -265,8 +268,6 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
         else labels.put(slot, LabelText.parse(label));
         notifyUpdate();
     }
-
-    @Nullable private BlockPos assemblyShift;
 
     public void replacePart(QuadrantSlot slot, PanelPart part) {
         if (!hasPart(slot)) return;
@@ -420,25 +421,7 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
 
     @Override
     public void transform(BlockEntity blockEntity, StructureTransform transform) {
-        for (QuadrantSlot slot : QuadrantSlot.values()) {
-            PanelPart part = parts.get(slot);
-            if (part == null) continue;
-            CompoundTag entry = new CompoundTag();
-            part.write(entry);
-            if (entry.contains(PanelTargets.KEY)) {
-                PanelTargets.write(entry, PanelTargets.read(entry, PanelTargets.KEY).stream()
-                        .map(target -> target.movedTo(
-                                worldPosition.offset(transform.applyWithoutOffset(target.pos().subtract(worldPosition)))))
-                        .toList());
-            }
-            for (String key : TARGET_KEYS) {
-                if (!entry.contains(key)) continue;
-                BlockPos offset = BlockPos.of(entry.getLong(key)).subtract(worldPosition);
-                entry.putLong(key, worldPosition.offset(transform.applyWithoutOffset(offset)).asLong());
-            }
-            PanelPart turned = part.type().read(entry);
-            if (turned != null) parts.put(slot, turned);
-        }
+        retarget(pos -> worldPosition.offset(transform.applyWithoutOffset(pos.subtract(worldPosition))));
         notifyUpdate();
     }
 

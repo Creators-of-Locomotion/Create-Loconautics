@@ -18,7 +18,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,10 +26,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class GaugeBlockEntity extends PanelBlockEntity {
-
     public record Gauge(BlockPos firebox, GaugeMetric metric, int background, int front,
                         int needleColor, int options) implements PanelPart {
-
         public static final BlockPos UNBOUND = new BlockPos(0, -2048, 0);
 
         public boolean bound() {
@@ -59,9 +56,9 @@ public class GaugeBlockEntity extends PanelBlockEntity {
         }
 
         @Override
-        public PanelPart relocated(Level level, BlockPos shift) {
-            if (!bound()) return this;
-            return new Gauge(PanelPart.followMoved(level, firebox, shift), metric, background, front, needleColor, options);
+        public PanelPart withTargets(List<PanelTarget> targets) {
+            BlockPos next = targets.isEmpty() ? UNBOUND : targets.getFirst().pos();
+            return new Gauge(next, metric, background, front, needleColor, options);
         }
 
         @Override

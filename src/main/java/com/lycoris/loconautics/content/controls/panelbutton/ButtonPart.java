@@ -14,7 +14,6 @@ import com.lycoris.loconautics.content.controls.panel.style.PanelStyles;
 import com.lycoris.loconautics.foundation.LoconauticsLang;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -66,11 +65,6 @@ public record ButtonPart(long pressedUntil, List<PanelTarget> links,
     }
 
     @Override
-    public PanelPart relocated(Level level, BlockPos shift) {
-        return new ButtonPart(pressedUntil, PanelPart.followMoved(level, links, shift), body, capColor, style, options);
-    }
-
-    @Override
     public PanelPartType type() {
         return PanelPartType.BUTTON;
     }
@@ -100,7 +94,7 @@ public record ButtonPart(long pressedUntil, List<PanelTarget> links,
     }
 
     @Override
-    public RedstoneLinkedPart withLinks(List<PanelTarget> next) {
+    public PanelPart withTargets(List<PanelTarget> next) {
         return new ButtonPart(pressedUntil, next, body, capColor, style, options);
     }
 

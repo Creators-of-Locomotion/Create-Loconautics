@@ -16,7 +16,6 @@ import com.lycoris.loconautics.foundation.LoconauticsLang;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import com.lycoris.loconautics.registry.LoconauticsSounds;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
@@ -67,11 +66,6 @@ public record SwitchPart(int power, List<PanelTarget> links, int body, int knobC
     }
 
     @Override
-    public PanelPart relocated(Level level, BlockPos shift) {
-        return new SwitchPart(power, PanelPart.followMoved(level, links, shift), body, knobColor, style, options);
-    }
-
-    @Override
     public PanelPartType type() {
         return PanelPartType.SWITCH;
     }
@@ -96,7 +90,7 @@ public record SwitchPart(int power, List<PanelTarget> links, int body, int knobC
     }
 
     @Override
-    public RedstoneLinkedPart withLinks(List<PanelTarget> next) {
+    public PanelPart withTargets(List<PanelTarget> next) {
         return new SwitchPart(power, next, body, knobColor, style, options);
     }
 
