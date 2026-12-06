@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.client;
 
+import net.minecraft.world.level.block.state.BlockState;
 import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
@@ -82,7 +83,7 @@ public final class PanelBindOutline {
             List<PanelTarget> targets = PanelBlockItem.unbroken(level, item.boundTargets(stack));
             if (targets.isEmpty()) continue;
             List<AABB> bounds = boxes(HELD_SLOT, level, targets);
-            Vec3 origin = aimedPanel(mc, level);
+            Vec3 origin = aimedOrigin(mc, level, item, stack);
             if (origin != null) links(HELD_SLOT, HELD_LINKS, origin, bounds);
             return;
         }
@@ -91,14 +92,21 @@ public final class PanelBindOutline {
     // read from the panel every tick, so an unbound or broken block drops out
     private static void showPanel(Level level) {
         if (shownPanel == null || !level.dimension().equals(shownDimension) || !level.isLoaded(shownPanel)) return;
-        PanelPart part = level.getBlockEntity(shownPanel) instanceof PanelBlockEntity panel
-                ? panel.getPart(shownSlot) : null;
+        BlockState state = level.getBlockState(shownPanel);
+        if (!(state.getBlock() instanceof PanelHost host)
+                || !(level.getBlockEntity(shownPanel) instanceof PanelBlockEntity panel)) {
+            shownPanel = null;
+            return;
+        }
+        PanelPart part = panel.getPart(shownSlot);
         List<PanelTarget> targets = part == null ? List.of() : PanelBlockItem.unbroken(level, part.targets());
         if (targets.isEmpty()) {
             shownPanel = null;
             return;
         }
-        links(SHOWN_SLOT, SHOWN_LINKS, Vec3.atCenterOf(shownPanel), boxes(SHOWN_SLOT, level, targets));
+        links(SHOWN_SLOT, SHOWN_LINKS,
+                host.partCenter(part.type(), state, shownPanel, shownSlot, panel.isCentered()),
+                boxes(SHOWN_SLOT, level, targets));
     }
 
     private static List<AABB> boxes(String slot, Level level, List<PanelTarget> targets) {
@@ -118,11 +126,12 @@ public final class PanelBindOutline {
     }
 
     @Nullable
-    private static Vec3 aimedPanel(Minecraft mc, Level level) {
+    private static Vec3 aimedOrigin(Minecraft mc, Level level, PanelBlockItem item, ItemStack stack) {
         if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK
-                || !(level.getBlockState(hit.getBlockPos()).getBlock() instanceof PanelHost)) {
+                || !(level.getBlockEntity(hit.getBlockPos()) instanceof PanelBlockEntity panel)) {
             return null;
         }
-        return hit.getLocation();
+        return item.previewOrigin(stack, panel, hit.getBlockPos(), level.getBlockState(hit.getBlockPos()),
+                hit.getLocation());
     }
 }

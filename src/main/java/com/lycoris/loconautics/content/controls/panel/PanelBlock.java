@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panel;
 
+import net.minecraft.world.phys.Vec3;
 import com.lycoris.loconautics.content.quadrant.QuadrantBlock;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.simibubi.create.api.schematic.requirement.SpecialBlockItemRequirement;
@@ -116,6 +117,13 @@ public abstract class PanelBlock extends QuadrantBlock
             if (panel != null) panel.releaseParts();
         }
         IBE.onRemove(state, level, pos, newState);
+    }
+
+    @Override
+    public Vec3 partCenter(PanelPartType type, BlockState state, BlockPos pos, QuadrantSlot slot, boolean centered) {
+        VoxelShape[][][] shapes = centered ? type.centeredShapes() : type.shapes();
+        return shapes[state.getValue(FACE).ordinal()][yawIndex(state.getValue(FACING))][slot.ordinal()]
+                .bounds().getCenter().add(Vec3.atLowerCornerOf(pos));
     }
 
     @Override

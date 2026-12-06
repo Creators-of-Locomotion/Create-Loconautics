@@ -234,8 +234,7 @@ public abstract class PanelBlockItem extends BlockItem {
 
         QuadrantSlot targeted = host.targetedSlot(pos, clicked, context.getClickLocation());
         QuadrantSlot free = panel.firstFreeSlot(targeted);
-        boolean center = host.supportsCenteredPart() && panel.partCount() == 0
-                && PanelBlock.aimedAtCenter(pos, clicked, context.getClickLocation());
+        boolean center = centers(host, panel, pos, clicked, context.getClickLocation());
         if (free == null || !panel.putPart(free, partFor(stack), center)) return InteractionResult.FAIL;
         panel.setLabel(free, stack.get(DataComponents.CUSTOM_NAME));
         CompoundTag picked = pickedConfig(stack);
@@ -252,6 +251,19 @@ public abstract class PanelBlockItem extends BlockItem {
             checkCockpit(player, panel);
         }
         return InteractionResult.CONSUME;
+    }
+
+    @Nullable
+    public Vec3 previewOrigin(ItemStack stack, PanelBlockEntity panel, BlockPos pos, BlockState state, Vec3 click) {
+        PanelPart part = partFor(stack);
+        if (part == null || !(state.getBlock() instanceof PanelHost host)) return null;
+        QuadrantSlot free = panel.firstFreeSlot(host.targetedSlot(pos, state, click));
+        if (free == null) return null;
+        return host.partCenter(part.type(), state, pos, free, centers(host, panel, pos, state, click));
+    }
+
+    private static boolean centers(PanelHost host, PanelBlockEntity panel, BlockPos pos, BlockState state, Vec3 click) {
+        return host.supportsCenteredPart() && panel.partCount() == 0 && PanelBlock.aimedAtCenter(pos, state, click);
     }
 
     private static void checkCockpit(Player player, PanelBlockEntity panel) {

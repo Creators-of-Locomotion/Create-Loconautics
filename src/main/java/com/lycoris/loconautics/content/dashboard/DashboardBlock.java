@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.dashboard;
 
+import com.lycoris.loconautics.content.controls.panel.PanelPartType;
 import com.mojang.serialization.MapCodec;
 import com.lycoris.loconautics.common.ShiftPlacement;
 import com.lycoris.loconautics.client.connected.ConnectedBlock;
@@ -354,6 +355,12 @@ public class DashboardBlock extends HorizontalDirectionalBlock
     private static void turnItem(DashboardBlockEntity board, QuadrantSlot slot, Level level, BlockPos pos) {
         board.turnItem(slot);
         level.playSound(null, pos, SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 1f, 1f);
+    }
+
+    @Override
+    public Vec3 partCenter(PanelPartType type, BlockState state, BlockPos pos, QuadrantSlot slot, boolean centered) {
+        Vec3 board = type.localBox(slot.modelX, slot.modelZ).getCenter();
+        return boardToBlock(state.getValue(FACING), board).add(Vec3.atLowerCornerOf(pos));
     }
 
     @Override
