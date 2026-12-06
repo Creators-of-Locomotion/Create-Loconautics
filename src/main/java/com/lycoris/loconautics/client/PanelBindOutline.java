@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.client;
 
+import java.util.Collections;
 import net.minecraft.world.level.block.state.BlockState;
 import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
@@ -44,6 +45,8 @@ public final class PanelBindOutline {
     @Nullable
     private static ResourceKey<Level> shownDimension;
 
+    private static List<PanelTarget> shownTargets = List.of();
+
     private PanelBindOutline() {
     }
 
@@ -61,6 +64,8 @@ public final class PanelBindOutline {
         }
         shownPanel = panel;
         shownSlot = slot;
+        shownTargets = level.getBlockEntity(panel) instanceof PanelBlockEntity be && be.getPart(slot) != null
+                ? be.getPart(slot).targets() : List.of();
         shownDimension = level.dimension();
         return true;
     }
@@ -98,15 +103,31 @@ public final class PanelBindOutline {
             shownPanel = null;
             return;
         }
-        PanelPart part = panel.getPart(shownSlot);
+        PanelPart part = shownPart(panel);
         List<PanelTarget> targets = part == null ? List.of() : PanelBlockItem.unbroken(level, part.targets());
         if (targets.isEmpty()) {
             shownPanel = null;
             return;
         }
+        shownTargets = part.targets();
         links(SHOWN_SLOT, SHOWN_LINKS,
                 host.partCenter(part.type(), state, shownPanel, shownSlot, panel.isCentered()),
                 boxes(SHOWN_SLOT, level, targets));
+    }
+
+    // a centered part moves over when a second one joins it, so it is found again by what it drives
+    @Nullable
+    private static PanelPart shownPart(PanelBlockEntity panel) {
+        PanelPart held = panel.getPart(shownSlot);
+        if (held != null && !Collections.disjoint(held.targets(), shownTargets)) return held;
+        for (QuadrantSlot slot : panel.slots()) {
+            PanelPart part = panel.getPart(slot);
+            if (part != null && part.targets().equals(shownTargets)) {
+                shownSlot = slot;
+                return part;
+            }
+        }
+        return null;
     }
 
     private static List<AABB> boxes(String slot, Level level, List<PanelTarget> targets) {
