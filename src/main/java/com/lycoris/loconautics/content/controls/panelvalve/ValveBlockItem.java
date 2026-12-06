@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panelvalve;
 
+import java.util.List;
 import com.lycoris.loconautics.content.boiler.safetyvalve.SafetyValveBlock;
 import com.lycoris.loconautics.content.combustion.SmallEngineBlock;
 import com.lycoris.loconautics.content.boiler.steamtakeoff.SteamTakeoffBlock;
@@ -26,11 +27,6 @@ public class ValveBlockItem extends PanelBlockItem {
         super(block, properties);
     }
 
-    @Nullable
-    public static BlockPos boundValve(ItemStack stack) {
-        return stack.get(LoconauticsRegistries.VALVE_TARGET.get());
-    }
-
     @Override
     protected void clearTarget(ItemStack stack) {
         stack.remove(LoconauticsRegistries.VALVE_TARGET.get());
@@ -50,8 +46,8 @@ public class ValveBlockItem extends PanelBlockItem {
         if (state.getBlock() instanceof SafetyValveBlock || state.getBlock() instanceof SteamTakeoffBlock
                 || state.getBlock() instanceof SmallEngineBlock) {
             if (!level.isClientSide) {
-                context.getItemInHand().set(LoconauticsRegistries.VALVE_TARGET.get(), pos);
-                announceBound(context.getItemInHand(), context.getPlayer(), level, state);
+                toggleTarget(LoconauticsRegistries.VALVE_TARGET.get(), context.getItemInHand(), context.getPlayer(),
+                        level, pos);
             }
             return InteractionResult.SUCCESS;
         }
@@ -62,8 +58,8 @@ public class ValveBlockItem extends PanelBlockItem {
     @Override
     @Nullable
     protected PanelPart partFor(ItemStack stack) {
-        BlockPos valve = boundValve(stack);
-        return valve == null ? null : new ValvePart(0f, valve, ValvePart.DEFAULT_WHEEL_COLOR);
+        List<BlockPos> targets = boundTargets(stack);
+        return targets.isEmpty() ? null : new ValvePart(0f, targets, ValvePart.DEFAULT_WHEEL_COLOR);
     }
 
     @Override
@@ -72,9 +68,8 @@ public class ValveBlockItem extends PanelBlockItem {
     }
 
     @Override
-    @Nullable
-    public BlockPos boundTarget(ItemStack stack) {
-        return boundValve(stack);
+    public List<BlockPos> boundTargets(ItemStack stack) {
+        return stack.getOrDefault(LoconauticsRegistries.VALVE_TARGET.get(), List.of());
     }
 
     @Override

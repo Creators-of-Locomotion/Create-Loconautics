@@ -37,7 +37,7 @@ public record LeverSelectorApplyPacket(BlockPos panelPos, int slot, int body, in
     public static void handle(LeverSelectorApplyPacket packet, IPayloadContext context) {
         PanelPartEdit.run(context, packet.panelPos(), packet.slot(), LeverPart.class,
                 (player, panel, slot, lever) -> panel.replacePart(slot,
-                        new LeverPart(lever.power(), lever.link(),
+                        new LeverPart(lever.power(), lever.links(),
                                 PanelPartType.clampBody(packet.body()),
                                 PanelPartType.clampColor(packet.knobColor()),
                                 PanelStyles.LEVER.clamp(packet.style()),

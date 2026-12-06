@@ -1,5 +1,7 @@
 package com.lycoris.loconautics.registry;
 
+import java.util.List;
+import com.lycoris.loconautics.content.controls.panel.PanelTargets;
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.common.experimental.ExperimentalFeature;
 import com.lycoris.loconautics.content.analogcontroller.AnalogControllerBlockEntity;
@@ -171,32 +173,32 @@ public final class LoconauticsRegistries {
                             .networkSynchronized(BlockPos.STREAM_CODEC)
                             .build());
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<BlockPos>>
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<BlockPos>>>
             VALVE_TARGET = DATA_COMPONENTS.register("valve_target", () ->
-                    DataComponentType.<BlockPos>builder()
-                            .persistent(BlockPos.CODEC)
-                            .networkSynchronized(BlockPos.STREAM_CODEC)
+                    DataComponentType.<List<BlockPos>>builder()
+                            .persistent(PanelTargets.CODEC)
+                            .networkSynchronized(PanelTargets.STREAM_CODEC)
                             .build());
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<BlockPos>>
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<BlockPos>>>
             BUTTON_TARGET = DATA_COMPONENTS.register("button_target", () ->
-                    DataComponentType.<BlockPos>builder()
-                            .persistent(BlockPos.CODEC)
-                            .networkSynchronized(BlockPos.STREAM_CODEC)
+                    DataComponentType.<List<BlockPos>>builder()
+                            .persistent(PanelTargets.CODEC)
+                            .networkSynchronized(PanelTargets.STREAM_CODEC)
                             .build());
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<BlockPos>>
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<BlockPos>>>
             SWITCH_TARGET = DATA_COMPONENTS.register("switch_target", () ->
-                    DataComponentType.<BlockPos>builder()
-                            .persistent(BlockPos.CODEC)
-                            .networkSynchronized(BlockPos.STREAM_CODEC)
+                    DataComponentType.<List<BlockPos>>builder()
+                            .persistent(PanelTargets.CODEC)
+                            .networkSynchronized(PanelTargets.STREAM_CODEC)
                             .build());
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<BlockPos>>
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<BlockPos>>>
             LEVER_TARGET = DATA_COMPONENTS.register("lever_target", () ->
-                    DataComponentType.<BlockPos>builder()
-                            .persistent(BlockPos.CODEC)
-                            .networkSynchronized(BlockPos.STREAM_CODEC)
+                    DataComponentType.<List<BlockPos>>builder()
+                            .persistent(PanelTargets.CODEC)
+                            .networkSynchronized(PanelTargets.STREAM_CODEC)
                             .build());
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>>

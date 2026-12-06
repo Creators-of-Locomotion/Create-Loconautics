@@ -1,5 +1,7 @@
 package com.lycoris.loconautics.content.controls.panel;
 
+import java.util.List;
+import java.util.ArrayList;
 import com.lycoris.loconautics.content.combustion.SmallEngineBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.target.PanelSignals;
 import com.lycoris.loconautics.content.controls.panel.target.RedstoneTarget;
@@ -10,21 +12,20 @@ import com.simibubi.create.content.redstone.link.RedstoneLinkBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
 
 public interface RedstoneLinkedPart extends PanelPart {
 
     int MAX_SIGNAL = 15;
 
-    @Nullable
-    BlockPos link();
+    List<BlockPos> links();
+
+    RedstoneLinkedPart withLinks(List<BlockPos> links);
 
     int signal(Level level);
 
     @Override
-    @Nullable
-    default BlockPos target() {
-        return link();
+    default List<BlockPos> targets() {
+        return links();
     }
 
     @Override
@@ -33,7 +34,7 @@ public interface RedstoneLinkedPart extends PanelPart {
     }
 
     default boolean connected(PanelBlockEntity panel) {
-        return link() != null || panel.hasLinkFrequency(this);
+        return !links().isEmpty() || panel.hasLinkFrequency(this);
     }
 
     default int engineSignal(int signal) {
@@ -44,42 +45,53 @@ public interface RedstoneLinkedPart extends PanelPart {
         transmission.driveSpeedFromPanel(signal);
     }
 
-    default void driveLink(PanelBlockEntity panel, QuadrantSlot slot, Level level, BlockPos link,
-                           PanelPart unlinked, int signal) {
-        if (!level.isLoaded(link)) return;
+    default void driveLinks(PanelBlockEntity panel, QuadrantSlot slot, Level level, int signal) {
+        List<BlockPos> gone = new ArrayList<>();
+        for (BlockPos link : links()) {
+            if (!driveLink(panel, slot, level, link, signal)) gone.add(link);
+        }
+        if (gone.isEmpty()) return;
+        panel.replacePart(slot, withLinks(links().stream().filter(link -> !gone.contains(link)).toList()));
+    }
+
+    private boolean driveLink(PanelBlockEntity panel, QuadrantSlot slot, Level level, BlockPos link, int signal) {
+        if (!level.isLoaded(link)) return true;
         SmallEngineBlockEntity engine = SmallEngineBlockEntity.resolve(level, link);
         if (engine != null) {
             engine.driveFromPanel(panel.outputSignal(slot, engineSignal(signal)));
-            return;
+            return true;
         }
         if (level.getBlockEntity(link) instanceof TransmissionBlockEntity transmission) {
             driveTransmission(transmission, panel.outputSignal(slot, signal));
-            return;
+            return true;
         }
         RedstoneTarget target = RedstoneTargets.of(level.getBlockState(link));
         if (target != null && level instanceof ServerLevel server) {
             int driven = Math.round(PanelDriveBus.report(level, link, panel.outputSignal(slot, signal)));
             PanelSignals.set(server, link, target.level(driven));
-            return;
+            return true;
         }
         if (!PanelLink.stillThere(level, link)) {
             PanelDriveBus.release(level, link);
             PanelSignals.release(level, link);
-            panel.replacePart(slot, unlinked);
-            return;
+            return false;
         }
         float driven = PanelDriveBus.report(level, link, panel.outputSignal(slot, signal));
         if (level.getBlockEntity(link) instanceof RedstoneLinkBlockEntity receiver) {
             receiver.setSignal(Math.round(driven));
         }
         PanelLink.set(level, link, true);
+        return true;
     }
 
     @Override
     default void onRemoved(PanelBlockEntity panel) {
         Level level = panel.getLevel();
-        BlockPos link = link();
-        if (link == null || level == null) return;
+        if (level == null) return;
+        links().forEach(link -> release(level, link));
+    }
+
+    private static void release(Level level, BlockPos link) {
         PanelDriveBus.release(level, link);
         PanelSignals.release(level, link);
         if (!level.isLoaded(link)) return;

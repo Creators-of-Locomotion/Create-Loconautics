@@ -37,9 +37,8 @@ public class GaugeBlockEntity extends PanelBlockEntity {
         }
 
         @Override
-        @Nullable
-        public BlockPos target() {
-            return bound() ? firebox : null;
+        public List<BlockPos> targets() {
+            return bound() ? List.of(firebox) : List.of();
         }
 
         public GaugeNeedle needle() {

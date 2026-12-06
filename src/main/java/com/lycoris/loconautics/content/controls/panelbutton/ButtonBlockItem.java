@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panelbutton;
 
+import java.util.List;
 import com.lycoris.loconautics.common.advancement.TrainAdvancements;
 import com.lycoris.loconautics.content.controls.panel.LinkBoundBlockItem;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
@@ -19,7 +20,7 @@ public class ButtonBlockItem extends LinkBoundBlockItem {
     }
 
     @Override
-    protected DataComponentType<BlockPos> targetComponent() {
+    protected DataComponentType<List<BlockPos>> targetComponent() {
         return LoconauticsRegistries.BUTTON_TARGET.get();
     }
 
@@ -37,7 +38,7 @@ public class ButtonBlockItem extends LinkBoundBlockItem {
 
     @Override
     protected PanelPart partFor(ItemStack stack) {
-        return new ButtonPart(0L, boundLink(stack), ButtonPart.DEFAULT_BODY, ButtonPart.DEFAULT_CAP_COLOR,
+        return new ButtonPart(0L, boundTargets(stack), ButtonPart.DEFAULT_BODY, ButtonPart.DEFAULT_CAP_COLOR,
                 ButtonPart.DEFAULT_STYLE, ButtonPart.DEFAULT_OPTIONS);
     }
 }

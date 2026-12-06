@@ -26,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public record ButtonPart(long pressedUntil, @Nullable BlockPos link,
+public record ButtonPart(long pressedUntil, List<BlockPos> links,
                          int body, int capColor, int style, int options) implements RedstoneLinkedPart {
 
     public static final int PRESS_TICKS = 20;
@@ -44,7 +44,7 @@ public record ButtonPart(long pressedUntil, @Nullable BlockPos link,
     public static ButtonPart read(CompoundTag tag) {
         int style = PanelPartNbt.readStyle(tag, PanelStyles.BUTTON, DEFAULT_STYLE);
         return new ButtonPart(tag.getLong("PressedUntil"),
-                PanelPartNbt.readLink(tag),
+                PanelPartNbt.readLinks(tag),
                 PanelPartNbt.readBody(tag, DEFAULT_BODY),
                 PanelPartNbt.readColor(tag, "CapColor", DEFAULT_CAP_COLOR),
                 style,
@@ -66,7 +66,7 @@ public record ButtonPart(long pressedUntil, @Nullable BlockPos link,
 
     @Override
     public PanelPart relocated(Level level, BlockPos shift) {
-        return new ButtonPart(pressedUntil, PanelPart.followMoved(level, link, shift), body, capColor, style, options);
+        return new ButtonPart(pressedUntil, PanelPart.followMoved(level, links, shift), body, capColor, style, options);
     }
 
     @Override
@@ -77,13 +77,13 @@ public record ButtonPart(long pressedUntil, @Nullable BlockPos link,
     @Override
     public void write(CompoundTag tag) {
         tag.putLong("PressedUntil", pressedUntil);
-        PanelPartNbt.writeAppearance(tag, link, body, "CapColor", capColor, style, options);
+        PanelPartNbt.writeAppearance(tag, links, body, "CapColor", capColor, style, options);
     }
 
     @Override
     public ItemStack asStack() {
         ItemStack stack = new ItemStack(BoilerBlocks.GAUGE_BUTTON_ITEM.get());
-        if (link != null) stack.set(LoconauticsRegistries.BUTTON_TARGET.get(), link);
+        if (!links.isEmpty()) stack.set(LoconauticsRegistries.BUTTON_TARGET.get(), links);
         return stack;
     }
 
@@ -95,9 +95,12 @@ public record ButtonPart(long pressedUntil, @Nullable BlockPos link,
             level.playSound(null, panel.getBlockPos(), SoundEvents.STONE_BUTTON_CLICK_OFF,
                     SoundSource.BLOCKS, 0.35f, 1.4f);
         }
-        if (link == null) return;
-        driveLink(panel, slot, level, link, new ButtonPart(pressedUntil, null, body, capColor, style, options),
-                signal(level));
+        driveLinks(panel, slot, level, signal(level));
+    }
+
+    @Override
+    public RedstoneLinkedPart withLinks(List<BlockPos> next) {
+        return new ButtonPart(pressedUntil, next, body, capColor, style, options);
     }
 
     @Override
@@ -110,7 +113,7 @@ public record ButtonPart(long pressedUntil, @Nullable BlockPos link,
         Level level = panel.getLevel();
         if (level == null) return InteractionResult.PASS;
 
-        panel.replacePart(slot, new ButtonPart(level.getGameTime() + PRESS_TICKS, link, body, capColor, style, options));
+        panel.replacePart(slot, new ButtonPart(level.getGameTime() + PRESS_TICKS, links, body, capColor, style, options));
         level.playSound(null, panel.getBlockPos(), SoundEvents.STONE_BUTTON_CLICK_ON,
                 SoundSource.BLOCKS, 0.35f, 1.4f);
         return InteractionResult.CONSUME;

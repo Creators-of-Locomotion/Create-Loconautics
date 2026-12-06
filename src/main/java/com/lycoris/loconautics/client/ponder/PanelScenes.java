@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.client.ponder;
 
+import java.util.List;
 import com.lycoris.loconautics.client.ponder.PartGui.Region;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
@@ -67,7 +68,7 @@ public class PanelScenes {
         scene.idle(70);
 
         click(scene, face, new ItemStack(BoilerBlocks.GAUGE_LEVER_ITEM.get()), false,
-                () -> putCentered(scene, QuadrantSlot.BOTTOM_LEFT, new LeverPart(0, LEFT_LINK, LeverPart.DEFAULT_BODY,
+                () -> putCentered(scene, QuadrantSlot.BOTTOM_LEFT, new LeverPart(0, List.of(LEFT_LINK), LeverPart.DEFAULT_BODY,
                         LeverPart.DEFAULT_KNOB_COLOR, LeverPart.DEFAULT_STYLE, LeverPart.DEFAULT_OPTIONS)));
         scene.overlay().showText(70)
                 .text("A lone part sits centered until a second one moves it to a corner")
@@ -297,7 +298,7 @@ public class PanelScenes {
         gui.hide(scene);
         scene.idle(15);
         scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class,
-                be -> be.replacePart(QuadrantSlot.TOP_LEFT, new ButtonPart(0L, LEFT_LINK, 1, 14,
+                be -> be.replacePart(QuadrantSlot.TOP_LEFT, new ButtonPart(0L, List.of(LEFT_LINK), 1, 14,
                         ButtonPart.DEFAULT_STYLE, look)));
         scene.idle(30);
     }
@@ -311,7 +312,7 @@ public class PanelScenes {
         scene.idle(10);
         scene.world().showSection(util.select().position(PANEL), Direction.SOUTH);
         scene.world().showSection(util.select().fromTo(LEFT_LAMP, LEFT_LINK), Direction.DOWN);
-        putCentered(scene, QuadrantSlot.TOP_LEFT, new ButtonPart(0L, LEFT_LINK, ButtonPart.DEFAULT_BODY,
+        putCentered(scene, QuadrantSlot.TOP_LEFT, new ButtonPart(0L, List.of(LEFT_LINK), ButtonPart.DEFAULT_BODY,
                 ButtonPart.DEFAULT_CAP_COLOR, ButtonPart.DEFAULT_STYLE, cased));
         scene.idle(20);
 
@@ -432,7 +433,7 @@ public class PanelScenes {
         scene.world().showSection(util.select().fromTo(CASING_LOW, CASING_HIGH), Direction.DOWN);
         scene.idle(10);
         scene.world().showSection(util.select().position(PANEL), Direction.SOUTH);
-        putCentered(scene, QuadrantSlot.TOP_LEFT, new ButtonPart(0L, LEFT_LINK, ButtonPart.DEFAULT_BODY,
+        putCentered(scene, QuadrantSlot.TOP_LEFT, new ButtonPart(0L, List.of(LEFT_LINK), ButtonPart.DEFAULT_BODY,
                 ButtonPart.DEFAULT_CAP_COLOR, ButtonPart.DEFAULT_STYLE, ButtonPart.DEFAULT_OPTIONS));
         scene.idle(20);
     }
@@ -447,17 +448,17 @@ public class PanelScenes {
     }
 
     private static void addButton(CreateSceneBuilder scene, QuadrantSlot slot, BlockPos link) {
-        put(scene, slot, new ButtonPart(0L, link, ButtonPart.DEFAULT_BODY, ButtonPart.DEFAULT_CAP_COLOR,
+        put(scene, slot, new ButtonPart(0L, List.of(link), ButtonPart.DEFAULT_BODY, ButtonPart.DEFAULT_CAP_COLOR,
                 ButtonPart.DEFAULT_STYLE, ButtonPart.DEFAULT_OPTIONS));
     }
 
     private static void addSwitch(CreateSceneBuilder scene, QuadrantSlot slot, BlockPos link, boolean on) {
-        put(scene, slot, new SwitchPart(on ? SwitchPart.MAX_POWER : 0, link,
+        put(scene, slot, new SwitchPart(on ? SwitchPart.MAX_POWER : 0, List.of(link),
                 SwitchPart.DEFAULT_BODY, SwitchPart.DEFAULT_KNOB_COLOR, SwitchPart.DEFAULT_STYLE, SwitchPart.DEFAULT_OPTIONS));
     }
 
     private static void addLever(CreateSceneBuilder scene, QuadrantSlot slot, BlockPos link, int power) {
-        put(scene, slot, new LeverPart(power, link, LeverPart.DEFAULT_BODY, LeverPart.DEFAULT_KNOB_COLOR,
+        put(scene, slot, new LeverPart(power, List.of(link), LeverPart.DEFAULT_BODY, LeverPart.DEFAULT_KNOB_COLOR,
                 LeverPart.DEFAULT_STYLE, LeverPart.DEFAULT_OPTIONS));
     }
 

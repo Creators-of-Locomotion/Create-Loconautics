@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panellever;
 
+import java.util.List;
 import com.lycoris.loconautics.content.controls.panel.LinkBoundBlockItem;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
@@ -15,7 +16,7 @@ public class LeverBlockItem extends LinkBoundBlockItem {
     }
 
     @Override
-    protected DataComponentType<BlockPos> targetComponent() {
+    protected DataComponentType<List<BlockPos>> targetComponent() {
         return LoconauticsRegistries.LEVER_TARGET.get();
     }
 
@@ -26,6 +27,6 @@ public class LeverBlockItem extends LinkBoundBlockItem {
 
     @Override
     protected PanelPart partFor(ItemStack stack) {
-        return new LeverPart(0, boundLink(stack), LeverPart.DEFAULT_BODY, LeverPart.DEFAULT_KNOB_COLOR, LeverPart.DEFAULT_STYLE, LeverPart.DEFAULT_OPTIONS);
+        return new LeverPart(0, boundTargets(stack), LeverPart.DEFAULT_BODY, LeverPart.DEFAULT_KNOB_COLOR, LeverPart.DEFAULT_STYLE, LeverPart.DEFAULT_OPTIONS);
     }
 }

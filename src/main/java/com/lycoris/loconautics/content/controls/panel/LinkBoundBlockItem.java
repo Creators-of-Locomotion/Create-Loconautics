@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panel;
 
+import java.util.List;
 import com.lycoris.loconautics.content.combustion.SmallEngineBlock;
 import com.lycoris.loconautics.content.controls.panel.target.RedstoneTargets;
 import com.lycoris.loconautics.content.transmission.TransmissionBlock;
@@ -16,7 +17,6 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 
@@ -26,13 +26,13 @@ public abstract class LinkBoundBlockItem extends PanelBlockItem {
         super(block, properties);
     }
 
-    protected abstract DataComponentType<BlockPos> targetComponent();
+    protected abstract DataComponentType<List<BlockPos>> targetComponent();
 
     protected abstract String langPrefix();
 
-    @Nullable
-    public BlockPos boundLink(ItemStack stack) {
-        return stack.get(targetComponent());
+    @Override
+    public List<BlockPos> boundTargets(ItemStack stack) {
+        return stack.getOrDefault(targetComponent(), List.of());
     }
 
     @Override
@@ -55,7 +55,7 @@ public abstract class LinkBoundBlockItem extends PanelBlockItem {
         if (state.getBlock() instanceof SmallEngineBlock || state.getBlock() instanceof TransmissionBlock
                 || RedstoneTargets.of(state) != null) {
             if (!level.isClientSide) {
-                bind(context.getItemInHand(), player, level, state, pos);
+                toggleTarget(targetComponent(), context.getItemInHand(), player, level, pos);
             }
             return InteractionResult.SUCCESS;
         }
@@ -65,23 +65,12 @@ public abstract class LinkBoundBlockItem extends PanelBlockItem {
         boolean receiver = state.getValue(RedstoneLinkBlock.RECEIVER);
         if (!level.isClientSide) {
             if (receiver) {
-                bind(context.getItemInHand(), player, level, state, pos);
+                toggleTarget(targetComponent(), context.getItemInHand(), player, level, pos);
             } else if (player != null) {
                 player.displayClientMessage(Component.translatable(langPrefix() + ".not_receiver"), true);
             }
         }
         return InteractionResult.SUCCESS;
-    }
-
-    private void bind(ItemStack stack, @Nullable Player player, Level level, BlockState state, BlockPos pos) {
-        stack.set(targetComponent(), pos);
-        announceBound(stack, player, level, state);
-    }
-
-    @Override
-    @Nullable
-    public BlockPos boundTarget(ItemStack stack) {
-        return boundLink(stack);
     }
 
     @Override

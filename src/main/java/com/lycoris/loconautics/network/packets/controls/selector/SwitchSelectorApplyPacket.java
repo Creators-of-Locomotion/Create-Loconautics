@@ -37,7 +37,7 @@ public record SwitchSelectorApplyPacket(BlockPos panelPos, int slot, int body, i
     public static void handle(SwitchSelectorApplyPacket packet, IPayloadContext context) {
         PanelPartEdit.run(context, packet.panelPos(), packet.slot(), SwitchPart.class,
                 (player, panel, slot, part) -> panel.replacePart(slot,
-                        new SwitchPart(part.power(), part.link(),
+                        new SwitchPart(part.power(), part.links(),
                                 PanelPartType.clampBody(packet.body()),
                                 PanelPartType.clampColor(packet.knobColor()),
                                 PanelStyles.SWITCH.clamp(packet.style()),

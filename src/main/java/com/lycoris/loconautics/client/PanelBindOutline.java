@@ -13,6 +13,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+
 public final class PanelBindOutline {
     private static final String HELD_SLOT = "loconautics:panel_bind_held";
 
@@ -20,8 +22,7 @@ public final class PanelBindOutline {
 
     private static final int COLOR = 0x6886c5;
 
-    @Nullable
-    private static BlockPos shown;
+    private static List<BlockPos> shown = List.of();
 
     @Nullable
     private static ResourceKey<Level> shownDimension;
@@ -29,18 +30,18 @@ public final class PanelBindOutline {
     private PanelBindOutline() {
     }
 
-    public static boolean isShown(BlockPos target) {
+    public static boolean isShown(List<BlockPos> targets) {
         Level level = Minecraft.getInstance().level;
-        return level != null && target.equals(shown) && level.dimension().equals(shownDimension);
+        return level != null && targets.equals(shown) && level.dimension().equals(shownDimension);
     }
 
-    public static boolean toggle(BlockPos target) {
+    public static boolean toggle(List<BlockPos> targets) {
         Level level = Minecraft.getInstance().level;
-        if (level == null || isShown(target)) {
-            shown = null;
+        if (level == null || isShown(targets)) {
+            shown = List.of();
             return false;
         }
-        shown = target;
+        shown = List.copyOf(targets);
         shownDimension = level.dimension();
         return true;
     }
@@ -49,29 +50,30 @@ public final class PanelBindOutline {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) {
-            shown = null;
+            shown = List.of();
             return;
         }
-        BlockPos held = heldTarget(player, mc.level);
-        if (held != null) outline(HELD_SLOT, held);
-        if (shown != null && !shown.equals(held) && isShown(shown)) outline(SHOWN_SLOT, shown);
+        List<BlockPos> held = heldTargets(player, mc.level);
+        outline(HELD_SLOT, held);
+        if (!shown.equals(held) && isShown(shown)) outline(SHOWN_SLOT, shown);
     }
 
-    private static void outline(String slot, BlockPos target) {
-        Outliner.getInstance().chaseAABB(slot, new AABB(target))
-                .colored(COLOR)
-                .withFaceTextures(AllSpecialTextures.CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED)
-                .lineWidth(1 / 16f);
+    private static void outline(String slot, List<BlockPos> targets) {
+        for (int i = 0; i < targets.size(); i++) {
+            Outliner.getInstance().chaseAABB(slot + i, new AABB(targets.get(i)))
+                    .colored(COLOR)
+                    .withFaceTextures(AllSpecialTextures.CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED)
+                    .lineWidth(1 / 16f);
+        }
     }
 
-    @Nullable
-    private static BlockPos heldTarget(LocalPlayer player, Level level) {
+    private static List<BlockPos> heldTargets(LocalPlayer player, Level level) {
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack stack = player.getItemInHand(hand);
             if (!(stack.getItem() instanceof PanelBlockItem item) || PanelBlockItem.boundElsewhere(stack, level)) continue;
-            BlockPos target = item.boundTarget(stack);
-            if (target != null) return target;
+            List<BlockPos> targets = item.boundTargets(stack);
+            if (!targets.isEmpty()) return targets;
         }
-        return null;
+        return List.of();
     }
 }

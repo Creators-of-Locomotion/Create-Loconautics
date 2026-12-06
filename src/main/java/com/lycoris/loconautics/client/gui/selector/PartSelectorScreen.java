@@ -161,12 +161,12 @@ public abstract class PartSelectorScreen extends AbstractSimiContainerScreen<Pan
         confirm.setToolTip(Component.translatable("gui.loconautics." + titleKey + ".done"));
         addRenderableWidget(confirm);
 
-        BlockPos target = menu.part() == null ? null : menu.part().target();
-        if (target != null) {
+        List<BlockPos> targets = menu.part() == null ? List.of() : menu.part().targets();
+        if (!targets.isEmpty()) {
             IconButton locate = new SelectorSpriteButton(guiLeft + locateX(), guiTop + SelectorPanel.CONFIRM_Y,
                     AllIcons.I_TARGET);
-            locate.green = PanelBindOutline.isShown(target);
-            locate.withCallback(() -> locate.green = PanelBindOutline.toggle(target));
+            locate.green = PanelBindOutline.isShown(targets);
+            locate.withCallback(() -> locate.green = PanelBindOutline.toggle(targets));
             locate.setToolTip(Component.translatable("gui.loconautics.selector.show_target"));
             addRenderableWidget(locate);
         }

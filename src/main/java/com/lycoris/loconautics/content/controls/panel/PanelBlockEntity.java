@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panel;
 
+import java.util.stream.IntStream;
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.client.ClientAccess;
 import com.lycoris.loconautics.content.controls.panellever.LeverHoldInteraction;
@@ -188,7 +189,7 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
         PanelPart part = parts.get(slot);
         if (part == null) return ItemStack.EMPTY;
         ItemStack stack = part.asStack();
-        BlockPos target = part.target();
+        BlockPos target = part.targets().isEmpty() ? null : part.targets().getLast();
         if (target != null && level != null && level.isLoaded(target)) {
             stack.set(LoconauticsRegistries.BOUND_BLOCK.get(),
                     BuiltInRegistries.BLOCK.getKey(level.getBlockState(target).getBlock()));
@@ -376,18 +377,36 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
     private void writeTargetsRelative(CompoundTag entry) {
         SubLevelSchematicSerializationContext context = SubLevelSchematicSerializationContext.getCurrentContext();
         boolean saving = context != null && context.getType() == SubLevelSchematicSerializationContext.Type.SAVE && level != null;
+        if (entry.contains(PanelTargets.KEY)) {
+            int[] offsets = PanelTargets.read(entry, PanelTargets.KEY).stream()
+                    .filter(target -> !saving || sameBody(target))
+                    .map(target -> target.subtract(worldPosition))
+                    .flatMapToInt(offset -> IntStream.of(offset.getX(), offset.getY(), offset.getZ()))
+                    .toArray();
+            entry.remove(PanelTargets.KEY);
+            entry.putIntArray(PanelTargets.KEY + OFFSET_SUFFIX, offsets);
+        }
         for (String key : TARGET_KEYS) {
             if (!entry.contains(key)) continue;
             BlockPos target = BlockPos.of(entry.getLong(key));
             entry.remove(key);
-            if (saving && Sable.HELPER.getContaining(level, target) != Sable.HELPER.getContaining(level, worldPosition)) continue;
+            if (saving && !sameBody(target)) continue;
             BlockPos offset = target.subtract(worldPosition);
             entry.putIntArray(key + OFFSET_SUFFIX, new int[] {offset.getX(), offset.getY(), offset.getZ()});
         }
     }
 
+    private boolean sameBody(BlockPos target) {
+        return Sable.HELPER.getContaining(level, target) == Sable.HELPER.getContaining(level, worldPosition);
+    }
+
     private CompoundTag readTargetsRelative(CompoundTag entry) {
         CompoundTag copy = entry.copy();
+        int[] offsets = copy.getIntArray(PanelTargets.KEY + OFFSET_SUFFIX);
+        copy.remove(PanelTargets.KEY + OFFSET_SUFFIX);
+        PanelTargets.write(copy, IntStream.range(0, offsets.length / 3)
+                .mapToObj(i -> worldPosition.offset(offsets[i * 3], offsets[i * 3 + 1], offsets[i * 3 + 2]))
+                .toList());
         for (String key : TARGET_KEYS) {
             int[] offset = copy.getIntArray(key + OFFSET_SUFFIX);
             copy.remove(key + OFFSET_SUFFIX);
@@ -403,6 +422,11 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
             if (part == null) continue;
             CompoundTag entry = new CompoundTag();
             part.write(entry);
+            if (entry.contains(PanelTargets.KEY)) {
+                PanelTargets.write(entry, PanelTargets.read(entry, PanelTargets.KEY).stream()
+                        .map(target -> worldPosition.offset(transform.applyWithoutOffset(target.subtract(worldPosition))))
+                        .toList());
+            }
             for (String key : TARGET_KEYS) {
                 if (!entry.contains(key)) continue;
                 BlockPos offset = BlockPos.of(entry.getLong(key)).subtract(worldPosition);
@@ -462,6 +486,9 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
         if (current == null || type != current.type()) return;
         CompoundTag bound = new CompoundTag();
         current.write(bound);
+        entry.remove(PanelTargets.KEY);
+        entry.remove(PanelTargets.KEY + OFFSET_SUFFIX);
+        if (bound.contains(PanelTargets.KEY)) PanelTargets.write(entry, current.targets());
         for (String key : TARGET_KEYS) {
             entry.remove(key);
             entry.remove(key + OFFSET_SUFFIX);
