@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.client;
 
 import com.lycoris.loconautics.content.controls.panel.PanelBlockItem;
+import com.lycoris.loconautics.content.controls.panel.PanelHost;
 import com.simibubi.create.AllSpecialTextures;
 import net.createmod.catnip.outliner.Outliner;
 import net.minecraft.client.Minecraft;
@@ -11,6 +12,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -20,9 +24,16 @@ public final class PanelBindOutline {
 
     private static final String SHOWN_SLOT = "loconautics:panel_bind_shown";
 
-    private static final int COLOR = 0x6886c5;
+    private static final float LINE_WIDTH = 1 / 16f;
 
-    private static List<BlockPos> shown = List.of();
+    private static final PanelLinkOutline HELD_LINKS = new PanelLinkOutline();
+
+    private static final PanelLinkOutline SHOWN_LINKS = new PanelLinkOutline();
+
+    @Nullable
+    private static BlockPos shownPanel;
+
+    private static List<BlockPos> shownTargets = List.of();
 
     @Nullable
     private static ResourceKey<Level> shownDimension;
@@ -30,18 +41,20 @@ public final class PanelBindOutline {
     private PanelBindOutline() {
     }
 
-    public static boolean isShown(List<BlockPos> targets) {
+    public static boolean isShown(BlockPos panel, List<BlockPos> targets) {
         Level level = Minecraft.getInstance().level;
-        return level != null && targets.equals(shown) && level.dimension().equals(shownDimension);
+        return level != null && panel.equals(shownPanel) && targets.equals(shownTargets)
+                && level.dimension().equals(shownDimension);
     }
 
-    public static boolean toggle(List<BlockPos> targets) {
+    public static boolean toggle(BlockPos panel, List<BlockPos> targets) {
         Level level = Minecraft.getInstance().level;
-        if (level == null || isShown(targets)) {
-            shown = List.of();
+        if (level == null || isShown(panel, targets)) {
+            shownPanel = null;
             return false;
         }
-        shown = List.copyOf(targets);
+        shownPanel = panel;
+        shownTargets = List.copyOf(targets);
         shownDimension = level.dimension();
         return true;
     }
@@ -50,21 +63,42 @@ public final class PanelBindOutline {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) {
-            shown = List.of();
+            shownPanel = null;
             return;
         }
         List<BlockPos> held = heldTargets(player, mc.level);
-        outline(HELD_SLOT, held);
-        if (!shown.equals(held) && isShown(shown)) outline(SHOWN_SLOT, shown);
+        if (!held.isEmpty()) {
+            boxes(HELD_SLOT, held);
+            Vec3 aim = aimedPanel(mc, mc.level);
+            if (aim != null) links(HELD_SLOT, HELD_LINKS, aim, held);
+        }
+        if (shownPanel != null && isShown(shownPanel, shownTargets)) {
+            boxes(SHOWN_SLOT, shownTargets);
+            links(SHOWN_SLOT, SHOWN_LINKS, Vec3.atCenterOf(shownPanel), shownTargets);
+        }
     }
 
-    private static void outline(String slot, List<BlockPos> targets) {
+    private static void boxes(String slot, List<BlockPos> targets) {
         for (int i = 0; i < targets.size(); i++) {
             Outliner.getInstance().chaseAABB(slot + i, new AABB(targets.get(i)))
-                    .colored(COLOR)
+                    .colored(PanelLinkOutline.pulse())
                     .withFaceTextures(AllSpecialTextures.CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED)
-                    .lineWidth(1 / 16f);
+                    .lineWidth(LINE_WIDTH);
         }
+    }
+
+    private static void links(String slot, PanelLinkOutline outline, Vec3 from, List<BlockPos> targets) {
+        outline.set(from, targets);
+        Outliner.getInstance().showOutline(slot, outline).lineWidth(LINE_WIDTH / 2);
+    }
+
+    @Nullable
+    private static Vec3 aimedPanel(Minecraft mc, Level level) {
+        if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK
+                || !(level.getBlockState(hit.getBlockPos()).getBlock() instanceof PanelHost)) {
+            return null;
+        }
+        return hit.getLocation();
     }
 
     private static List<BlockPos> heldTargets(LocalPlayer player, Level level) {

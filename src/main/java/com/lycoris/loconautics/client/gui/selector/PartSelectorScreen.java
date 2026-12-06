@@ -165,8 +165,8 @@ public abstract class PartSelectorScreen extends AbstractSimiContainerScreen<Pan
         if (!targets.isEmpty()) {
             IconButton locate = new SelectorSpriteButton(guiLeft + locateX(), guiTop + SelectorPanel.CONFIRM_Y,
                     AllIcons.I_TARGET);
-            locate.green = PanelBindOutline.isShown(targets);
-            locate.withCallback(() -> locate.green = PanelBindOutline.toggle(targets));
+            locate.green = PanelBindOutline.isShown(panelPos, targets);
+            locate.withCallback(() -> locate.green = PanelBindOutline.toggle(panelPos, targets));
             locate.setToolTip(Component.translatable("gui.loconautics.selector.show_target"));
             addRenderableWidget(locate);
         }
