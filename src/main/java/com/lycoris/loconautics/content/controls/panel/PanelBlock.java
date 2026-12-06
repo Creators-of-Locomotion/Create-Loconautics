@@ -1,14 +1,13 @@
 package com.lycoris.loconautics.content.controls.panel;
 
+import net.minecraft.world.phys.Vec3;
 import com.lycoris.loconautics.content.quadrant.QuadrantBlock;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.simibubi.create.api.schematic.requirement.SpecialBlockItemRequirement;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.schematics.requirement.ItemRequirement;
 import com.simibubi.create.foundation.block.IBE;
-import dev.ryanhcode.sable.api.block.BlockSubLevelAssemblyListener;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -33,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public abstract class PanelBlock extends QuadrantBlock
-        implements IWrenchable, PanelHost, BlockSubLevelAssemblyListener, SpecialBlockItemRequirement {
+        implements IWrenchable, PanelHost, SpecialBlockItemRequirement {
     public static final double[] FLAT_SLOT_BOX = {1, 0, 1, 7, 2, 7};
 
     private static final VoxelShape[][][] FLAT_SHAPES = buildShapes(FLAT_SLOT_BOX);
@@ -45,14 +44,6 @@ public abstract class PanelBlock extends QuadrantBlock
     @Nullable
     protected static PanelBlockEntity panelAt(BlockGetter level, BlockPos pos) {
         return PanelHost.panelAt(level, pos);
-    }
-
-    @Override
-    public void afterMove(ServerLevel originLevel, ServerLevel resultingLevel, BlockState newState,
-                          BlockPos oldPos, BlockPos newPos) {
-        if (resultingLevel.getBlockEntity(newPos) instanceof PanelBlockEntity panel) {
-            panel.onAssembled(newPos.subtract(oldPos));
-        }
     }
 
     @Override
@@ -116,6 +107,13 @@ public abstract class PanelBlock extends QuadrantBlock
             if (panel != null) panel.releaseParts();
         }
         IBE.onRemove(state, level, pos, newState);
+    }
+
+    @Override
+    public Vec3 partCenter(PanelPartType type, BlockState state, BlockPos pos, QuadrantSlot slot, boolean centered) {
+        VoxelShape[][][] shapes = centered ? type.centeredShapes() : type.shapes();
+        return shapes[state.getValue(FACE).ordinal()][yawIndex(state.getValue(FACING))][slot.ordinal()]
+                .bounds().getCenter().add(Vec3.atLowerCornerOf(pos));
     }
 
     @Override

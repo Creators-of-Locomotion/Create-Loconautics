@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panelgauge;
 
+import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import com.lycoris.loconautics.content.controls.panel.PanelFrequencyMenu;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
@@ -17,7 +18,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,14 +26,17 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class GaugeBlockEntity extends PanelBlockEntity {
-
     public record Gauge(BlockPos firebox, GaugeMetric metric, int background, int front,
                         int needleColor, int options) implements PanelPart {
-
         public static final BlockPos UNBOUND = new BlockPos(0, -2048, 0);
 
         public boolean bound() {
             return !UNBOUND.equals(firebox);
+        }
+
+        @Override
+        public List<PanelTarget> targets() {
+            return bound() ? List.of(new PanelTarget(firebox)) : List.of();
         }
 
         public GaugeNeedle needle() {
@@ -53,9 +56,9 @@ public class GaugeBlockEntity extends PanelBlockEntity {
         }
 
         @Override
-        public PanelPart relocated(Level level, BlockPos shift) {
-            if (!bound()) return this;
-            return new Gauge(PanelPart.followMoved(level, firebox, shift), metric, background, front, needleColor, options);
+        public PanelPart withTargets(List<PanelTarget> targets) {
+            BlockPos next = targets.isEmpty() ? UNBOUND : targets.getFirst().pos();
+            return new Gauge(next, metric, background, front, needleColor, options);
         }
 
         @Override
@@ -207,7 +210,7 @@ public class GaugeBlockEntity extends PanelBlockEntity {
 
     @Nullable
     static BlockEntity sourceOf(PanelBlockEntity panel, @Nullable Gauge gauge) {
-        if (panel.getLevel() == null || gauge == null) return null;
+        if (panel.getLevel() == null || gauge == null || !panel.getLevel().isLoaded(gauge.firebox())) return null;
         BlockEntity source = panel.getLevel().getBlockEntity(gauge.firebox());
         if (source == null && gauge.metric().group() == GaugeMetric.Group.SMALL_ENGINE) {
             return SmallEngineBlockEntity.resolve(panel.getLevel(), gauge.firebox());

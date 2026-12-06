@@ -1,9 +1,15 @@
 package com.lycoris.loconautics.content.controls.panel;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.core.component.DataComponentType;
+import java.util.ArrayList;
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.common.advancement.TrainAdvancements;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
+import com.simibubi.create.AllSoundEvents;
+import com.simibubi.create.infrastructure.config.AllConfigs;
+import dev.ryanhcode.sable.Sable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,6 +17,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
@@ -28,11 +35,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 public abstract class PanelBlockItem extends BlockItem {
+
+    private static final int PRUNE_TICKS = 10;
 
     protected PanelBlockItem(Block block, Properties properties) {
         super(block, properties);
@@ -41,27 +51,104 @@ public abstract class PanelBlockItem extends BlockItem {
     @Nullable
     protected abstract PanelPart partFor(ItemStack stack);
 
+    protected void keepTargets(ItemStack stack, List<PanelTarget> targets) {
+    }
+
+    public static List<PanelTarget> unbroken(Level level, List<PanelTarget> targets) {
+        return targets.stream().filter(target -> !target.gone(level)).toList();
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+        if (level.isClientSide || level.getGameTime() % PRUNE_TICKS != 0 || boundElsewhere(stack, level)) return;
+        List<PanelTarget> targets = boundTargets(stack);
+        List<PanelTarget> left = unbroken(level, targets);
+        if (left.size() == targets.size()) return;
+        if (left.isEmpty()) {
+            clearTarget(stack);
+            forgetBoundBlock(stack);
+        } else {
+            keepTargets(stack, left);
+        }
+    }
+
     protected void onPartPlaced(Player player, BlockPos pos, QuadrantSlot slot, ItemStack stack) {
     }
 
     protected void notifyCannotPlace(Player player) {
     }
 
-    @Nullable
-    protected BlockPos boundTarget(ItemStack stack) {
-        return null;
+    public List<PanelTarget> boundTargets(ItemStack stack) {
+        return List.of();
     }
 
-    protected final void announceBound(ItemStack stack, @Nullable Player player, BlockState state) {
+    public static boolean boundElsewhere(ItemStack stack, Level level) {
+        ResourceKey<Level> dimension = stack.get(LoconauticsRegistries.BOUND_DIMENSION.get());
+        return dimension != null && !dimension.equals(level.dimension());
+    }
+
+    private boolean outOfRange(ItemStack stack, Level level, BlockPos placedPos, @Nullable Player player) {
+        List<PanelTarget> targets = boundTargets(stack);
+        if (targets.isEmpty()) return false;
+        double range = AllConfigs.server().logistics.linkRange.get();
+        if (!boundElsewhere(stack, level) && targets.stream().allMatch(target -> Sable.HELPER
+                .distanceSquaredWithSubLevels(level, Vec3.atCenterOf(placedPos), Vec3.atCenterOf(target.pos())) < range * range)) {
+            return false;
+        }
+        if (player != null) {
+            if (level.isClientSide) AllSoundEvents.DENY.playFrom(player);
+            else player.displayClientMessage(Component.translatable("gui.loconautics.bound_too_far")
+                    .withStyle(ChatFormatting.RED), true);
+        }
+        return true;
+    }
+
+    protected final void announceBound(ItemStack stack, @Nullable Player player, Level level, BlockState state) {
         stack.set(LoconauticsRegistries.BOUND_BLOCK.get(), BuiltInRegistries.BLOCK.getKey(state.getBlock()));
+        stack.set(LoconauticsRegistries.BOUND_DIMENSION.get(), level.dimension());
         if (player != null) {
             player.displayClientMessage(Component.translatable("gui.loconautics.bound_message",
                     state.getBlock().getName()).withStyle(ChatFormatting.GREEN), true);
         }
     }
 
+    protected final void toggleTarget(DataComponentType<List<PanelTarget>> component, ItemStack stack,
+                                      @Nullable Player player, Level level, PanelTarget clicked) {
+        BlockPos pos = clicked.pos();
+        List<PanelTarget> targets = new ArrayList<>(boundElsewhere(stack, level) ? List.of() : boundTargets(stack));
+        if (!targets.remove(clicked)) {
+            if (targets.size() >= PanelTargets.MAX) {
+                if (player != null) {
+                    player.displayClientMessage(Component.translatable("gui.loconautics.bound_full")
+                            .withStyle(ChatFormatting.RED), true);
+                }
+                return;
+            }
+            targets.add(clicked);
+            stack.set(component, List.copyOf(targets));
+            announceBound(stack, player, level, level.getBlockState(pos));
+            return;
+        }
+        if (targets.isEmpty()) {
+            clearTarget(stack);
+            forgetBoundBlock(stack);
+        } else {
+            stack.set(component, List.copyOf(targets));
+            BlockPos last = targets.getLast().pos();
+            if (level.isLoaded(last)) {
+                stack.set(LoconauticsRegistries.BOUND_BLOCK.get(),
+                        BuiltInRegistries.BLOCK.getKey(level.getBlockState(last).getBlock()));
+            }
+        }
+        if (player != null) {
+            player.displayClientMessage(Component.translatable("gui.loconautics.bound_removed",
+                    level.getBlockState(pos).getBlock().getName()).withStyle(ChatFormatting.RED), true);
+        }
+    }
+
     protected final void forgetBoundBlock(ItemStack stack) {
         stack.remove(LoconauticsRegistries.BOUND_BLOCK.get());
+        stack.remove(LoconauticsRegistries.BOUND_DIMENSION.get());
     }
 
     protected abstract void clearTarget(ItemStack stack);
@@ -69,7 +156,7 @@ public abstract class PanelBlockItem extends BlockItem {
     protected abstract String clearedKey();
 
     private boolean tryUnbind(ItemStack stack, @Nullable Player player, Level level) {
-        if (player == null || !player.isShiftKeyDown() || boundTarget(stack) == null) return false;
+        if (player == null || !player.isShiftKeyDown() || boundTargets(stack).isEmpty()) return false;
         if (!level.isClientSide) {
             clearTarget(stack);
             forgetBoundBlock(stack);
@@ -93,16 +180,20 @@ public abstract class PanelBlockItem extends BlockItem {
 
     @Override
     public boolean isFoil(ItemStack stack) {
-        return boundTarget(stack) != null;
+        return !boundTargets(stack).isEmpty();
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
         ResourceLocation bound = stack.get(LoconauticsRegistries.BOUND_BLOCK.get());
-        if (boundTarget(stack) != null && bound != null) {
-            tooltip.add(Component.translatable("gui.loconautics.bound_to",
-                            BuiltInRegistries.BLOCK.get(bound).getName())
+        int count = boundTargets(stack).size();
+        if (count == 0 || bound == null) return;
+        tooltip.add(Component.translatable("gui.loconautics.bound_to",
+                        BuiltInRegistries.BLOCK.get(bound).getName())
+                .withStyle(ChatFormatting.GREEN));
+        if (count > 1) {
+            tooltip.add(Component.translatable("gui.loconautics.bound_more", count - 1)
                     .withStyle(ChatFormatting.GREEN));
         }
     }
@@ -138,13 +229,12 @@ public abstract class PanelBlockItem extends BlockItem {
             return InteractionResult.FAIL;
         }
 
-        if (panel.isFull()) return InteractionResult.FAIL;
+        if (panel.isFull() || outOfRange(stack, level, pos, player)) return InteractionResult.FAIL;
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
         QuadrantSlot targeted = host.targetedSlot(pos, clicked, context.getClickLocation());
         QuadrantSlot free = panel.firstFreeSlot(targeted);
-        boolean center = host.supportsCenteredPart() && panel.partCount() == 0
-                && PanelBlock.aimedAtCenter(pos, clicked, context.getClickLocation());
+        boolean center = centers(host, panel, pos, clicked, context.getClickLocation());
         if (free == null || !panel.putPart(free, partFor(stack), center)) return InteractionResult.FAIL;
         panel.setLabel(free, stack.get(DataComponents.CUSTOM_NAME));
         CompoundTag picked = pickedConfig(stack);
@@ -163,6 +253,19 @@ public abstract class PanelBlockItem extends BlockItem {
         return InteractionResult.CONSUME;
     }
 
+    @Nullable
+    public Vec3 previewOrigin(ItemStack stack, PanelBlockEntity panel, BlockPos pos, BlockState state, Vec3 click) {
+        PanelPart part = partFor(stack);
+        if (part == null || !(state.getBlock() instanceof PanelHost host)) return null;
+        QuadrantSlot free = panel.firstFreeSlot(host.targetedSlot(pos, state, click));
+        if (free == null) return null;
+        return host.partCenter(part.type(), state, pos, free, centers(host, panel, pos, state, click));
+    }
+
+    private static boolean centers(PanelHost host, PanelBlockEntity panel, BlockPos pos, BlockState state, Vec3 click) {
+        return host.supportsCenteredPart() && panel.partCount() == 0 && PanelBlock.aimedAtCenter(pos, state, click);
+    }
+
     private static void checkCockpit(Player player, PanelBlockEntity panel) {
         if (player instanceof ServerPlayer serverPlayer) {
             TrainAdvancements.panelChanged(serverPlayer, panel);
@@ -178,6 +281,9 @@ public abstract class PanelBlockItem extends BlockItem {
         }
         // vanilla would load the picked tag under the wrong slot
         ItemStack held = context.getItemInHand();
+        if (outOfRange(held, context.getLevel(), context.getClickedPos(), context.getPlayer())) {
+            return InteractionResult.FAIL;
+        }
         CustomData picked = held.get(DataComponents.BLOCK_ENTITY_DATA);
         try {
             return super.place(context);

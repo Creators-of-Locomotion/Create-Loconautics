@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panellever;
 
+import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import com.lycoris.loconautics.content.controls.panel.PanelFrequencyMenu;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
@@ -12,7 +13,6 @@ import com.lycoris.loconautics.content.controls.panel.style.PanelStyles;
 import com.lycoris.loconautics.foundation.LoconauticsLang;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -20,11 +20,10 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public record LeverPart(int power, @Nullable BlockPos link, int body, int knobColor, int style, int options) implements RedstoneLinkedPart {
+public record LeverPart(int power, List<PanelTarget> links, int body, int knobColor, int style, int options) implements RedstoneLinkedPart {
 
     public static final int MAX_POWER = 15;
 
@@ -43,7 +42,7 @@ public record LeverPart(int power, @Nullable BlockPos link, int body, int knobCo
     public static LeverPart read(CompoundTag tag) {
         int style = PanelPartNbt.readStyle(tag, PanelStyles.LEVER, DEFAULT_STYLE);
         return new LeverPart(clamp(tag.getInt("Power")),
-                PanelPartNbt.readLink(tag),
+                PanelPartNbt.readLinks(tag),
                 PanelPartNbt.readBody(tag, DEFAULT_BODY),
                 PanelPartNbt.readColor(tag, "KnobColor", DEFAULT_KNOB_COLOR),
                 style,
@@ -59,11 +58,6 @@ public record LeverPart(int power, @Nullable BlockPos link, int body, int knobCo
     }
 
     @Override
-    public PanelPart relocated(Level level, BlockPos shift) {
-        return new LeverPart(power, PanelPart.followMoved(level, link, shift), body, knobColor, style, options);
-    }
-
-    @Override
     public PanelPartType type() {
         return PanelPartType.LEVER;
     }
@@ -71,21 +65,25 @@ public record LeverPart(int power, @Nullable BlockPos link, int body, int knobCo
     @Override
     public void write(CompoundTag tag) {
         tag.putInt("Power", power);
-        PanelPartNbt.writeAppearance(tag, link, body, "KnobColor", knobColor, style, options);
+        PanelPartNbt.writeAppearance(tag, links, body, "KnobColor", knobColor, style, options);
     }
 
     @Override
     public ItemStack asStack() {
         ItemStack stack = new ItemStack(BoilerBlocks.GAUGE_LEVER_ITEM.get());
-        if (link != null) stack.set(LoconauticsRegistries.LEVER_TARGET.get(), link);
+        if (!links.isEmpty()) stack.set(LoconauticsRegistries.LEVER_TARGET.get(), links);
         return stack;
     }
 
     @Override
     public void serverTick(PanelBlockEntity panel, QuadrantSlot slot) {
         Level level = panel.getLevel();
-        if (link == null || level == null) return;
-        driveLink(panel, slot, level, link, new LeverPart(power, null, body, knobColor, style, options), power);
+        if (level != null) driveLinks(panel, slot, level, power);
+    }
+
+    @Override
+    public PanelPart withTargets(List<PanelTarget> next) {
+        return new LeverPart(power, next, body, knobColor, style, options);
     }
 
     @Override

@@ -27,6 +27,11 @@
 - Wagons no longer creep into a stopped locomotive at a station after a reload.
 - The locomotive gauge fuel time counts every fuel item left in the portable engine.
 - Blocks linked to a panel show their power on every player screen.
+- Trains you leave unsteered no longer turn off on their own at switches.
+- Panel parts no longer load far chunks to reach a block they are bound to.
+- A ctrl picked panel part can be bound to a new block or unbound again.
+- Picked or broken panel parts keep showing which block they are bound to.
+- Bound panel parts keep their blocks when a train is assembled.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.
@@ -45,6 +50,11 @@
 - Headlight blocks come in four types and sixteen colors, lit lenses follow redstone.
 - Headlights cast light beams with glare, haze and optional shadows.
 - A Vanilla Light setting swaps headlight beams for plain Minecraft light.
+- Hold Ctrl over a headlight item to open its settings.
+- Bound panel parts show a cube on their block when held or toggled in their screen.
+- Panel parts other than gauges can bind up to eight blocks.
+- Moving dashed lines show which blocks a panel part drives.
+- Panel parts bind single headlights in a shared block.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.
@@ -52,6 +62,8 @@
 - A powered nozzle socket lets go of its nozzle and keeps the lid shut.
 - The front of a boiler locomotive is the side with the pistons.
 - Bearing Axle, Steam Takeoff and Hose Winch tooltips show their stress as a formula.
+- Headlights place and stay without a block holding them.
+- Panel parts only bind within redstone link range and in the same dimension.
 
 ### Removed
 - Hullsteel sockets no longer feed water to fireboxes or link to hose nozzles.

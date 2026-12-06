@@ -30,10 +30,10 @@ public record LeverSetPacket(BlockPos panelPos, int slot, int power) implements 
     }
 
     public static void handle(LeverSetPacket packet, IPayloadContext context) {
-        PanelPartEdit.run(context, packet.panelPos(), packet.slot(), LeverPart.class, (player, panel, slot, lever) -> {
+        PanelPartEdit.use(context, packet.panelPos(), packet.slot(), LeverPart.class, (player, panel, slot, lever) -> {
             int power = LeverPart.clamp(packet.power());
             if (power == lever.power()) return;
-            panel.replacePart(slot, new LeverPart(power, lever.link(), lever.body(), lever.knobColor(), lever.style(), lever.options()));
+            panel.replacePart(slot, new LeverPart(power, lever.links(), lever.body(), lever.knobColor(), lever.style(), lever.options()));
             player.level().playSound(null, packet.panelPos(), SoundEvents.LEVER_CLICK, SoundSource.BLOCKS,
                     0.25f, 0.9f + power / (float) LeverPart.MAX_POWER * 0.6f);
         });

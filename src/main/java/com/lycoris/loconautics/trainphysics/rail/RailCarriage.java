@@ -29,8 +29,10 @@ import org.joml.Quaterniond;
 import org.joml.Vector3d;
 
 import java.util.List;
+import java.util.Map;
 import com.simibubi.create.content.trains.track.TrackMaterial;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static com.lycoris.loconautics.foundation.math.VecMath.perpendicularUp;
@@ -130,20 +132,22 @@ public final class RailCarriage {
                     : (path != null && !path.isEmpty())
                             ? pathSelector()
                             : followTarget != null && turnLog == null
-                                    ? front.follow(followTarget)
+                                    ? followSelector(front)
                                     : steerSelector(front);
             String selectorKind = turnLog != null && !turnLeader ? "replay"
                     : (path != null && !path.isEmpty()) ? "path"
                     : followTarget != null && turnLog == null ? "follow" : "steer";
             ITrackSelector frontSelector = (g, pair) -> {
                 java.util.Map.Entry<TrackNode, TrackEdge> entry = chosenSelector.apply(g, pair);
-                LoconauticsConstants.LOGGER.info("[issue274] junction {} selector={} options={} picked={} of {} speed={} "
+                Map.Entry<TrackNode, TrackEdge> settled = settleTurn(g, front, pair.getFirst(),
+                        pair.getSecond(), entry);
+                LoconauticsConstants.LOGGER.info("[issue274] junction {} selector={} options={} picked={} settled={} of {} speed={} "
                         + "intent={} from={}", junctionTag, selectorKind, pair.getSecond().size(),
-                        pair.getSecond().indexOf(entry), nodeList(pair.getSecond()), String.format("%.3f", speed),
+                        pair.getSecond().indexOf(entry), pair.getSecond().indexOf(settled), nodeList(pair.getSecond()), String.format("%.3f", speed),
                         String.format("%.3f", travelIntent), front.edge == null ? "none"
                                 : front.edge.node1.getLocation().getLocation() + ">"
                                         + front.edge.node2.getLocation().getLocation());
-                return settleTurn(g, front, pair.getFirst(), pair.getSecond(), entry);
+                return settled;
             };
             // creates carriage.travel stress term. without it a spacing error never heals and the chord wanders.
             double stress = clampStress(bogeySpacing - leadingPos().distanceTo(trailingPos()));
@@ -532,25 +536,38 @@ public final class RailCarriage {
             if (targets.size() == 1) {
                 return recordTurn(targets.get(0));
             }
-            boolean forward = pair.getFirst();
-            Vec3 trajectory = point.edge.isInterDimensional()
-                    ? forward()
-                    : homeDir(point.edge, forward ? point.edge.getDirection(false)
-                            : point.edge.getDirection(true).scale(-1.0));
             if (steerTarget == null && followTarget != null) {
-                java.util.Map.Entry<TrackNode, TrackEdge> followed = point.follow(followTarget).apply(g, pair);
+                Map.Entry<TrackNode, TrackEdge> followed = followSelector(point).apply(g, pair);
                 SteerTrace.pick(this, "follow target edge " + followTarget.edge.node1.getLocation().getLocation()
                         + " pos " + followTarget.position, targets.size(), followed == targets.get(0) ? "first" : "other");
                 return recordTurn(followed);
             }
-            boolean unprompted = steerTarget == null;
-            java.util.Map.Entry<TrackNode, TrackEdge> best = bestByGoal(targets, unprompted ? trajectory : steerTarget,
-                    unprompted);
-            java.util.Map.Entry<TrackNode, TrackEdge> picked = best != null ? best : targets.get(0);
-            SteerTrace.pick(this, unprompted ? "straight, no intent and no follow" : "intent", targets.size(),
+            Map.Entry<TrackNode, TrackEdge> picked = goalPick(point, pair.getFirst(), targets);
+            SteerTrace.pick(this, steerTarget == null ? "straight, no intent and no follow" : "intent", targets.size(),
                     picked == targets.get(0) ? "first" : "other");
             return recordTurn(picked);
         };
+    }
+
+    // create defaults to the first branch
+    private ITrackSelector followSelector(TravellingPoint point) {
+        return (g, pair) -> {
+            AtomicBoolean found = new AtomicBoolean(true);
+            Map.Entry<TrackNode, TrackEdge> followed = point.follow(followTarget, found::set).apply(g, pair);
+            return found.get() ? followed : goalPick(point, pair.getFirst(), pair.getSecond());
+        };
+    }
+
+    private Map.Entry<TrackNode, TrackEdge> goalPick(TravellingPoint point, boolean forward,
+            List<Map.Entry<TrackNode, TrackEdge>> targets) {
+        Vec3 trajectory = point.edge.isInterDimensional()
+                ? forward()
+                : homeDir(point.edge, forward ? point.edge.getDirection(false)
+                        : point.edge.getDirection(true).scale(-1.0));
+        boolean unprompted = steerTarget == null;
+        Map.Entry<TrackNode, TrackEdge> best = bestByGoal(targets, unprompted ? trajectory : steerTarget,
+                unprompted);
+        return best != null ? best : targets.get(0);
     }
 
     private java.util.Map.Entry<TrackNode, TrackEdge> bestByGoal(
@@ -630,7 +647,7 @@ public final class RailCarriage {
                 return targets.get(0);
             }
             if (followTarget != null) {
-                return point.follow(followTarget).apply(g, pair);
+                return followSelector(point).apply(g, pair);
             }
             return targets.get(0);
         };

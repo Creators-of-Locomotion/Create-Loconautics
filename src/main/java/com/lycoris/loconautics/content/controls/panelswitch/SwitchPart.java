@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panelswitch;
 
+import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import com.lycoris.loconautics.content.controls.panel.PanelGlass;
 import com.lycoris.loconautics.content.controls.panel.PanelFrequencyMenu;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
@@ -15,7 +16,6 @@ import com.lycoris.loconautics.foundation.LoconauticsLang;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import com.lycoris.loconautics.registry.LoconauticsSounds;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
@@ -23,11 +23,10 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public record SwitchPart(int power, @Nullable BlockPos link, int body, int knobColor, int style, int options) implements RedstoneLinkedPart {
+public record SwitchPart(int power, List<PanelTarget> links, int body, int knobColor, int style, int options) implements RedstoneLinkedPart {
 
     public static final int MAX_POWER = 15;
 
@@ -42,7 +41,7 @@ public record SwitchPart(int power, @Nullable BlockPos link, int body, int knobC
     public static SwitchPart read(CompoundTag tag) {
         int style = PanelPartNbt.readStyle(tag, PanelStyles.SWITCH, DEFAULT_STYLE);
         return new SwitchPart(tag.getInt("Power") > 0 ? MAX_POWER : 0,
-                PanelPartNbt.readLink(tag),
+                PanelPartNbt.readLinks(tag),
                 PanelPartNbt.readBody(tag, DEFAULT_BODY),
                 PanelPartNbt.readColor(tag, "KnobColor", DEFAULT_KNOB_COLOR),
                 style,
@@ -67,11 +66,6 @@ public record SwitchPart(int power, @Nullable BlockPos link, int body, int knobC
     }
 
     @Override
-    public PanelPart relocated(Level level, BlockPos shift) {
-        return new SwitchPart(power, PanelPart.followMoved(level, link, shift), body, knobColor, style, options);
-    }
-
-    @Override
     public PanelPartType type() {
         return PanelPartType.SWITCH;
     }
@@ -79,22 +73,25 @@ public record SwitchPart(int power, @Nullable BlockPos link, int body, int knobC
     @Override
     public void write(CompoundTag tag) {
         tag.putInt("Power", power);
-        PanelPartNbt.writeAppearance(tag, link, body, "KnobColor", knobColor, style, options);
+        PanelPartNbt.writeAppearance(tag, links, body, "KnobColor", knobColor, style, options);
     }
 
     @Override
     public ItemStack asStack() {
         ItemStack stack = new ItemStack(BoilerBlocks.GAUGE_SWITCH_ITEM.get());
-        if (link != null) stack.set(LoconauticsRegistries.SWITCH_TARGET.get(), link);
+        if (!links.isEmpty()) stack.set(LoconauticsRegistries.SWITCH_TARGET.get(), links);
         return stack;
     }
 
     @Override
     public void serverTick(PanelBlockEntity panel, QuadrantSlot slot) {
         Level level = panel.getLevel();
-        if (link == null || level == null) return;
+        if (level != null) driveLinks(panel, slot, level, power);
+    }
 
-        driveLink(panel, slot, level, link, new SwitchPart(power, null, body, knobColor, style, options), power);
+    @Override
+    public PanelPart withTargets(List<PanelTarget> next) {
+        return new SwitchPart(power, next, body, knobColor, style, options);
     }
 
     @Override
@@ -119,7 +116,7 @@ public record SwitchPart(int power, @Nullable BlockPos link, int body, int knobC
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
         boolean next = !on();
-        panel.replacePart(slot, new SwitchPart(next ? MAX_POWER : 0, link, body, knobColor, style, options));
+        panel.replacePart(slot, new SwitchPart(next ? MAX_POWER : 0, links, body, knobColor, style, options));
         level.playSound(null, panel.getBlockPos(), LoconauticsSounds.SWITCH_TOGGLE.get(), SoundSource.BLOCKS,
                 0.6f, next ? 1.0f : 0.85f);
         return InteractionResult.CONSUME;

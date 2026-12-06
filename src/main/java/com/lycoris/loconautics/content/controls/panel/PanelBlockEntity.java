@@ -1,5 +1,7 @@
 package com.lycoris.loconautics.content.controls.panel;
 
+import java.util.function.UnaryOperator;
+import java.util.stream.IntStream;
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.client.ClientAccess;
 import com.lycoris.loconautics.content.controls.panellever.LeverHoldInteraction;
@@ -7,6 +9,7 @@ import com.lycoris.loconautics.content.quadrant.QuadrantBlockEntity;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.foundation.LabelText;
 import com.lycoris.loconautics.foundation.LoconauticsLang;
+import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import com.simibubi.create.api.contraption.transformable.TransformableBlockEntity;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.api.schematic.nbt.PartialSafeNBT;
@@ -20,6 +23,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -87,26 +91,27 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
         super(type, pos, state);
     }
 
-    public void onAssembled(BlockPos shift) {
-        assemblyShift = shift;
-    }
-
-    private void relocateParts() {
-        BlockPos shift = assemblyShift;
-        assemblyShift = null;
+    public void retarget(UnaryOperator<BlockPos> move) {
         for (QuadrantSlot slot : QuadrantSlot.values()) {
             PanelPart part = parts.get(slot);
             if (part == null) continue;
-            PanelPart moved = part.relocated(level, shift);
+            PanelPart moved = part.withTargets(part.targets().stream()
+                    .map(target -> target.movedTo(move.apply(target.pos())))
+                    .toList());
             if (!moved.equals(part)) replacePart(slot, moved);
         }
+    }
+
+    @Override
+    public void initialize() {
+        super.initialize();
+        if (level != null && !level.isClientSide) PanelMoves.track(this);
     }
 
     @Override
     public void tick() {
         super.tick();
         boolean server = level != null && !level.isClientSide;
-        if (server && assemblyShift != null) relocateParts();
         for (QuadrantSlot slot : QuadrantSlot.values()) {
             PanelPart part = parts.get(slot);
             if (part == null) continue;
@@ -172,6 +177,7 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
     @Override
     public void invalidate() {
         super.invalidate();
+        PanelMoves.forget(this);
         dropAllTransmitters();
     }
 
@@ -186,6 +192,12 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
         PanelPart part = parts.get(slot);
         if (part == null) return ItemStack.EMPTY;
         ItemStack stack = part.asStack();
+        BlockPos target = part.targets().isEmpty() ? null : part.targets().getLast().pos();
+        if (target != null && level != null && level.isLoaded(target)) {
+            stack.set(LoconauticsRegistries.BOUND_BLOCK.get(),
+                    BuiltInRegistries.BLOCK.getKey(level.getBlockState(target).getBlock()));
+            stack.set(LoconauticsRegistries.BOUND_DIMENSION.get(), level.dimension());
+        }
         Component label = labels.get(slot);
         if (label != null) stack.set(DataComponents.CUSTOM_NAME, label);
         return stack;
@@ -256,8 +268,6 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
         else labels.put(slot, LabelText.parse(label));
         notifyUpdate();
     }
-
-    @Nullable private BlockPos assemblyShift;
 
     public void replacePart(QuadrantSlot slot, PanelPart part) {
         if (!hasPart(slot)) return;
@@ -368,18 +378,39 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
     private void writeTargetsRelative(CompoundTag entry) {
         SubLevelSchematicSerializationContext context = SubLevelSchematicSerializationContext.getCurrentContext();
         boolean saving = context != null && context.getType() == SubLevelSchematicSerializationContext.Type.SAVE && level != null;
+        if (entry.contains(PanelTargets.KEY)) {
+            List<PanelTarget> kept = PanelTargets.read(entry, PanelTargets.KEY).stream()
+                    .filter(target -> !saving || sameBody(target.pos()))
+                    .toList();
+            int[] offsets = kept.stream()
+                    .map(target -> target.pos().subtract(worldPosition))
+                    .flatMapToInt(offset -> IntStream.of(offset.getX(), offset.getY(), offset.getZ()))
+                    .toArray();
+            entry.remove(PanelTargets.KEY);
+            entry.putIntArray(PanelTargets.KEY + OFFSET_SUFFIX, offsets);
+            PanelTargets.writeSlots(entry, kept);
+        }
         for (String key : TARGET_KEYS) {
             if (!entry.contains(key)) continue;
             BlockPos target = BlockPos.of(entry.getLong(key));
             entry.remove(key);
-            if (saving && Sable.HELPER.getContaining(level, target) != Sable.HELPER.getContaining(level, worldPosition)) continue;
+            if (saving && !sameBody(target)) continue;
             BlockPos offset = target.subtract(worldPosition);
             entry.putIntArray(key + OFFSET_SUFFIX, new int[] {offset.getX(), offset.getY(), offset.getZ()});
         }
     }
 
+    private boolean sameBody(BlockPos target) {
+        return Sable.HELPER.getContaining(level, target) == Sable.HELPER.getContaining(level, worldPosition);
+    }
+
     private CompoundTag readTargetsRelative(CompoundTag entry) {
         CompoundTag copy = entry.copy();
+        int[] offsets = copy.getIntArray(PanelTargets.KEY + OFFSET_SUFFIX);
+        copy.remove(PanelTargets.KEY + OFFSET_SUFFIX);
+        PanelTargets.write(copy, PanelTargets.withSlots(copy, IntStream.range(0, offsets.length / 3)
+                .mapToObj(i -> worldPosition.offset(offsets[i * 3], offsets[i * 3 + 1], offsets[i * 3 + 2]))
+                .toList()));
         for (String key : TARGET_KEYS) {
             int[] offset = copy.getIntArray(key + OFFSET_SUFFIX);
             copy.remove(key + OFFSET_SUFFIX);
@@ -390,19 +421,7 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
 
     @Override
     public void transform(BlockEntity blockEntity, StructureTransform transform) {
-        for (QuadrantSlot slot : QuadrantSlot.values()) {
-            PanelPart part = parts.get(slot);
-            if (part == null) continue;
-            CompoundTag entry = new CompoundTag();
-            part.write(entry);
-            for (String key : TARGET_KEYS) {
-                if (!entry.contains(key)) continue;
-                BlockPos offset = BlockPos.of(entry.getLong(key)).subtract(worldPosition);
-                entry.putLong(key, worldPosition.offset(transform.applyWithoutOffset(offset)).asLong());
-            }
-            PanelPart turned = part.type().read(entry);
-            if (turned != null) parts.put(slot, turned);
-        }
+        retarget(pos -> worldPosition.offset(transform.applyWithoutOffset(pos.subtract(worldPosition))));
         notifyUpdate();
     }
 
@@ -452,6 +471,17 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
         PanelPartType type = PanelPartType.byName(entry.getString(TYPE_KEY));
         LoconauticsConstants.LOGGER.info("[panelpick] types picked={} current={}", type, current == null ? null : current.type());
         if (current == null || type != current.type()) return;
+        CompoundTag bound = new CompoundTag();
+        current.write(bound);
+        entry.remove(PanelTargets.KEY);
+        entry.remove(PanelTargets.KEY + OFFSET_SUFFIX);
+        entry.remove(PanelTargets.SLOTS_KEY);
+        if (bound.contains(PanelTargets.KEY)) PanelTargets.write(entry, current.targets());
+        for (String key : TARGET_KEYS) {
+            entry.remove(key);
+            entry.remove(key + OFFSET_SUFFIX);
+            if (bound.contains(key)) entry.putLong(key, bound.getLong(key));
+        }
         PanelPart part = type.read(entry);
         if (part != null) replacePart(target, part);
         setInverted(target, picked.getCompound(INVERTED_TAG).getBoolean(source));

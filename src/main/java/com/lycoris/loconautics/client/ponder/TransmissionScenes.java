@@ -1,5 +1,7 @@
 package com.lycoris.loconautics.client.ponder;
 
+import com.lycoris.loconautics.content.controls.panel.PanelTarget;
+import java.util.List;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
@@ -289,12 +291,12 @@ public class TransmissionScenes {
     }
 
     private static LeverPart lever(int power) {
-        return new LeverPart(power, TRANSMISSION, LeverPart.DEFAULT_BODY, LeverPart.DEFAULT_KNOB_COLOR,
+        return new LeverPart(power, List.of(new PanelTarget(TRANSMISSION)), LeverPart.DEFAULT_BODY, LeverPart.DEFAULT_KNOB_COLOR,
                 LeverPart.DEFAULT_STYLE, LeverPart.DEFAULT_OPTIONS);
     }
 
     private static SwitchPart toggle(boolean on) {
-        return new SwitchPart(on ? SwitchPart.MAX_POWER : 0, TRANSMISSION, SwitchPart.DEFAULT_BODY,
+        return new SwitchPart(on ? SwitchPart.MAX_POWER : 0, List.of(new PanelTarget(TRANSMISSION)), SwitchPart.DEFAULT_BODY,
                 SwitchPart.DEFAULT_KNOB_COLOR, SwitchPart.DEFAULT_STYLE, SwitchPart.DEFAULT_OPTIONS);
     }
 

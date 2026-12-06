@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.headlight;
 
+import net.minecraft.world.phys.AABB;
 import com.lycoris.loconautics.content.quadrant.QuadrantBlock;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.foundation.ColorOrder;
@@ -90,6 +91,11 @@ public class HeadlightBlock extends QuadrantBlock implements IBE<HeadlightBlockE
     }
 
     @Override
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        return true;
+    }
+
+    @Override
     public boolean hasDynamicLightEmission(BlockState state) {
         return true;
     }
@@ -133,6 +139,11 @@ public class HeadlightBlock extends QuadrantBlock implements IBE<HeadlightBlockE
             drops.add(new ItemStack(this));
         }
         return drops;
+    }
+
+    public AABB partBounds(BlockState state, boolean centered, QuadrantSlot slot) {
+        return type.shapes(centered)[state.getValue(FACE).ordinal()][yawIndex(state.getValue(FACING))][slot.ordinal()]
+                .bounds();
     }
 
     @Override

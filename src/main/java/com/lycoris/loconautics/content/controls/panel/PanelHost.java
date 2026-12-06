@@ -30,6 +30,8 @@ public interface PanelHost {
 
     QuadrantSlot targetedSlot(BlockPos pos, BlockState state, Vec3 clickLocation);
 
+    Vec3 partCenter(PanelPartType type, BlockState state, BlockPos pos, QuadrantSlot slot, boolean centered);
+
     default boolean supportsCenteredPart() {
         return true;
     }

@@ -30,9 +30,9 @@ public record ValveTurnPacket(BlockPos panelPos, int slot, float degrees) implem
     }
 
     public static void handle(ValveTurnPacket packet, IPayloadContext context) {
-        PanelPartEdit.run(context, packet.panelPos(), packet.slot(), ValvePart.class, (player, panel, slot, valve) -> {
+        PanelPartEdit.use(context, packet.panelPos(), packet.slot(), ValvePart.class, (player, panel, slot, valve) -> {
             float degrees = ValvePart.clamp(packet.degrees());
-            panel.replacePart(slot, new ValvePart(degrees, valve.safetyValve(), valve.wheelColor()));
+            panel.replacePart(slot, new ValvePart(degrees, valve.targets(), valve.wheelColor()));
             if ((int) (degrees / ValvePart.SNAP) != (int) (valve.degrees() / ValvePart.SNAP)) {
                 player.level().playSound(null, packet.panelPos(), SoundEvents.LEVER_CLICK, SoundSource.BLOCKS,
                         0.2f, 0.6f + degrees / ValvePart.FULL_TURN * 0.5f);

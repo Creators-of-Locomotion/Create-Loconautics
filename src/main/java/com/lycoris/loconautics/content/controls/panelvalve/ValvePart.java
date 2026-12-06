@@ -1,5 +1,8 @@
 package com.lycoris.loconautics.content.controls.panelvalve;
 
+import com.lycoris.loconautics.content.controls.panel.PanelTarget;
+import java.util.ArrayList;
+import com.lycoris.loconautics.content.controls.panel.PanelTargets;
 import com.lycoris.loconautics.content.controls.panel.PanelFrequencyMenu;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.boiler.safetyvalve.SafetyValveBlockEntity;
@@ -24,11 +27,10 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public record ValvePart(float degrees, @Nullable BlockPos safetyValve, int wheelColor) implements PanelPart {
+public record ValvePart(float degrees, List<PanelTarget> targets, int wheelColor) implements PanelPart {
 
     public static final float FULL_TURN = 360f;
 
@@ -47,7 +49,7 @@ public record ValvePart(float degrees, @Nullable BlockPos safetyValve, int wheel
 
     public static ValvePart read(CompoundTag tag) {
         return new ValvePart(clamp(tag.getFloat("Degrees")),
-                tag.contains("SafetyValve") ? BlockPos.of(tag.getLong("SafetyValve")) : null,
+                PanelTargets.read(tag, "SafetyValve"),
                 Mth.clamp(tag.contains("WheelColor") ? tag.getInt("WheelColor") : DEFAULT_WHEEL_COLOR,
                         0, PanelPartType.PALETTE_COLORS - 1));
     }
@@ -57,8 +59,8 @@ public record ValvePart(float degrees, @Nullable BlockPos safetyValve, int wheel
     }
 
     @Override
-    public PanelPart relocated(Level level, BlockPos shift) {
-        return new ValvePart(degrees, PanelPart.followMoved(level, safetyValve, shift), wheelColor);
+    public PanelPart withTargets(List<PanelTarget> next) {
+        return new ValvePart(degrees, next, wheelColor);
     }
 
     @Override
@@ -69,51 +71,60 @@ public record ValvePart(float degrees, @Nullable BlockPos safetyValve, int wheel
     @Override
     public void write(CompoundTag tag) {
         tag.putFloat("Degrees", degrees);
-        if (safetyValve != null) tag.putLong("SafetyValve", safetyValve.asLong());
+        PanelTargets.write(tag, targets);
         tag.putInt("WheelColor", wheelColor);
     }
 
     @Override
     public ItemStack asStack() {
         ItemStack stack = new ItemStack(BoilerBlocks.VALVE_ITEM.get());
-        if (safetyValve != null) {
-            stack.set(LoconauticsRegistries.VALVE_TARGET.get(), safetyValve);
-        }
+        if (!targets.isEmpty()) stack.set(LoconauticsRegistries.VALVE_TARGET.get(), targets);
         return stack;
     }
 
     @Override
     public void serverTick(PanelBlockEntity panel, QuadrantSlot slot) {
         Level level = panel.getLevel();
-        if (safetyValve == null || level == null) return;
-        SmallEngineBlockEntity engine = SmallEngineBlockEntity.resolve(level, safetyValve);
-        if (engine != null) {
-            int step = Math.round(fraction() * SmallEngineTuning.SLOWEST_SIGNAL);
-            float snapped = step * FULL_TURN / SmallEngineTuning.SLOWEST_SIGNAL;
-            if (Math.abs(snapped - degrees) > 0.5f) {
-                panel.replacePart(slot, new ValvePart(snapped, safetyValve, wheelColor));
-                return;
+        if (level == null) return;
+        List<PanelTarget> gone = new ArrayList<>();
+        for (PanelTarget bound : targets) {
+            BlockPos target = bound.pos();
+            if (!level.isLoaded(target)) continue;
+            SmallEngineBlockEntity engine = SmallEngineBlockEntity.resolve(level, target);
+            if (engine != null) {
+                int step = Math.round(fraction() * SmallEngineTuning.SLOWEST_SIGNAL);
+                float snapped = step * FULL_TURN / SmallEngineTuning.SLOWEST_SIGNAL;
+                if (Math.abs(snapped - degrees) > 0.5f) {
+                    panel.replacePart(slot, new ValvePart(snapped, targets, wheelColor));
+                    return;
+                }
+                engine.driveFromPanel(SmallEngineTuning.SLOWEST_SIGNAL - step);
+            } else if (level.getBlockEntity(target) instanceof SmartSafetyValveBlockEntity smart) {
+                smart.driveFromValve(PanelDriveBus.report(level, target, fraction()));
+            } else if (level.getBlockEntity(target) instanceof SafetyValveBlockEntity valve) {
+                valve.setOpening(PanelDriveBus.report(level, target, fraction()));
+            } else if (level.getBlockEntity(target) instanceof SteamTakeoffBlockEntity takeoff) {
+                takeoff.setRegulator(PanelDriveBus.report(level, target, fraction()));
+            } else {
+                PanelDriveBus.release(level, target);
+                gone.add(bound);
             }
-            engine.driveFromPanel(SmallEngineTuning.SLOWEST_SIGNAL - step);
-        } else if (level.getBlockEntity(safetyValve) instanceof SmartSafetyValveBlockEntity smart) {
-            smart.driveFromValve(PanelDriveBus.report(level, safetyValve, fraction()));
-        } else if (level.getBlockEntity(safetyValve) instanceof SafetyValveBlockEntity valve) {
-            valve.setOpening(PanelDriveBus.report(level, safetyValve, fraction()));
-        } else if (level.getBlockEntity(safetyValve) instanceof SteamTakeoffBlockEntity takeoff) {
-            takeoff.setRegulator(PanelDriveBus.report(level, safetyValve, fraction()));
-        } else if (level.isLoaded(safetyValve)) {
-            PanelDriveBus.release(level, safetyValve);
-            panel.replacePart(slot, new ValvePart(degrees, null, wheelColor));
         }
+        if (gone.isEmpty()) return;
+        panel.replacePart(slot, withTargets(targets.stream().filter(bound -> !gone.contains(bound)).toList()));
     }
 
     @Override
     public void onRemoved(PanelBlockEntity panel) {
         Level level = panel.getLevel();
-        if (safetyValve == null || level == null) return;
-        PanelDriveBus.release(level, safetyValve);
-        if (level.getBlockEntity(safetyValve) instanceof SafetyValveBlockEntity valve) valve.setOpening(0f);
-        if (level.getBlockEntity(safetyValve) instanceof SteamTakeoffBlockEntity takeoff) takeoff.setRegulator(1f);
+        if (level == null) return;
+        for (PanelTarget bound : targets) {
+            BlockPos target = bound.pos();
+            PanelDriveBus.release(level, target);
+            if (!level.isLoaded(target)) continue;
+            if (level.getBlockEntity(target) instanceof SafetyValveBlockEntity valve) valve.setOpening(0f);
+            if (level.getBlockEntity(target) instanceof SteamTakeoffBlockEntity takeoff) takeoff.setRegulator(1f);
+        }
     }
 
     @Override
@@ -146,15 +157,19 @@ public record ValvePart(float degrees, @Nullable BlockPos safetyValve, int wheel
     @Override
     public void addToGoggleTooltip(PanelBlockEntity panel, List<Component> tooltip) {
         LoconauticsLang.translate("gui.goggles.valve_stats").forGoggles(tooltip);
-        if (safetyValve == null) {
+        if (targets.isEmpty()) {
             PanelPart.addDisconnected(tooltip);
             return;
         }
         Level level = panel.getLevel();
         if (level != null) {
-            LoconauticsLang.translate("gui.goggles.valve_linked_to",
-                            level.getBlockState(safetyValve).getBlock().getName())
-                    .style(ChatFormatting.GRAY).forGoggles(tooltip);
+            for (PanelTarget bound : targets) {
+                BlockPos target = bound.pos();
+                if (!level.isLoaded(target)) continue;
+                LoconauticsLang.translate("gui.goggles.valve_linked_to",
+                                level.getBlockState(target).getBlock().getName())
+                        .style(ChatFormatting.GRAY).forGoggles(tooltip);
+            }
         }
         LoconauticsLang.builder().text(Mth.floor(degrees) + "°")
                 .style(ChatFormatting.GOLD).forGoggles(tooltip, 1);

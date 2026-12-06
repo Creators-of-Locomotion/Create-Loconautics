@@ -39,6 +39,7 @@
     "sable.assembly.SubLevelSplitKeepBogeyMixin",
     "sable.assembly.SubLevelAssemblyRotationPointMixin",
     "sable.assembly.SubLevelAssemblyTrainMixin",
+    "sable.assembly.SubLevelAssemblyPanelTargetsMixin",
     "sable.assembly.SimMergeSableTrainMixin",
     "sable.mergingglue.MergingGlueStaffLockMixin",
     "sable.mergingglue.MergingGlueTrainDriveMixin",

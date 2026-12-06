@@ -28,13 +28,4 @@ deps/
 *.md
 !README.md
 !CHANGELOG.md
-!docs/wiki/*.md
 *.py
-/skills-lock.json
-/scratch_c/
-/temp/
-/md/guidebook_1.html
-/src/depend/Veil/
-/src/main/resources/assets/loconautics/textures/gui/guidebook/guidebook.zip
-
-run_client.log

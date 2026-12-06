@@ -1,5 +1,8 @@
 package com.lycoris.loconautics.content.controls.panelgauge;
 
+import com.lycoris.loconautics.content.controls.panel.PanelTarget;
+import java.util.List;
+import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.controls.panel.PanelFrequencyMenu;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockItem;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
@@ -32,7 +35,7 @@ public class GaugeBlockItem extends PanelBlockItem {
 
     public static ItemStack stackFor(GaugeBlockEntity.Gauge gauge) {
         ItemStack stack = new ItemStack(
-                com.lycoris.loconautics.content.boiler.BoilerBlocks.LOCOMOTIVE_GAUGE_ITEM.get());
+                BoilerBlocks.LOCOMOTIVE_GAUGE_ITEM.get());
         if (gauge != null && gauge.bound()) {
             stack.set(LoconauticsRegistries.LOCOMOTIVE_GAUGE_TARGET.get(), gauge.firebox());
             stack.set(LoconauticsRegistries.LOCOMOTIVE_GAUGE_METRIC.get(), gauge.metric());
@@ -62,7 +65,7 @@ public class GaugeBlockItem extends PanelBlockItem {
                 stack.set(LoconauticsRegistries.LOCOMOTIVE_GAUGE_TARGET.get(), pos);
                 stack.set(LoconauticsRegistries.LOCOMOTIVE_GAUGE_METRIC.get(),
                         GaugeMetric.defaultFor(group));
-                announceBound(stack, context.getPlayer(), level.getBlockState(pos));
+                announceBound(stack, context.getPlayer(), level, level.getBlockState(pos));
             }
             return InteractionResult.SUCCESS;
         }
@@ -87,8 +90,8 @@ public class GaugeBlockItem extends PanelBlockItem {
     }
 
     @Override
-    @Nullable
-    protected BlockPos boundTarget(ItemStack stack) {
-        return boundFirebox(stack);
+    public List<PanelTarget> boundTargets(ItemStack stack) {
+        BlockPos firebox = boundFirebox(stack);
+        return firebox == null ? List.of() : List.of(new PanelTarget(firebox));
     }
 }

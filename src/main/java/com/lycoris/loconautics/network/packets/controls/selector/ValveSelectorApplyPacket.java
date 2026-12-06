@@ -32,7 +32,7 @@ public record ValveSelectorApplyPacket(BlockPos panelPos, int slot, int wheelCol
     public static void handle(ValveSelectorApplyPacket packet, IPayloadContext context) {
         PanelPartEdit.run(context, packet.panelPos(), packet.slot(), ValvePart.class,
                 (player, panel, slot, valve) -> panel.replacePart(slot,
-                        new ValvePart(valve.degrees(), valve.safetyValve(),
+                        new ValvePart(valve.degrees(), valve.targets(),
                                 PanelPartType.clampColor(packet.wheelColor()))));
     }
 }

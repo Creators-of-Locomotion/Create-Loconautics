@@ -1,6 +1,7 @@
 package com.lycoris.loconautics;
 
 import com.lycoris.loconautics.client.BoilerSeamPreview;
+import com.lycoris.loconautics.client.PanelBindOutline;
 import com.lycoris.loconautics.client.ConductorHats;
 import com.lycoris.loconautics.client.HeadlightPartials;
 import com.lycoris.loconautics.client.LoconauticsPartialModels;
@@ -9,6 +10,7 @@ import com.lycoris.loconautics.client.StationParkingFlagClient;
 import com.lycoris.loconautics.client.gui.LoconauticsConfigScreen;
 import com.lycoris.loconautics.client.light.BeamRenderer;
 import com.lycoris.loconautics.client.HeadlightBeams;
+import com.lycoris.loconautics.client.HeadlightConfigureHint;
 import com.lycoris.loconautics.client.HeadlightVanillaLight;
 import com.lycoris.loconautics.content.headlight.HeadlightTracker;
 import com.lycoris.loconautics.client.ponder.LoconauticsPonderPlugin;
@@ -231,6 +233,7 @@ public final class LoconauticsClient {
         NeoForge.EVENT_BUS.addListener(this::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(BeamRenderer::onRenderLevelStage);
         BeamRenderer.register(HeadlightBeams.INSTANCE);
+        NeoForge.EVENT_BUS.addListener(HeadlightConfigureHint::onTooltip);
         NeoForge.EVENT_BUS.addListener(this::onRenderGuiLayer);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, this::onCalculatePlayerTurn);
         NeoForge.EVENT_BUS.addListener(CreateConfigRedirect::onScreenInit);
@@ -627,6 +630,7 @@ public final class LoconauticsClient {
         StationParkingFlagClient.tick();
         HoseInteractionHandler.tickPreview();
         BoilerSeamPreview.tick();
+        PanelBindOutline.tick();
         SteelCablePreview.tickPreview();
         SteelCableHover.tick();
         GrabClientHandler.tick();
@@ -634,6 +638,7 @@ public final class LoconauticsClient {
         DebugLinesClient.tick();
         ScrollMenuHandler.tick();
         HeadlightVanillaLight.tick();
+        HeadlightConfigureHint.tick();
     }
 
     private void onUseItem(InputEvent.InteractionKeyMappingTriggered event) {

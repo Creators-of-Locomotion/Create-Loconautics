@@ -37,7 +37,7 @@ public record ButtonSelectorApplyPacket(BlockPos panelPos, int slot, int body, i
     public static void handle(ButtonSelectorApplyPacket packet, IPayloadContext context) {
         PanelPartEdit.run(context, packet.panelPos(), packet.slot(), ButtonPart.class,
                 (player, panel, slot, button) -> panel.replacePart(slot,
-                        new ButtonPart(button.pressedUntil(), button.link(),
+                        new ButtonPart(button.pressedUntil(), button.links(),
                                 PanelPartType.clampBody(packet.body()),
                                 PanelPartType.clampColor(packet.capColor()),
                                 PanelStyles.BUTTON.clamp(packet.style()),
