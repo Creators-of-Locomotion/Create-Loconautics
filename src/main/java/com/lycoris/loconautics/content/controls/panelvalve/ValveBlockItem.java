@@ -28,6 +28,11 @@ public class ValveBlockItem extends PanelBlockItem {
     }
 
     @Override
+    protected void keepTargets(ItemStack stack, List<BlockPos> targets) {
+        stack.set(LoconauticsRegistries.VALVE_TARGET.get(), targets);
+    }
+
+    @Override
     protected void clearTarget(ItemStack stack) {
         stack.remove(LoconauticsRegistries.VALVE_TARGET.get());
     }

@@ -1,5 +1,8 @@
 package com.lycoris.loconautics.client;
 
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
+import com.lycoris.loconautics.content.controls.panel.PanelPart;
+import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockItem;
 import com.lycoris.loconautics.content.controls.panel.PanelHost;
 import com.simibubi.create.AllSpecialTextures;
@@ -33,7 +36,8 @@ public final class PanelBindOutline {
     @Nullable
     private static BlockPos shownPanel;
 
-    private static List<BlockPos> shownTargets = List.of();
+    @Nullable
+    private static QuadrantSlot shownSlot;
 
     @Nullable
     private static ResourceKey<Level> shownDimension;
@@ -41,20 +45,20 @@ public final class PanelBindOutline {
     private PanelBindOutline() {
     }
 
-    public static boolean isShown(BlockPos panel, List<BlockPos> targets) {
+    public static boolean isShown(BlockPos panel, QuadrantSlot slot) {
         Level level = Minecraft.getInstance().level;
-        return level != null && panel.equals(shownPanel) && targets.equals(shownTargets)
+        return level != null && panel.equals(shownPanel) && slot == shownSlot
                 && level.dimension().equals(shownDimension);
     }
 
-    public static boolean toggle(BlockPos panel, List<BlockPos> targets) {
+    public static boolean toggle(BlockPos panel, QuadrantSlot slot) {
         Level level = Minecraft.getInstance().level;
-        if (level == null || isShown(panel, targets)) {
+        if (level == null || isShown(panel, slot)) {
             shownPanel = null;
             return false;
         }
         shownPanel = panel;
-        shownTargets = List.copyOf(targets);
+        shownSlot = slot;
         shownDimension = level.dimension();
         return true;
     }
@@ -72,10 +76,21 @@ public final class PanelBindOutline {
             Vec3 aim = aimedPanel(mc, mc.level);
             if (aim != null) links(HELD_SLOT, HELD_LINKS, aim, held);
         }
-        if (shownPanel != null && isShown(shownPanel, shownTargets)) {
-            boxes(SHOWN_SLOT, shownTargets);
-            links(SHOWN_SLOT, SHOWN_LINKS, Vec3.atCenterOf(shownPanel), shownTargets);
+        showPanel(mc.level);
+    }
+
+    // read from the panel every tick, so an unbound or broken block drops out
+    private static void showPanel(Level level) {
+        if (shownPanel == null || !level.dimension().equals(shownDimension) || !level.isLoaded(shownPanel)) return;
+        PanelPart part = level.getBlockEntity(shownPanel) instanceof PanelBlockEntity panel
+                ? panel.getPart(shownSlot) : null;
+        List<BlockPos> targets = part == null ? List.of() : PanelBlockItem.unbroken(level, part.targets());
+        if (targets.isEmpty()) {
+            shownPanel = null;
+            return;
         }
+        boxes(SHOWN_SLOT, targets);
+        links(SHOWN_SLOT, SHOWN_LINKS, Vec3.atCenterOf(shownPanel), targets);
     }
 
     private static void boxes(String slot, List<BlockPos> targets) {
@@ -105,7 +120,7 @@ public final class PanelBindOutline {
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack stack = player.getItemInHand(hand);
             if (!(stack.getItem() instanceof PanelBlockItem item) || PanelBlockItem.boundElsewhere(stack, level)) continue;
-            List<BlockPos> targets = item.boundTargets(stack);
+            List<BlockPos> targets = PanelBlockItem.unbroken(level, item.boundTargets(stack));
             if (!targets.isEmpty()) return targets;
         }
         return List.of();

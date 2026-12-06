@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panel;
 
+import net.minecraft.world.entity.Entity;
 import net.minecraft.core.component.DataComponentType;
 import java.util.ArrayList;
 import com.lycoris.loconautics.LoconauticsConstants;
@@ -41,12 +42,37 @@ import java.util.List;
 
 public abstract class PanelBlockItem extends BlockItem {
 
+    private static final int PRUNE_TICKS = 10;
+
     protected PanelBlockItem(Block block, Properties properties) {
         super(block, properties);
     }
 
     @Nullable
     protected abstract PanelPart partFor(ItemStack stack);
+
+    protected void keepTargets(ItemStack stack, List<BlockPos> targets) {
+    }
+
+    public static List<BlockPos> unbroken(Level level, List<BlockPos> targets) {
+        return targets.stream()
+                .filter(target -> !level.isLoaded(target) || !level.getBlockState(target).isAir())
+                .toList();
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+        if (level.isClientSide || level.getGameTime() % PRUNE_TICKS != 0 || boundElsewhere(stack, level)) return;
+        List<BlockPos> targets = boundTargets(stack);
+        List<BlockPos> left = unbroken(level, targets);
+        if (left.size() == targets.size()) return;
+        if (left.isEmpty()) {
+            clearTarget(stack);
+            forgetBoundBlock(stack);
+        } else {
+            keepTargets(stack, left);
+        }
+    }
 
     protected void onPartPlaced(Player player, BlockPos pos, QuadrantSlot slot, ItemStack stack) {
     }

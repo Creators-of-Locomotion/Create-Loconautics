@@ -36,6 +36,11 @@ public abstract class LinkBoundBlockItem extends PanelBlockItem {
     }
 
     @Override
+    protected void keepTargets(ItemStack stack, List<BlockPos> targets) {
+        stack.set(targetComponent(), targets);
+    }
+
+    @Override
     protected void clearTarget(ItemStack stack) {
         stack.remove(targetComponent());
     }
