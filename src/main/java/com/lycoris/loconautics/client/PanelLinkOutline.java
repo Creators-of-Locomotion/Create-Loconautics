@@ -30,6 +30,8 @@ final class PanelLinkOutline extends Outline {
 
     private static final double SOLID = 1;
 
+    private static final double FARTHEST = 512;
+
     private static final double HEAD_LENGTH = 0.25;
 
     private static final double HEAD_SPREAD = 0.15;
@@ -71,7 +73,8 @@ final class PanelLinkOutline extends Outline {
                           AABB target) {
         Vec3 span = center.subtract(start);
         double distance = span.length();
-        if (distance < 0.01) return;
+        // a body the client has not got yet leaves its end in the plot, millions of blocks of dashes
+        if (distance < 0.01 || distance > FARTHEST) return;
         Vec3 way = span.scale(1 / distance);
         // stops at the face of the bound box, a tip at its center would be buried
         double face = Math.min(target.getXsize() / 2 / Math.abs(way.x),
