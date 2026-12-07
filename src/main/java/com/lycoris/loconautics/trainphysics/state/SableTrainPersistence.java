@@ -89,6 +89,12 @@ public final class SableTrainPersistence {
         pending.remove(id);
     }
 
+    // registry fills late
+    public static boolean ownsBody(UUID subId) {
+        return SableTrainRegistry.bySubLevel(subId) != null
+                || pending.values().stream().anyMatch(tag -> subId.equals(bodyOf(tag)));
+    }
+
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
         MinecraftServer server = event.getServer();

@@ -3,6 +3,7 @@ package com.lycoris.loconautics.content.turntablebearing;
 import com.lycoris.loconautics.common.turntable.GhostTurntable;
 import com.lycoris.loconautics.common.turntable.TurntableGhosts;
 import com.lycoris.loconautics.common.turntable.TurntableMotion;
+import com.lycoris.loconautics.common.sable.LoadedArea;
 import com.lycoris.loconautics.common.sable.TrackHostFrames;
 import com.lycoris.loconautics.common.turntable.TurntableRegistry;
 import com.lycoris.loconautics.foundation.debug.TurntableTrace;
@@ -37,7 +38,6 @@ import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.plot.ServerLevelPlot;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import dev.simulated_team.simulated.util.SimAssemblyHelper;
-import dev.simulated_team.simulated.util.SimLevelUtil;
 import net.createmod.catnip.math.AngleHelper;
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
@@ -588,7 +588,7 @@ public class TurntableBearingBlockEntity extends KineticBlockEntity
 
     private void checkPersistence(UUID id) {
         BlockPos platePos = getPlatePos();
-        if (platePos != null && SimLevelUtil.isAreaActuallyLoaded(level, platePos, 1)
+        if (platePos != null && LoadedArea.isLoaded(level, platePos, 1)
                 && !level.getBlockState(platePos).is(LoconauticsRegistries.TURNTABLE_PLATE.get())) {
             return;
         }
