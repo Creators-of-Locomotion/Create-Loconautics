@@ -25,10 +25,22 @@ public abstract class ServerUseReachMixin {
     @Unique
     private boolean loconautics$oversizeTarget;
 
-    @Inject(method = "handleUseItemOn", at = @At("HEAD"))
+    @Inject(
+            method = "handleUseItemOn",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/server/level/ServerLevel;)V",
+                    shift = At.Shift.AFTER
+            )
+    )
     private void loconautics$markOversize(ServerboundUseItemOnPacket packet, CallbackInfo ci) {
         BlockPos pos = packet.getHitResult().getBlockPos();
         loconautics$oversizeTarget = player.level().getBlockState(pos).getBlock() instanceof OversizeShape;
+    }
+
+    @Inject(method = "handleUseItemOn", at = @At("RETURN"))
+    private void loconautics$clearOversize(ServerboundUseItemOnPacket packet, CallbackInfo ci) {
+        loconautics$oversizeTarget = false;
     }
 
     // vanilla drops clicks over one block from the center, oversize shapes reach past that
