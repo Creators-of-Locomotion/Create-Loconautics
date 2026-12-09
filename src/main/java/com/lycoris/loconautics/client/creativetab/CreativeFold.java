@@ -137,25 +137,25 @@ public final class CreativeFold {
         OPEN.clear();
     }
 
-    public Built build() {
+    public Built build(boolean inline) {
         List<ItemStack> shown = new ArrayList<>();
         List<List<ItemStack>> covers = new ArrayList<>();
         for (Object o : template) {
-            add(o, shown, covers);
+            add(o, shown, covers, inline);
         }
         return new Built(shown, covers);
     }
 
-    private static void add(Object o, List<ItemStack> shown, List<List<ItemStack>> covers) {
+    private static void add(Object o, List<ItemStack> shown, List<List<ItemStack>> covers, boolean inline) {
         if (o instanceof FoldSlot slot) {
             shown.add(slot.face());
             List<ItemStack> faceCovers = new ArrayList<>();
             faceCovers.add(slot.face());
             faceCovers.addAll(slot.members());
             covers.add(faceCovers);
-            if (slot.isExpanded()) {
+            if (inline && slot.isExpanded()) {
                 for (Object inner : slot.inside()) {
-                    add(inner, shown, covers);
+                    add(inner, shown, covers, inline);
                 }
             }
         } else if (o instanceof ItemStack stack) {

@@ -67,7 +67,7 @@ public final class JeiFold {
             byItem.putIfAbsent(stack.getItem(), element);
         }
         CreativeFold fold = new CreativeFold(stacks, groups);
-        List<ItemStack> shown = fold.build().shown();
+        List<ItemStack> shown = fold.build(true).shown();
         fold.locateDots(shown);
         Map<Integer, FoldSlot> faces = fold.dotIndices();
         Set<Integer> inside = new HashSet<>();

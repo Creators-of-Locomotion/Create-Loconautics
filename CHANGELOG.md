@@ -65,6 +65,7 @@
 - Bearing Axle, Steam Takeoff and Hose Winch tooltips show their stress as a formula.
 - Headlights place and stay without a block holding them.
 - Panel parts only bind within redstone link range and in the same dimension.
+- Folded creative tab slots open as a bubble menu.
 
 ### Removed
 - Hullsteel sockets no longer feed water to fireboxes or link to hose nozzles.
