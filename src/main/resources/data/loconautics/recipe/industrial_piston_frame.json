@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "loconautics:experimental",
+      "feature": "boilerworks"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SRS",
+    "S S"
+  ],
+  "key": {
+    "R": {
+      "item": "loconautics:industrial_iron_rod"
+    },
+    "S": {
+      "item": "loconautics:industrial_iron_sheet"
+    }
+  },
+  "result": {
+    "id": "loconautics:industrial_piston_frame",
+    "count": 1
+  }
+}

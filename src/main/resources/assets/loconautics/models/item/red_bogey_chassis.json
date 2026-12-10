@@ -1,0 +1,30 @@
+{
+    "parent": "loconautics:block/boiler/bogey/gear/parts/red/bogey_chassis_item",
+    "display": {
+        "gui": {
+            "rotation": [30, 225, 0],
+            "translation": [0, 0, 0],
+            "scale": [0.214, 0.214, 0.214]
+        },
+        "ground": {
+            "rotation": [0, 0, 0],
+            "translation": [0, 0, 0],
+            "scale": [0.099, 0.099, 0.099]
+        },
+        "fixed": {
+            "rotation": [0, 90, 0],
+            "translation": [0, 0, 0],
+            "scale": [0.197, 0.197, 0.197]
+        },
+        "thirdperson_righthand": {
+            "rotation": [0, 0, 0],
+            "translation": [0, 0, 0],
+            "scale": [0.131, 0.131, 0.131]
+        },
+        "firstperson_righthand": {
+            "rotation": [0, 0, 0],
+            "translation": [0, 0, 0],
+            "scale": [0.147, 0.147, 0.147]
+        }
+    }
+}

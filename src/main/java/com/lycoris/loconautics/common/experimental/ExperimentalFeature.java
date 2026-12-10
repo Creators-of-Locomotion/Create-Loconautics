@@ -2,6 +2,7 @@ package com.lycoris.loconautics.common.experimental;
 
 import com.lycoris.loconautics.config.ExperimentalConfig;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
+import com.lycoris.loconautics.content.boiler.bogey.BogeyPieces;
 import com.lycoris.loconautics.content.cerisene.CeriseneBlocks;
 import com.lycoris.loconautics.content.combustion.SmallEngineBlocks;
 import com.lycoris.loconautics.content.industrial.IndustrialBlocks;
@@ -26,6 +27,7 @@ public enum ExperimentalFeature {
                 LoconauticsRegistries.BOILER_TUBES.get(),
                 LoconauticsRegistries.VALVE_GEAR.get()));
         items.addAll(BoilerBlocks.bogeyItems());
+        items.addAll(BogeyPieces.all());
         items.addAll(BoilerBlocks.dyedBodyItems());
         items.addAll(BoilerBlocks.fireboxItems());
         return items;

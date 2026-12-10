@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "loconautics:experimental",
+      "feature": "boilerworks"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "ABA",
+    " A "
+  ],
+  "key": {
+    "A": {
+      "item": "loconautics:industrial_iron_sheet"
+    },
+    "B": {
+      "item": "create:shaft"
+    }
+  },
+  "result": {
+    "id": "loconautics:train_wheel",
+    "count": 1
+  }
+}

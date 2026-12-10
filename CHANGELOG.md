@@ -56,6 +56,7 @@
 - Panel parts other than gauges can bind up to eight blocks.
 - Moving dashed lines show which blocks a panel part drives.
 - Panel parts bind single headlights in a shared block.
+- Boiler bogey parts are craftable items, in industrial iron or dyed.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.

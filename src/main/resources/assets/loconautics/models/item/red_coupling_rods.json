@@ -1,0 +1,90 @@
+{
+  "parent": "loconautics:block/boiler/bogey/gear/parts/red/left_coupling_rod_p2",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0.0,
+        -0.0,
+        -0.0
+      ],
+      "scale": [
+        0.493,
+        0.493,
+        0.493
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -0.0,
+        -0.0
+      ],
+      "scale": [
+        0.227,
+        0.227,
+        0.227
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -0.0,
+        -0.0
+      ],
+      "scale": [
+        0.455,
+        0.455,
+        0.455
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -0.0,
+        -0.0
+      ],
+      "scale": [
+        0.303,
+        0.303,
+        0.303
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -0.0,
+        -0.0
+      ],
+      "scale": [
+        0.341,
+        0.341,
+        0.341
+      ]
+    }
+  }
+}

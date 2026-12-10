@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "loconautics:white_coupling_rods",
+    "loconautics:light_gray_coupling_rods",
+    "loconautics:gray_coupling_rods",
+    "loconautics:black_coupling_rods",
+    "loconautics:brown_coupling_rods",
+    "loconautics:red_coupling_rods",
+    "loconautics:orange_coupling_rods",
+    "loconautics:yellow_coupling_rods",
+    "loconautics:lime_coupling_rods",
+    "loconautics:green_coupling_rods",
+    "loconautics:cyan_coupling_rods",
+    "loconautics:light_blue_coupling_rods",
+    "loconautics:blue_coupling_rods",
+    "loconautics:purple_coupling_rods",
+    "loconautics:magenta_coupling_rods",
+    "loconautics:pink_coupling_rods",
+    "loconautics:industrial_coupling_rods",
+    "loconautics:andesite_coupling_rods",
+    "loconautics:brass_coupling_rods",
+    "loconautics:copper_coupling_rods",
+    "loconautics:zinc_coupling_rods"
+  ]
+}

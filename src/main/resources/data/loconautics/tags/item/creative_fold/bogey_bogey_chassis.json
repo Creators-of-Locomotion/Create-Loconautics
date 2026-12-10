@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "loconautics:white_bogey_chassis",
+    "loconautics:light_gray_bogey_chassis",
+    "loconautics:gray_bogey_chassis",
+    "loconautics:black_bogey_chassis",
+    "loconautics:brown_bogey_chassis",
+    "loconautics:red_bogey_chassis",
+    "loconautics:orange_bogey_chassis",
+    "loconautics:yellow_bogey_chassis",
+    "loconautics:lime_bogey_chassis",
+    "loconautics:green_bogey_chassis",
+    "loconautics:cyan_bogey_chassis",
+    "loconautics:light_blue_bogey_chassis",
+    "loconautics:blue_bogey_chassis",
+    "loconautics:purple_bogey_chassis",
+    "loconautics:magenta_bogey_chassis",
+    "loconautics:pink_bogey_chassis",
+    "loconautics:industrial_bogey_chassis",
+    "loconautics:andesite_bogey_chassis",
+    "loconautics:brass_bogey_chassis",
+    "loconautics:copper_bogey_chassis",
+    "loconautics:zinc_bogey_chassis"
+  ]
+}

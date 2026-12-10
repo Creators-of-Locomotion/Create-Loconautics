@@ -14,6 +14,7 @@ import com.lycoris.loconautics.content.bearingaxle.BearingAxleBlock;
 import com.lycoris.loconautics.content.bearingaxle.BearingAxleBlockEntity;
 import com.lycoris.loconautics.content.bearingaxle.BearingAxleMenu;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
+import com.lycoris.loconautics.content.boiler.bogey.BogeyPieces;
 import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyMenu;
 import com.lycoris.loconautics.content.buffer.BufferBlocks;
 import com.lycoris.loconautics.content.cerisene.CeriseneBlocks;
@@ -657,6 +658,10 @@ public final class LoconauticsRegistries {
                         output.accept(BOILER_TUBES.get());
                         output.accept(VALVE_GEAR.get());
                         output.accept(TRAIN_WHEEL.get());
+                        BogeyPieces.all().forEach(piece -> output.accept(new ItemStack(piece),
+                                BogeyPieces.BASE_COLOR.equals(piece.color())
+                                        ? CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
+                                        : CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
                         SmallEngineBlocks.ENGINE_ITEMS
                                 .forEach((color, item) -> output.accept(new ItemStack(item.get()),
                                         color == SmallEngineBlocks.TAB_COLOR

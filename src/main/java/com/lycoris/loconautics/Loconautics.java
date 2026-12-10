@@ -32,6 +32,7 @@ import com.lycoris.loconautics.content.boiler.BoilerBodyInlet;
 import com.lycoris.loconautics.content.boiler.BoilerContributions;
 import com.lycoris.loconautics.content.boiler.BoilerTags;
 import com.lycoris.loconautics.content.boiler.FuelGrades;
+import com.lycoris.loconautics.content.boiler.bogey.BogeyPieces;
 import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyStyles;
 import com.lycoris.loconautics.content.boiler.slant.SlantPlacement;
 import com.lycoris.loconautics.content.buffer.BufferBlocks;
@@ -140,6 +141,7 @@ public final class Loconautics {
         ExperimentalCondition.register(modEventBus);
         BoilerBlocks.register(modEventBus);
         BoilerBogeyStyles.init();
+        BogeyPieces.init();
         CeriseneBlocks.register(modEventBus);
         HoseSprayEntities.register(modEventBus);
         LocomotiveReadyWorld.register(modEventBus);

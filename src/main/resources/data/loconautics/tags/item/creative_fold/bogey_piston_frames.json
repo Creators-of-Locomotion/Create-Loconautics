@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "loconautics:white_piston_frame",
+    "loconautics:light_gray_piston_frame",
+    "loconautics:gray_piston_frame",
+    "loconautics:black_piston_frame",
+    "loconautics:brown_piston_frame",
+    "loconautics:red_piston_frame",
+    "loconautics:orange_piston_frame",
+    "loconautics:yellow_piston_frame",
+    "loconautics:lime_piston_frame",
+    "loconautics:green_piston_frame",
+    "loconautics:cyan_piston_frame",
+    "loconautics:light_blue_piston_frame",
+    "loconautics:blue_piston_frame",
+    "loconautics:purple_piston_frame",
+    "loconautics:magenta_piston_frame",
+    "loconautics:pink_piston_frame",
+    "loconautics:industrial_piston_frame",
+    "loconautics:andesite_piston_frame",
+    "loconautics:brass_piston_frame",
+    "loconautics:copper_piston_frame",
+    "loconautics:zinc_piston_frame"
+  ]
+}

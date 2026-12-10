@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "loconautics:experimental",
+      "feature": "boilerworks"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "R R",
+    "SSS"
+  ],
+  "key": {
+    "R": {
+      "item": "loconautics:industrial_iron_rod"
+    },
+    "S": {
+      "item": "loconautics:industrial_iron_sheet"
+    }
+  },
+  "result": {
+    "id": "loconautics:industrial_bogey_chassis",
+    "count": 1
+  }
+}

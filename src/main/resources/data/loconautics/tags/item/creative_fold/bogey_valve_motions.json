@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "loconautics:white_valve_motion",
+    "loconautics:light_gray_valve_motion",
+    "loconautics:gray_valve_motion",
+    "loconautics:black_valve_motion",
+    "loconautics:brown_valve_motion",
+    "loconautics:red_valve_motion",
+    "loconautics:orange_valve_motion",
+    "loconautics:yellow_valve_motion",
+    "loconautics:lime_valve_motion",
+    "loconautics:green_valve_motion",
+    "loconautics:cyan_valve_motion",
+    "loconautics:light_blue_valve_motion",
+    "loconautics:blue_valve_motion",
+    "loconautics:purple_valve_motion",
+    "loconautics:magenta_valve_motion",
+    "loconautics:pink_valve_motion",
+    "loconautics:industrial_valve_motion",
+    "loconautics:andesite_valve_motion",
+    "loconautics:brass_valve_motion",
+    "loconautics:copper_valve_motion",
+    "loconautics:zinc_valve_motion"
+  ]
+}

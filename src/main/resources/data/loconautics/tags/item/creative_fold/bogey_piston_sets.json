@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "loconautics:white_piston_set",
+    "loconautics:light_gray_piston_set",
+    "loconautics:gray_piston_set",
+    "loconautics:black_piston_set",
+    "loconautics:brown_piston_set",
+    "loconautics:red_piston_set",
+    "loconautics:orange_piston_set",
+    "loconautics:yellow_piston_set",
+    "loconautics:lime_piston_set",
+    "loconautics:green_piston_set",
+    "loconautics:cyan_piston_set",
+    "loconautics:light_blue_piston_set",
+    "loconautics:blue_piston_set",
+    "loconautics:purple_piston_set",
+    "loconautics:magenta_piston_set",
+    "loconautics:pink_piston_set",
+    "loconautics:industrial_piston_set",
+    "loconautics:andesite_piston_set",
+    "loconautics:brass_piston_set",
+    "loconautics:copper_piston_set",
+    "loconautics:zinc_piston_set"
+  ]
+}

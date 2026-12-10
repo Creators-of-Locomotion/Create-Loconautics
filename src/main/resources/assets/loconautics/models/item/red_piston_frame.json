@@ -1,0 +1,90 @@
+{
+  "parent": "loconautics:block/boiler/bogey/gear/parts/red/piston_frame_0",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0.0,
+        -0.0,
+        -0.0
+      ],
+      "scale": [
+        0.275,
+        0.275,
+        0.275
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -0.0,
+        -0.0
+      ],
+      "scale": [
+        0.127,
+        0.127,
+        0.127
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -0.0,
+        -0.0
+      ],
+      "scale": [
+        0.254,
+        0.254,
+        0.254
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -0.0,
+        -0.0
+      ],
+      "scale": [
+        0.169,
+        0.169,
+        0.169
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -0.0,
+        -0.0
+      ],
+      "scale": [
+        0.191,
+        0.191,
+        0.191
+      ]
+    }
+  }
+}

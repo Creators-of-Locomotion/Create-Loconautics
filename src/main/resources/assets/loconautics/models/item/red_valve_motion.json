@@ -1,0 +1,90 @@
+{
+  "parent": "loconautics:block/boiler/bogey/gear/parts/red/left_radius_rod",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        4.29,
+        -2.4,
+        4.15
+      ],
+      "scale": [
+        0.713,
+        0.713,
+        0.713
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.16,
+        -0.0,
+        -2.96
+      ],
+      "scale": [
+        0.329,
+        0.329,
+        0.329
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        -5.93,
+        -0.0,
+        -0.33
+      ],
+      "scale": [
+        0.659,
+        0.659,
+        0.659
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.22,
+        -0.0,
+        -3.95
+      ],
+      "scale": [
+        0.439,
+        0.439,
+        0.439
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.25,
+        -0.0,
+        -4.45
+      ],
+      "scale": [
+        0.494,
+        0.494,
+        0.494
+      ]
+    }
+  }
+}
