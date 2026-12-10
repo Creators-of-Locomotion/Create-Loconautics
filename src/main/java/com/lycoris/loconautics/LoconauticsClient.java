@@ -81,6 +81,7 @@ import com.lycoris.loconautics.content.analogcontroller.WhistleHonks;
 import com.lycoris.loconautics.content.bearingaxle.BearingAxleBlock;
 import com.lycoris.loconautics.content.bearingaxle.BearingAxleScreen;
 import com.lycoris.loconautics.content.bearingaxle.DrivenBogeyModel;
+import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyBlock;
 import com.lycoris.loconautics.content.boiler.BoilerAttach;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.boiler.RaisedBoilerModel;
@@ -337,9 +338,10 @@ public final class LoconauticsClient {
     private static void registerDrivenBogey(Block bogey) {
         ResourceLocation id =
                 RegisteredObjectsHelper.getKeyOrThrow(bogey);
-        boolean standard = DrivenBogeyModel.isStandardShape(id);
+        boolean boiler = bogey instanceof BoilerBogeyBlock;
+        boolean standard = boiler || DrivenBogeyModel.isStandardShape(id);
         CreateClient.MODEL_SWAPPER.getCustomBlockModels().register(id,
-                original -> new DrivenBogeyModel(original, standard));
+                original -> new DrivenBogeyModel(original, standard, boiler));
     }
 
     private static void registerCeriseneCT() {

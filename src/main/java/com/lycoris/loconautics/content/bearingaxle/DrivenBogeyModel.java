@@ -47,10 +47,12 @@ public class DrivenBogeyModel extends BakedModelWrapper<BakedModel> {
     private static final Set<ResourceLocation> MISSING_LOGGED = ConcurrentHashMap.newKeySet();
 
     private final boolean standardShape;
+    private final boolean alwaysGray;
 
-    public DrivenBogeyModel(BakedModel original, boolean standardShape) {
+    public DrivenBogeyModel(BakedModel original, boolean standardShape, boolean alwaysGray) {
         super(original);
         this.standardShape = standardShape;
+        this.alwaysGray = alwaysGray;
     }
 
     public static boolean isStandardShape(ResourceLocation block) {
@@ -95,7 +97,7 @@ public class DrivenBogeyModel extends BakedModelWrapper<BakedModel> {
                                              @NotNull RandomSource rand, @NotNull ModelData data,
                                              @Nullable RenderType renderType) {
         boolean shafted = state != null && BogeyShaft.isShafted(state);
-        boolean driven = data.get(DRIVEN) == Boolean.TRUE;
+        boolean driven = alwaysGray || data.get(DRIVEN) == Boolean.TRUE;
         if (state == null || (!driven && !shafted)) {
             return super.getQuads(state, face, rand, data, renderType);
         }
