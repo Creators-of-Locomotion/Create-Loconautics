@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.content.frequency;
 
 import com.simibubi.create.foundation.gui.menu.GhostItemMenu;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -12,11 +13,12 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 public abstract class BindFrequencyMenu<T> extends GhostItemMenu<T> {
 
     public boolean slotsActive;
+    public boolean ghostSlotsActive = true;
 
     public final Component[] rowLabels;
 
     protected BindFrequencyMenu(MenuType<?> type, int id, Inventory inv,
-                                net.minecraft.network.RegistryFriendlyByteBuf extraData,
+                                RegistryFriendlyByteBuf extraData,
                                 Component... rowLabels) {
         super(type, id, inv, extraData);
         this.rowLabels = rowLabels;
@@ -73,7 +75,7 @@ public abstract class BindFrequencyMenu<T> extends GhostItemMenu<T> {
         }
     }
 
-    private static class GhostSlot extends SlotItemHandler {
+    private class GhostSlot extends SlotItemHandler {
         public GhostSlot(IItemHandler itemHandler, int index, int x, int y) {
             super(itemHandler, index, x, y);
         }
@@ -85,7 +87,7 @@ public abstract class BindFrequencyMenu<T> extends GhostItemMenu<T> {
 
         @Override
         public boolean isActive() {
-            return true;
+            return ghostSlotsActive;
         }
     }
 }

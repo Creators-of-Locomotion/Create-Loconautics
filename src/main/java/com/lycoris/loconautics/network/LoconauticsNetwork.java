@@ -1,5 +1,12 @@
 package com.lycoris.loconautics.network;
 
+import com.lycoris.loconautics.network.packets.attachment.HoseFlowPacket;
+import com.lycoris.loconautics.network.packets.attachment.HoseLinkPacket;
+import com.lycoris.loconautics.network.packets.attachment.StrandKnotGrabPacket;
+import com.lycoris.loconautics.network.packets.boiler.BoilerContributionsSyncPacket;
+import com.lycoris.loconautics.network.packets.casingpicker.CasingSwapPacket;
+import com.lycoris.loconautics.network.packets.controls.LeverSetPacket;
+import com.lycoris.loconautics.network.packets.controls.LocomotiveGaugeSelectPacket;
 import com.lycoris.loconautics.network.packets.controls.PanelSignalPacket;
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.network.packets.analogcontroller.AnalogControllerDismountPacket;
@@ -15,6 +22,16 @@ import com.lycoris.loconautics.network.packets.attachment.HoseSprayColorSyncPack
 import com.lycoris.loconautics.network.packets.attachment.SteelCableBreakPacket;
 import com.lycoris.loconautics.network.packets.attachment.StrandHookGrabPacket;
 import com.lycoris.loconautics.network.packets.attachment.StrandPointsPacket;
+import com.lycoris.loconautics.network.packets.controls.ValveOpenPacket;
+import com.lycoris.loconautics.network.packets.controls.ValveTurnPacket;
+import com.lycoris.loconautics.network.packets.controls.selector.ButtonSelectorApplyPacket;
+import com.lycoris.loconautics.network.packets.controls.selector.LeverSelectorApplyPacket;
+import com.lycoris.loconautics.network.packets.controls.selector.PanelInvertPacket;
+import com.lycoris.loconautics.network.packets.controls.selector.PanelLabelPacket;
+import com.lycoris.loconautics.network.packets.controls.selector.SwitchSelectorApplyPacket;
+import com.lycoris.loconautics.network.packets.controls.selector.ValveSelectorApplyPacket;
+import com.lycoris.loconautics.network.packets.debug.DebugLinePacket;
+import com.lycoris.loconautics.network.packets.schedule.BlazeConductorHatPacket;
 import com.lycoris.loconautics.network.packets.schedule.ConductorHatPacket;
 import com.lycoris.loconautics.network.packets.schedule.MapColorRequestPacket;
 import com.lycoris.loconautics.network.packets.schedule.MapColorResponsePacket;
@@ -22,15 +39,24 @@ import com.lycoris.loconautics.network.packets.train.AssembleSableTrainPacket;
 import com.lycoris.loconautics.network.packets.train.DisassembleSableTrainPacket;
 import com.lycoris.loconautics.network.packets.train.PlaceStoredTrainPacket;
 import com.lycoris.loconautics.network.packets.train.PortalCutPacket;
+import com.lycoris.loconautics.network.packets.train.RelocatePreviewPacket;
+import com.lycoris.loconautics.network.packets.train.RelocatePreviewResultPacket;
 import com.lycoris.loconautics.network.packets.train.SableTrainRelocatePacket;
 import com.lycoris.loconautics.network.packets.train.SableTrainSyncPacket;
 import com.lycoris.loconautics.network.packets.train.StationParkedSyncPacket;
 import com.lycoris.loconautics.network.packets.train.StationSetTrainColorPacket;
 import com.lycoris.loconautics.network.packets.train.StationSetTrainNamePacket;
+import com.lycoris.loconautics.network.packets.train.SubLevelFrameSyncPacket;
+import com.lycoris.loconautics.network.packets.train.SuspensionLeanPacket;
 import com.lycoris.loconautics.network.packets.train.TrainHornPacket;
 import com.lycoris.loconautics.network.packets.seam.SeamDeltaPacket;
 import com.lycoris.loconautics.network.packets.seam.SeamSyncPacket;
 import com.lycoris.loconautics.network.packets.seam.SeamTogglePacket;
+import com.lycoris.loconautics.network.packets.turntablebearing.TurntableConfigurePacket;
+import com.lycoris.loconautics.network.packets.variantpicker.BlockVariantApplyPacket;
+import com.lycoris.loconautics.network.packets.variantpicker.BogeyToolboxPacket;
+import com.lycoris.loconautics.network.packets.variantpicker.HatColorApplyPacket;
+import com.lycoris.loconautics.network.packets.variantpicker.VariantFamilySyncPacket;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -43,7 +69,6 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 @EventBusSubscriber(modid = LoconauticsConstants.MOD_ID)
 public final class LoconauticsNetwork {
-
     private LoconauticsNetwork() {
     }
 
@@ -51,64 +76,67 @@ public final class LoconauticsNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar r = event.registrar(String.valueOf(LoconauticsConstants.NETWORK_VERSION));
 
-        r.playToServer(com.lycoris.loconautics.network.packets.variantpicker.BlockVariantApplyPacket.TYPE,
-                com.lycoris.loconautics.network.packets.variantpicker.BlockVariantApplyPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.variantpicker.BlockVariantApplyPacket::handle);
-        r.playToServer(com.lycoris.loconautics.network.packets.variantpicker.HatColorApplyPacket.TYPE,
-                com.lycoris.loconautics.network.packets.variantpicker.HatColorApplyPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.variantpicker.HatColorApplyPacket::handle);
-        r.playToServer(com.lycoris.loconautics.network.packets.casingpicker.CasingSwapPacket.TYPE,
-                com.lycoris.loconautics.network.packets.casingpicker.CasingSwapPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.casingpicker.CasingSwapPacket::handle);
-        r.playToClient(com.lycoris.loconautics.network.packets.boiler.BoilerContributionsSyncPacket.TYPE,
-                com.lycoris.loconautics.network.packets.boiler.BoilerContributionsSyncPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.boiler.BoilerContributionsSyncPacket::handle);
-        r.playToClient(com.lycoris.loconautics.network.packets.variantpicker.VariantFamilySyncPacket.TYPE,
-                com.lycoris.loconautics.network.packets.variantpicker.VariantFamilySyncPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.variantpicker.VariantFamilySyncPacket::handle);
+        r.playToServer(BlockVariantApplyPacket.TYPE,
+                BlockVariantApplyPacket.STREAM_CODEC,
+                BlockVariantApplyPacket::handle);
+        r.playToServer(BogeyToolboxPacket.TYPE,
+                BogeyToolboxPacket.STREAM_CODEC,
+                BogeyToolboxPacket::handle);
+        r.playToServer(HatColorApplyPacket.TYPE,
+                HatColorApplyPacket.STREAM_CODEC,
+                HatColorApplyPacket::handle);
+        r.playToServer(CasingSwapPacket.TYPE,
+                CasingSwapPacket.STREAM_CODEC,
+                CasingSwapPacket::handle);
+        r.playToClient(BoilerContributionsSyncPacket.TYPE,
+                BoilerContributionsSyncPacket.STREAM_CODEC,
+                BoilerContributionsSyncPacket::handle);
+        r.playToClient(VariantFamilySyncPacket.TYPE,
+                VariantFamilySyncPacket.STREAM_CODEC,
+                VariantFamilySyncPacket::handle);
 
-        r.playToServer(com.lycoris.loconautics.network.packets.controls.LocomotiveGaugeSelectPacket.TYPE,
-                com.lycoris.loconautics.network.packets.controls.LocomotiveGaugeSelectPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.controls.LocomotiveGaugeSelectPacket::handle);
-        r.playToServer(com.lycoris.loconautics.network.packets.controls.ValveTurnPacket.TYPE,
-                com.lycoris.loconautics.network.packets.controls.ValveTurnPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.controls.ValveTurnPacket::handle);
+        r.playToServer(LocomotiveGaugeSelectPacket.TYPE,
+                LocomotiveGaugeSelectPacket.STREAM_CODEC,
+                LocomotiveGaugeSelectPacket::handle);
+        r.playToServer(ValveTurnPacket.TYPE,
+                ValveTurnPacket.STREAM_CODEC,
+                ValveTurnPacket::handle);
         r.playToClient(PanelSignalPacket.TYPE,
                 PanelSignalPacket.STREAM_CODEC,
                 PanelSignalPacket::handle);
-        r.playToClient(com.lycoris.loconautics.network.packets.controls.ValveOpenPacket.TYPE,
-                com.lycoris.loconautics.network.packets.controls.ValveOpenPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.controls.ValveOpenPacket::handle);
+        r.playToClient(ValveOpenPacket.TYPE,
+                ValveOpenPacket.STREAM_CODEC,
+                ValveOpenPacket::handle);
 
-        r.playToServer(com.lycoris.loconautics.network.packets.controls.selector.ValveSelectorApplyPacket.TYPE,
-                com.lycoris.loconautics.network.packets.controls.selector.ValveSelectorApplyPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.controls.selector.ValveSelectorApplyPacket::handle);
-        r.playToServer(com.lycoris.loconautics.network.packets.controls.selector.ButtonSelectorApplyPacket.TYPE,
-                com.lycoris.loconautics.network.packets.controls.selector.ButtonSelectorApplyPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.controls.selector.ButtonSelectorApplyPacket::handle);
-        r.playToServer(com.lycoris.loconautics.network.packets.controls.selector.LeverSelectorApplyPacket.TYPE,
-                com.lycoris.loconautics.network.packets.controls.selector.LeverSelectorApplyPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.controls.selector.LeverSelectorApplyPacket::handle);
+        r.playToServer(ValveSelectorApplyPacket.TYPE,
+                ValveSelectorApplyPacket.STREAM_CODEC,
+                ValveSelectorApplyPacket::handle);
+        r.playToServer(ButtonSelectorApplyPacket.TYPE,
+                ButtonSelectorApplyPacket.STREAM_CODEC,
+                ButtonSelectorApplyPacket::handle);
+        r.playToServer(LeverSelectorApplyPacket.TYPE,
+                LeverSelectorApplyPacket.STREAM_CODEC,
+                LeverSelectorApplyPacket::handle);
 
-        r.playToServer(com.lycoris.loconautics.network.packets.controls.selector.SwitchSelectorApplyPacket.TYPE,
-                com.lycoris.loconautics.network.packets.controls.selector.SwitchSelectorApplyPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.controls.selector.SwitchSelectorApplyPacket::handle);
+        r.playToServer(SwitchSelectorApplyPacket.TYPE,
+                SwitchSelectorApplyPacket.STREAM_CODEC,
+                SwitchSelectorApplyPacket::handle);
 
-        r.playToServer(com.lycoris.loconautics.network.packets.controls.selector.PanelInvertPacket.TYPE,
-                com.lycoris.loconautics.network.packets.controls.selector.PanelInvertPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.controls.selector.PanelInvertPacket::handle);
+        r.playToServer(PanelInvertPacket.TYPE,
+                PanelInvertPacket.STREAM_CODEC,
+                PanelInvertPacket::handle);
 
-        r.playToServer(com.lycoris.loconautics.network.packets.controls.selector.PanelLabelPacket.TYPE,
-                com.lycoris.loconautics.network.packets.controls.selector.PanelLabelPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.controls.selector.PanelLabelPacket::handle);
+        r.playToServer(PanelLabelPacket.TYPE,
+                PanelLabelPacket.STREAM_CODEC,
+                PanelLabelPacket::handle);
 
-        r.playToServer(com.lycoris.loconautics.network.packets.turntablebearing.TurntableConfigurePacket.TYPE,
-                com.lycoris.loconautics.network.packets.turntablebearing.TurntableConfigurePacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.turntablebearing.TurntableConfigurePacket::handle);
+        r.playToServer(TurntableConfigurePacket.TYPE,
+                TurntableConfigurePacket.STREAM_CODEC,
+                TurntableConfigurePacket::handle);
 
-        r.playToServer(com.lycoris.loconautics.network.packets.controls.LeverSetPacket.TYPE,
-                com.lycoris.loconautics.network.packets.controls.LeverSetPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.controls.LeverSetPacket::handle);
+        r.playToServer(LeverSetPacket.TYPE,
+                LeverSetPacket.STREAM_CODEC,
+                LeverSetPacket::handle);
         r.playToServer(AnalogControllerInputPacket.TYPE, AnalogControllerInputPacket.STREAM_CODEC,
                 AnalogControllerInputPacket::handle);
         r.playToServer(AnalogControllerScrollPacket.TYPE, AnalogControllerScrollPacket.STREAM_CODEC,
@@ -128,49 +156,49 @@ public final class LoconauticsNetwork {
                 SableTrainRelocatePacket::handle);
         r.playToServer(PlaceStoredTrainPacket.TYPE, PlaceStoredTrainPacket.STREAM_CODEC,
                 PlaceStoredTrainPacket::handle);
-        r.playToServer(com.lycoris.loconautics.network.packets.train.RelocatePreviewPacket.TYPE,
-                com.lycoris.loconautics.network.packets.train.RelocatePreviewPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.train.RelocatePreviewPacket::handle);
-        r.playToClient(com.lycoris.loconautics.network.packets.train.RelocatePreviewResultPacket.TYPE,
-                com.lycoris.loconautics.network.packets.train.RelocatePreviewResultPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.train.RelocatePreviewResultPacket::handle);
+        r.playToServer(RelocatePreviewPacket.TYPE,
+                RelocatePreviewPacket.STREAM_CODEC,
+                RelocatePreviewPacket::handle);
+        r.playToClient(RelocatePreviewResultPacket.TYPE,
+                RelocatePreviewResultPacket.STREAM_CODEC,
+                RelocatePreviewResultPacket::handle);
         r.playToServer(StationSetTrainNamePacket.TYPE, StationSetTrainNamePacket.STREAM_CODEC,
                 StationSetTrainNamePacket::handle);
         r.playToServer(StationSetTrainColorPacket.TYPE, StationSetTrainColorPacket.STREAM_CODEC,
                 StationSetTrainColorPacket::handle);
         r.playToClient(SableTrainSyncPacket.TYPE, SableTrainSyncPacket.STREAM_CODEC,
                 SableTrainSyncPacket::handle);
-        r.playToClient(com.lycoris.loconautics.network.packets.train.SuspensionLeanPacket.TYPE,
-                com.lycoris.loconautics.network.packets.train.SuspensionLeanPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.train.SuspensionLeanPacket::handle);
+        r.playToClient(SuspensionLeanPacket.TYPE,
+                SuspensionLeanPacket.STREAM_CODEC,
+                SuspensionLeanPacket::handle);
         r.playToClient(StationParkedSyncPacket.TYPE, StationParkedSyncPacket.STREAM_CODEC,
                 StationParkedSyncPacket::handle);
         r.playToClient(PortalCutPacket.TYPE, PortalCutPacket.STREAM_CODEC, PortalCutPacket::handle);
         r.playToClient(TrainHornPacket.TYPE, TrainHornPacket.STREAM_CODEC, TrainHornPacket::handle);
-        r.playToClient(com.lycoris.loconautics.network.packets.debug.DebugLinePacket.TYPE,
-                com.lycoris.loconautics.network.packets.debug.DebugLinePacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.debug.DebugLinePacket::handle);
+        r.playToClient(DebugLinePacket.TYPE,
+                DebugLinePacket.STREAM_CODEC,
+                DebugLinePacket::handle);
 
         r.playToServer(HoseAttachPacket.TYPE, HoseAttachPacket.STREAM_CODEC, HoseAttachPacket::handle);
-        r.playToServer(com.lycoris.loconautics.network.packets.attachment.HoseLinkPacket.TYPE,
-                com.lycoris.loconautics.network.packets.attachment.HoseLinkPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.attachment.HoseLinkPacket::handle);
+        r.playToServer(HoseLinkPacket.TYPE,
+                HoseLinkPacket.STREAM_CODEC,
+                HoseLinkPacket::handle);
         r.playToServer(GrabDragPacket.TYPE, GrabDragPacket.STREAM_CODEC, GrabDragPacket::handle);
         r.playToServer(GrabStopPacket.TYPE, GrabStopPacket.STREAM_CODEC, GrabStopPacket::handle);
         r.playToServer(GrabUndockPacket.TYPE, GrabUndockPacket.STREAM_CODEC, GrabUndockPacket::handle);
         r.playToClient(StrandPointsPacket.TYPE, StrandPointsPacket.STREAM_CODEC,
                 StrandPointsPacket::handle);
-        r.playToClient(com.lycoris.loconautics.network.packets.train.SubLevelFrameSyncPacket.TYPE,
-                com.lycoris.loconautics.network.packets.train.SubLevelFrameSyncPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.train.SubLevelFrameSyncPacket::handle);
-        r.playToClient(com.lycoris.loconautics.network.packets.attachment.HoseFlowPacket.TYPE,
-                com.lycoris.loconautics.network.packets.attachment.HoseFlowPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.attachment.HoseFlowPacket::handle);
+        r.playToClient(SubLevelFrameSyncPacket.TYPE,
+                SubLevelFrameSyncPacket.STREAM_CODEC,
+                SubLevelFrameSyncPacket::handle);
+        r.playToClient(HoseFlowPacket.TYPE,
+                HoseFlowPacket.STREAM_CODEC,
+                HoseFlowPacket::handle);
         r.playToServer(StrandHookGrabPacket.TYPE, StrandHookGrabPacket.STREAM_CODEC,
                 StrandHookGrabPacket::handle);
-        r.playToServer(com.lycoris.loconautics.network.packets.attachment.StrandKnotGrabPacket.TYPE,
-                com.lycoris.loconautics.network.packets.attachment.StrandKnotGrabPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.attachment.StrandKnotGrabPacket::handle);
+        r.playToServer(StrandKnotGrabPacket.TYPE,
+                StrandKnotGrabPacket.STREAM_CODEC,
+                StrandKnotGrabPacket::handle);
         r.playToServer(SteelCableBreakPacket.TYPE, SteelCableBreakPacket.STREAM_CODEC,
                 SteelCableBreakPacket::handle);
         r.playToClient(HoseSprayColorSyncPacket.TYPE, HoseSprayColorSyncPacket.STREAM_CODEC,
@@ -184,9 +212,9 @@ public final class LoconauticsNetwork {
         r.playToClient(SeamDeltaPacket.TYPE, SeamDeltaPacket.STREAM_CODEC, SeamDeltaPacket::handle);
         r.playToClient(SeamSyncPacket.TYPE, SeamSyncPacket.STREAM_CODEC, SeamSyncPacket::handle);
         r.playToClient(ConductorHatPacket.TYPE, ConductorHatPacket.STREAM_CODEC, ConductorHatPacket::handle);
-        r.playToClient(com.lycoris.loconautics.network.packets.schedule.BlazeConductorHatPacket.TYPE,
-                com.lycoris.loconautics.network.packets.schedule.BlazeConductorHatPacket.STREAM_CODEC,
-                com.lycoris.loconautics.network.packets.schedule.BlazeConductorHatPacket::handle);
+        r.playToClient(BlazeConductorHatPacket.TYPE,
+                BlazeConductorHatPacket.STREAM_CODEC,
+                BlazeConductorHatPacket::handle);
     }
 
     public static void sendMount(ServerPlayer player, boolean mounted, BlockPos pos) {

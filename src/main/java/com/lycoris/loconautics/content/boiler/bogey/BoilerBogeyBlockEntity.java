@@ -29,6 +29,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -308,6 +309,29 @@ public class BoilerBogeyBlockEntity extends AbstractBogeyBlockEntity implements 
         return ItemStack.EMPTY;
     }
 
+    public void toolboxInsert(Player player, int inventorySlot) {
+        Inventory inventory = player.getInventory();
+        if (inventorySlot < 0 || inventorySlot >= inventory.items.size()) return;
+        ItemStack stack = inventory.getItem(inventorySlot);
+        inventory.setItem(inventorySlot, ItemHandlerHelper.insertItem(new BogeyPieceHandler(this), stack, false));
+    }
+
+    public void retrieveAll(Player player) {
+        for (BogeyPiece piece : new BogeyPiece[]{BogeyPiece.RODS, BogeyPiece.VALVE, BogeyPiece.PISTONS, BogeyPiece.FRAME}) {
+            ItemStack back = removePiece(piece);
+            if (!back.isEmpty()) player.getInventory().placeItemBackInInventory(back);
+        }
+        int pairs = 0;
+        while (removeWheelPair()) {
+            pairs++;
+        }
+        if (pairs > 0) {
+            player.getInventory().placeItemBackInInventory(wheelStack(pairs));
+        }
+        ItemStack chassis = removePiece(BogeyPiece.CHASSIS);
+        if (!chassis.isEmpty()) player.getInventory().placeItemBackInInventory(chassis);
+    }
+
     public List<ItemStack> installedPieces() {
         List<ItemStack> out = new ArrayList<>();
         for (BogeyPiece piece : BogeyPiece.values()) {
@@ -435,9 +459,10 @@ public class BoilerBogeyBlockEntity extends AbstractBogeyBlockEntity implements 
         return new BoilerBogeyMenu(LoconauticsRegistries.BOILER_BOGEY_MENU.get(), id, inventory, this);
     }
 
-    public void sendToMenu(RegistryFriendlyByteBuf buffer) {
+    public void sendToMenu(RegistryFriendlyByteBuf buffer, boolean toolbox) {
         buffer.writeBlockPos(worldPosition);
         buffer.writeNbt(saveWithoutMetadata(buffer.registryAccess()));
+        buffer.writeBoolean(toolbox);
     }
 
     @Override

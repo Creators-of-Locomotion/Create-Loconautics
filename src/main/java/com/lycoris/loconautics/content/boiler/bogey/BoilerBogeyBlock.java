@@ -72,12 +72,13 @@ public class BoilerBogeyBlock extends AbstractBogeyBlock<BoilerBogeyBlockEntity>
     @Override
     public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
                                             BlockHitResult hit) {
-        if (player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty()) {
+        if (!player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty()) {
             return super.useWithoutItem(state, level, pos, player, hit);
         }
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (level.getBlockEntity(pos) instanceof BoilerBogeyBlockEntity bogey) {
-            player.openMenu(bogey, bogey::sendToMenu);
+            boolean toolbox = player.isShiftKeyDown() || !bogey.isComplete();
+            player.openMenu(bogey, buffer -> bogey.sendToMenu(buffer, toolbox));
         }
         return InteractionResult.CONSUME;
     }

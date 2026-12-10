@@ -57,6 +57,7 @@
 - Moving dashed lines show which blocks a panel part drives.
 - Panel parts bind single headlights in a shared block.
 - Boiler bogey parts are craftable items, in industrial iron or dyed.
+- Boiler bogeys take their parts from a toolbox screen.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.
