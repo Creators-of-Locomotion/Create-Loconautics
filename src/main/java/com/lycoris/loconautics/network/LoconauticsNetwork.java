@@ -54,6 +54,7 @@ import com.lycoris.loconautics.network.packets.seam.SeamSyncPacket;
 import com.lycoris.loconautics.network.packets.seam.SeamTogglePacket;
 import com.lycoris.loconautics.network.packets.turntablebearing.TurntableConfigurePacket;
 import com.lycoris.loconautics.network.packets.variantpicker.BlockVariantApplyPacket;
+import com.lycoris.loconautics.network.packets.variantpicker.BogeyPieceColorApplyPacket;
 import com.lycoris.loconautics.network.packets.variantpicker.BogeyToolboxPacket;
 import com.lycoris.loconautics.network.packets.variantpicker.HatColorApplyPacket;
 import com.lycoris.loconautics.network.packets.variantpicker.VariantFamilySyncPacket;
@@ -82,6 +83,9 @@ public final class LoconauticsNetwork {
         r.playToServer(BogeyToolboxPacket.TYPE,
                 BogeyToolboxPacket.STREAM_CODEC,
                 BogeyToolboxPacket::handle);
+        r.playToServer(BogeyPieceColorApplyPacket.TYPE,
+                BogeyPieceColorApplyPacket.STREAM_CODEC,
+                BogeyPieceColorApplyPacket::handle);
         r.playToServer(HatColorApplyPacket.TYPE,
                 HatColorApplyPacket.STREAM_CODEC,
                 HatColorApplyPacket::handle);

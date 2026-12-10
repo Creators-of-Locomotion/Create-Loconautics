@@ -2,6 +2,8 @@ package com.lycoris.loconautics.content.variantpicker;
 
 import com.lycoris.loconautics.client.scrollmenu.ScrollMenu;
 import com.lycoris.loconautics.client.scrollmenu.ScrollMenuHandler;
+import com.lycoris.loconautics.content.boiler.bogey.BogeyPieceItem;
+import com.lycoris.loconautics.content.boiler.bogey.BogeyPieces;
 import com.lycoris.loconautics.content.casingpicker.BogeyItem;
 import com.lycoris.loconautics.content.casingpicker.CasingPickerClient;
 import com.lycoris.loconautics.content.conductorshat.ConductorsGoggles;
@@ -10,6 +12,7 @@ import com.lycoris.loconautics.content.conductorshat.ConductorsHatItem;
 import com.lycoris.loconautics.content.conductorshat.ConductorsHats;
 import com.lycoris.loconautics.foundation.ColorOrder;
 import com.lycoris.loconautics.network.packets.variantpicker.BlockVariantApplyPacket;
+import com.lycoris.loconautics.network.packets.variantpicker.BogeyPieceColorApplyPacket;
 import com.lycoris.loconautics.network.packets.variantpicker.HatColorApplyPacket;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.simibubi.create.AllBlocks;
@@ -52,6 +55,9 @@ public final class ScrollPickerHandler {
         if (mc.player.getMainHandItem().getItem() instanceof ConductorsGogglesItem goggles) {
             return openColors(goggles.getColor(), color -> ConductorsGoggles.GOGGLES.get(color).get());
         }
+        if (mc.player.getMainHandItem().getItem() instanceof BogeyPieceItem piece) {
+            return openPieceColors(piece);
+        }
         Block held = Block.byItem(mc.player.getMainHandItem().getItem());
         BlockVariantRegistry.Location loc = BlockVariantRegistry.locate(held);
         if (loc == null) return false;
@@ -67,7 +73,7 @@ public final class ScrollPickerHandler {
         if (item instanceof BogeyItem || AllBlocks.RAILWAY_CASING.isIn(stack)) {
             return CasingPickerClient.OPEN_KEY.getTranslatedKeyMessage();
         }
-        if (item instanceof ConductorsHatItem || item instanceof ConductorsGogglesItem) {
+        if (item instanceof ConductorsHatItem || item instanceof ConductorsGogglesItem || item instanceof BogeyPieceItem) {
             return OPEN_KEY.getTranslatedKeyMessage();
         }
         BlockVariantRegistry.Location loc = BlockVariantRegistry.locate(Block.byItem(item));
@@ -141,6 +147,19 @@ public final class ScrollPickerHandler {
         }
         ScrollMenu menu = new ScrollMenu(entries, ColorOrder.indexOf(current), idx ->
                 CatnipServices.NETWORK.sendToServer(new HatColorApplyPacket(InteractionHand.MAIN_HAND, ColorOrder.at(idx).getId())),
+                false, OPEN_KEY.getKey().getValue());
+        return ScrollMenuHandler.open(menu);
+    }
+
+    private static boolean openPieceColors(BogeyPieceItem current) {
+        List<ScrollMenu.Entry> entries = new ArrayList<>();
+        for (String color : BogeyPieces.COLORS) {
+            Item item = BogeyPieces.item(current.piece(), color);
+            entries.add(new ScrollMenu.Entry(new ItemStack(item), item.getDescription()));
+        }
+        ScrollMenu menu = new ScrollMenu(entries, BogeyPieces.COLORS.indexOf(current.color()), idx ->
+                CatnipServices.NETWORK.sendToServer(new BogeyPieceColorApplyPacket(
+                        InteractionHand.MAIN_HAND, BogeyPieces.COLORS.get(idx))),
                 false, OPEN_KEY.getKey().getValue());
         return ScrollMenuHandler.open(menu);
     }
