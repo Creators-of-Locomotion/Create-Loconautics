@@ -12,6 +12,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record BogeyToolboxPacket(int action, int slot, boolean shift, int color) implements CustomPacketPayload {
     public static final int RETRIEVE = 1;
+    public static final int COLOR = 3;
     public static final int INSERT = 4;
 
     public static final CustomPacketPayload.Type<BogeyToolboxPacket> TYPE =
@@ -39,6 +40,11 @@ public record BogeyToolboxPacket(int action, int slot, boolean shift, int color)
             BoilerBogeyBlockEntity bogey = menu.bogey();
             if (bogey == null) return;
             switch (packet.action()) {
+                case COLOR -> {
+                    if (packet.slot() >= 0 && packet.slot() < BoilerBogeyMenu.SLOT_PIECES.length) {
+                        bogey.toolboxColor(packet.slot(), packet.color());
+                    }
+                }
                 case INSERT -> bogey.toolboxInsert(player, packet.slot());
                 case RETRIEVE -> bogey.retrieveAll(player);
                 default -> {

@@ -316,6 +316,15 @@ public class BoilerBogeyBlockEntity extends AbstractBogeyBlockEntity implements 
         inventory.setItem(inventorySlot, ItemHandlerHelper.insertItem(new BogeyPieceHandler(this), stack, false));
     }
 
+    public void toolboxColor(int slot, int color) {
+        BogeyPiece piece = BoilerBogeyMenu.SLOT_PIECES[slot];
+        if (color < 0 || color >= BogeyPieces.COLORS.size()) return;
+        if (piece != null && piece.installed(getBogeyData())) {
+            piece.install(getBogeyData(), BogeyPieces.COLORS.get(color));
+            synced();
+        }
+    }
+
     public void retrieveAll(Player player) {
         for (BogeyPiece piece : new BogeyPiece[]{BogeyPiece.RODS, BogeyPiece.VALVE, BogeyPiece.PISTONS, BogeyPiece.FRAME}) {
             ItemStack back = removePiece(piece);

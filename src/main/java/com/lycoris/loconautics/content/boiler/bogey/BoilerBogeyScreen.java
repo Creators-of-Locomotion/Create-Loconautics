@@ -1,6 +1,8 @@
 package com.lycoris.loconautics.content.boiler.bogey;
 
+import com.lycoris.loconautics.client.creativetab.CreativeFold;
 import com.lycoris.loconautics.content.frequency.BindFrequencyScreen;
+import com.lycoris.loconautics.foundation.ui.BubbleMenu;
 import com.lycoris.loconautics.network.packets.variantpicker.BogeyToolboxPacket;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
@@ -20,6 +22,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +41,8 @@ public class BoilerBogeyScreen extends BindFrequencyScreen<BoilerBogeyBlockEntit
 
     private Rect2i toolboxArea = new Rect2i(0, 0, 0, 0);
     private IconButton bindButton;
+    private int picking = -1;
+    private BubbleMenu bubble;
 
     public BoilerBogeyScreen(BoilerBogeyMenu menu, Inventory inv, Component title) {
         super(menu, inv, title, TEXTURE, PANEL_W, 153, 214, 153, INV_X, INV_Y, 119, 157, 179);
@@ -82,6 +87,7 @@ public class BoilerBogeyScreen extends BindFrequencyScreen<BoilerBogeyBlockEntit
 
     private void swap() {
         menu.toolbox = !menu.toolbox;
+        close();
         rebuildWidgets();
     }
 
@@ -151,6 +157,50 @@ public class BoilerBogeyScreen extends BindFrequencyScreen<BoilerBogeyBlockEntit
         return -1;
     }
 
+    private void close() {
+        picking = -1;
+        bubble = null;
+    }
+
+    private void open(int slot) {
+        picking = slot;
+        BogeyPiece piece = BoilerBogeyMenu.SLOT_PIECES[slot];
+        bubble = new BubbleMenu(slotX(slot), slotY(slot), BogeyPieces.COLORS.stream()
+                .map(color -> new ItemStack(BogeyPieces.item(piece, color)))
+                .toList());
+    }
+
+    private boolean overBubble(double mouseX, double mouseY) {
+        return bubble != null && bubble.contains(mouseX, mouseY);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        boolean left = button == GLFW.GLFW_MOUSE_BUTTON_LEFT;
+        if (!menu.toolbox || !left && button != GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+            return super.mouseClicked(mouseX, mouseY, button);
+        }
+        if (overBubble(mouseX, mouseY)) {
+            int color = bubble.entryAt(mouseX, mouseY);
+            if (color >= 0) {
+                CatnipServices.NETWORK.sendToServer(
+                        new BogeyToolboxPacket(BogeyToolboxPacket.COLOR, picking, false, color));
+                close();
+            }
+            return true;
+        }
+        int slot = hovered(mouseX, mouseY);
+        if (!left && menu.getCarried().isEmpty() && slot >= 0 && installed(slot)
+                && BoilerBogeyMenu.SLOT_PIECES[slot] != null) {
+            if (slot == picking) close();
+            else open(slot);
+            return true;
+        }
+        boolean wasOpen = bubble != null;
+        close();
+        return wasOpen && slot < 0 || super.mouseClicked(mouseX, mouseY, button);
+    }
+
     @Override
     protected void slotClicked(Slot slot, int slotId, int button, ClickType type) {
         if (menu.toolbox && type == ClickType.QUICK_MOVE && slot != null && slot.container instanceof Inventory) {
@@ -162,9 +212,26 @@ public class BoilerBogeyScreen extends BindFrequencyScreen<BoilerBogeyBlockEntit
     }
 
     @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        return overBubble(mouseX, mouseY) || super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE && bubble != null) {
+            close();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
     protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
-        if (hoveredSlot != null && BoilerBogeyMenu.isPieceSlot(hoveredSlot)) return;
+        if (overBubble(mouseX, mouseY) || hoveredSlot != null && BoilerBogeyMenu.isPieceSlot(hoveredSlot)) return;
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, bubble == null ? 0 : BubbleMenu.TOOLTIP_LIFT);
         super.renderTooltip(graphics, mouseX, mouseY);
+        graphics.pose().popPose();
     }
 
     @Override
@@ -189,6 +256,9 @@ public class BoilerBogeyScreen extends BindFrequencyScreen<BoilerBogeyBlockEntit
             } else if (stuck(i)) {
                 graphics.fill(slotX(i), slotY(i), slotX(i) + 16, slotY(i) + 16, 0x60FF2020);
             }
+            if (!missing) {
+                CreativeFold.drawDot(graphics, slotX(i), slotY(i), picking == i);
+            }
             graphics.pose().popPose();
         }
     }
@@ -208,8 +278,13 @@ public class BoilerBogeyScreen extends BindFrequencyScreen<BoilerBogeyBlockEntit
             graphics.drawString(font, "!", bindButton.getX() + bindButton.getWidth() - 5, bindButton.getY() - 1, 0xFFFFFF55, true);
             graphics.pose().popPose();
         }
+        if (bubble != null && (!menu.getCarried().isEmpty() || !bubble.keeps(mouseX, mouseY))) close();
+        if (bubble != null) {
+            bubble.render(graphics, font, mouseX, mouseY, index -> {
+            });
+        }
         int i = hovered(mouseX, mouseY);
-        if (i < 0) return;
+        if (i < 0 || i == picking || overBubble(mouseX, mouseY)) return;
         List<Component> lines = new ArrayList<>();
         lines.add(icon(i).getHoverName());
         if (blocked(i)) {
@@ -220,7 +295,10 @@ public class BoilerBogeyScreen extends BindFrequencyScreen<BoilerBogeyBlockEntit
         if (!holds(i).isEmpty()) {
             lines.add(warning("locked", holds(i)));
         }
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, bubble == null ? 0 : BubbleMenu.TOOLTIP_LIFT);
         graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
+        graphics.pose().popPose();
     }
 
     @Override
@@ -228,6 +306,7 @@ public class BoilerBogeyScreen extends BindFrequencyScreen<BoilerBogeyBlockEntit
         if (!menu.toolbox) return super.getExtraAreas();
         List<Rect2i> areas = new ArrayList<>(super.getExtraAreas());
         areas.add(toolboxArea);
+        if (bubble != null) areas.add(bubble.area());
         return areas;
     }
 }
