@@ -1,0 +1,38 @@
+{
+    "parent": "minecraft:block/block",
+    "render_type": "minecraft:cutout",
+    "ambientocclusion": false,
+    "texture_size": [128, 128],
+    "textures": {
+        "0": "loconautics:block/boiler/bogey/gear/red/piston",
+        "particle": "loconautics:block/boiler/bogey/gear/red/piston"
+    },
+    "elements": [
+        {
+            "from": [7.5, 7.0, -2.5],
+            "to": [8.5, 9.0, 18.5],
+            "faces": {
+                "east": {
+                    "uv": [7.5, 0.75, 10.125, 1.0],
+                    "texture": "#0"
+                },
+                "west": {
+                    "uv": [10.125, 0.75, 12.75, 1.0],
+                    "texture": "#0"
+                },
+                "up": {
+                    "uv": [15.0, 0.0, 15.125, 2.625],
+                    "texture": "#0"
+                },
+                "down": {
+                    "uv": [15.125, 0.0, 15.25, 2.625],
+                    "texture": "#0"
+                },
+                "south": {
+                    "uv": [7.25, 6.375, 7.375, 6.625],
+                    "texture": "#0"
+                }
+            }
+        }
+    ]
+}

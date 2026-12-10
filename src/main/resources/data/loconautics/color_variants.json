@@ -1,6 +1,84 @@
 {
   "files": [
     {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/wheels.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/narrow/wheels.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/wide/wheels.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
       "path": "assets/loconautics/blockstates/{color}_analog_controller.json"
     },
     {
@@ -22,9 +100,6 @@
       "path": "assets/loconautics/models/block/headlight/{color}/small_particle.json"
     },
     {
-      "path": "assets/loconautics/models/item/{color}_small_headlight.json"
-    },
-    {
       "path": "data/loconautics/loot_table/blocks/{color}_small_headlight.json"
     },
     {
@@ -38,9 +113,6 @@
     },
     {
       "path": "assets/loconautics/models/block/headlight/{color}/medium_particle.json"
-    },
-    {
-      "path": "assets/loconautics/models/item/{color}_medium_headlight.json"
     },
     {
       "path": "data/loconautics/loot_table/blocks/{color}_medium_headlight.json"
@@ -58,9 +130,6 @@
       "path": "assets/loconautics/models/block/headlight/{color}/big_particle.json"
     },
     {
-      "path": "assets/loconautics/models/item/{color}_big_headlight.json"
-    },
-    {
       "path": "data/loconautics/loot_table/blocks/{color}_big_headlight.json"
     },
     {
@@ -74,9 +143,6 @@
     },
     {
       "path": "assets/loconautics/models/block/headlight/{color}/double_particle.json"
-    },
-    {
-      "path": "assets/loconautics/models/item/{color}_double_headlight.json"
     },
     {
       "path": "data/loconautics/loot_table/blocks/{color}_double_headlight.json"
@@ -133,24 +199,6 @@
       "path": "assets/loconautics/models/entity/conductors_hat/{color}.json"
     },
     {
-      "path": "assets/loconautics/models/item/{color}_analog_controller.json"
-    },
-    {
-      "path": "assets/loconautics/models/item/{color}_buffer.json"
-    },
-    {
-      "path": "assets/loconautics/models/item/{color}_conductors_goggles.json"
-    },
-    {
-      "path": "assets/loconautics/models/item/{color}_conductors_hat.json"
-    },
-    {
-      "path": "assets/loconautics/models/item/{color}_dashboard.json"
-    },
-    {
-      "path": "assets/loconautics/models/item/{color}_small_combustion_engine.json"
-    },
-    {
       "path": "data/loconautics/loot_table/blocks/{color}_analog_controller.json"
     },
     {
@@ -166,221 +214,7 @@
       "path": "data/loconautics/recipe/reset_{color}_analog_controller.json"
     },
     {
-      "path": "data/loconautics/recipe/{color}_small_headlight_with_dye.json",
-      "parent": "black",
-      "colors": [
-        "white",
-        "orange",
-        "magenta",
-        "light_blue",
-        "yellow",
-        "lime",
-        "pink",
-        "gray",
-        "light_gray",
-        "cyan",
-        "purple",
-        "blue",
-        "brown",
-        "green"
-      ]
-    },
-    {
-      "path": "data/loconautics/recipe/{color}_medium_headlight_with_dye.json",
-      "parent": "black",
-      "colors": [
-        "white",
-        "orange",
-        "magenta",
-        "light_blue",
-        "yellow",
-        "lime",
-        "pink",
-        "gray",
-        "light_gray",
-        "cyan",
-        "purple",
-        "blue",
-        "brown",
-        "green"
-      ]
-    },
-    {
-      "path": "data/loconautics/recipe/{color}_big_headlight_with_dye.json",
-      "parent": "black",
-      "colors": [
-        "white",
-        "orange",
-        "magenta",
-        "light_blue",
-        "yellow",
-        "lime",
-        "pink",
-        "gray",
-        "light_gray",
-        "cyan",
-        "purple",
-        "blue",
-        "brown",
-        "green"
-      ]
-    },
-    {
-      "path": "data/loconautics/recipe/{color}_double_headlight_with_dye.json",
-      "parent": "black",
-      "colors": [
-        "white",
-        "orange",
-        "magenta",
-        "light_blue",
-        "yellow",
-        "lime",
-        "pink",
-        "gray",
-        "light_gray",
-        "cyan",
-        "purple",
-        "blue",
-        "brown",
-        "green"
-      ]
-    },
-    {
-      "path": "data/loconautics/recipe/{color}_buffer_with_dye.json",
-      "parent": "black",
-      "colors": [
-        "white",
-        "orange",
-        "magenta",
-        "light_blue",
-        "yellow",
-        "lime",
-        "pink",
-        "gray",
-        "light_gray",
-        "cyan",
-        "purple",
-        "blue",
-        "brown",
-        "green"
-      ]
-    },
-    {
-      "path": "data/loconautics/recipe/{color}_ribbed_boiler_body_with_dye.json",
-      "parent": "black",
-      "colors": [
-        "white",
-        "orange",
-        "magenta",
-        "light_blue",
-        "yellow",
-        "lime",
-        "pink",
-        "gray",
-        "light_gray",
-        "cyan",
-        "purple",
-        "blue",
-        "brown",
-        "green",
-        "red"
-      ]
-    },
-    {
-      "path": "data/loconautics/recipe/{color}_paneled_boiler_body_with_dye.json",
-      "parent": "black",
-      "colors": [
-        "white",
-        "orange",
-        "magenta",
-        "light_blue",
-        "yellow",
-        "lime",
-        "pink",
-        "gray",
-        "light_gray",
-        "cyan",
-        "purple",
-        "blue",
-        "brown",
-        "green",
-        "red"
-      ]
-    },
-    {
-      "path": "data/loconautics/recipe/{color}_plated_boiler_body_with_dye.json",
-      "parent": "black",
-      "colors": [
-        "white",
-        "orange",
-        "magenta",
-        "light_blue",
-        "yellow",
-        "lime",
-        "pink",
-        "gray",
-        "light_gray",
-        "cyan",
-        "purple",
-        "blue",
-        "brown",
-        "green",
-        "red"
-      ]
-    },
-    {
-      "path": "data/loconautics/recipe/{color}_framed_boiler_body_with_dye.json",
-      "parent": "black",
-      "colors": [
-        "white",
-        "orange",
-        "magenta",
-        "light_blue",
-        "yellow",
-        "lime",
-        "pink",
-        "gray",
-        "light_gray",
-        "cyan",
-        "purple",
-        "blue",
-        "brown",
-        "green",
-        "red"
-      ]
-    },
-    {
-      "path": "data/loconautics/recipe/{color}_slatted_boiler_body_with_dye.json",
-      "parent": "black",
-      "colors": [
-        "white",
-        "orange",
-        "magenta",
-        "light_blue",
-        "yellow",
-        "lime",
-        "pink",
-        "gray",
-        "light_gray",
-        "cyan",
-        "purple",
-        "blue",
-        "brown",
-        "green",
-        "red"
-      ]
-    },
-    {
-      "path": "data/loconautics/recipe/{color}_conductors_goggles.json"
-    },
-    {
-      "path": "data/loconautics/recipe/{color}_small_combustion_engine_with_dye.json"
-    },
-    {
       "path": "assets/loconautics/blockstates/{color}_ribbed_boiler_body.json"
-    },
-    {
-      "path": "assets/loconautics/models/item/{color}_ribbed_boiler_body.json"
     },
     {
       "path": "data/loconautics/loot_table/blocks/{color}_ribbed_boiler_body.json"
@@ -401,9 +235,6 @@
       "path": "assets/loconautics/blockstates/{color}_paneled_boiler_body.json"
     },
     {
-      "path": "assets/loconautics/models/item/{color}_paneled_boiler_body.json"
-    },
-    {
       "path": "data/loconautics/loot_table/blocks/{color}_paneled_boiler_body.json"
     },
     {
@@ -420,9 +251,6 @@
     },
     {
       "path": "assets/loconautics/blockstates/{color}_plated_boiler_body.json"
-    },
-    {
-      "path": "assets/loconautics/models/item/{color}_plated_boiler_body.json"
     },
     {
       "path": "data/loconautics/loot_table/blocks/{color}_plated_boiler_body.json"
@@ -443,9 +271,6 @@
       "path": "assets/loconautics/blockstates/{color}_framed_boiler_body.json"
     },
     {
-      "path": "assets/loconautics/models/item/{color}_framed_boiler_body.json"
-    },
-    {
       "path": "data/loconautics/loot_table/blocks/{color}_framed_boiler_body.json"
     },
     {
@@ -464,9 +289,6 @@
       "path": "assets/loconautics/blockstates/{color}_slatted_boiler_body.json"
     },
     {
-      "path": "assets/loconautics/models/item/{color}_slatted_boiler_body.json"
-    },
-    {
       "path": "data/loconautics/loot_table/blocks/{color}_slatted_boiler_body.json"
     },
     {
@@ -483,16 +305,6 @@
     },
     {
       "path": "assets/loconautics/blockstates/{color}_ribbed_boiler_body.json",
-      "colors": [
-        "industrial",
-        "andesite",
-        "brass",
-        "copper",
-        "zinc"
-      ]
-    },
-    {
-      "path": "assets/loconautics/models/item/{color}_ribbed_boiler_body.json",
       "colors": [
         "industrial",
         "andesite",
@@ -562,16 +374,6 @@
       ]
     },
     {
-      "path": "assets/loconautics/models/item/{color}_paneled_boiler_body.json",
-      "colors": [
-        "industrial",
-        "andesite",
-        "brass",
-        "copper",
-        "zinc"
-      ]
-    },
-    {
       "path": "data/loconautics/loot_table/blocks/{color}_paneled_boiler_body.json",
       "colors": [
         "industrial",
@@ -623,16 +425,6 @@
     },
     {
       "path": "assets/loconautics/blockstates/{color}_plated_boiler_body.json",
-      "colors": [
-        "industrial",
-        "andesite",
-        "brass",
-        "copper",
-        "zinc"
-      ]
-    },
-    {
-      "path": "assets/loconautics/models/item/{color}_plated_boiler_body.json",
       "colors": [
         "industrial",
         "andesite",
@@ -702,16 +494,6 @@
       ]
     },
     {
-      "path": "assets/loconautics/models/item/{color}_framed_boiler_body.json",
-      "colors": [
-        "industrial",
-        "andesite",
-        "brass",
-        "copper",
-        "zinc"
-      ]
-    },
-    {
       "path": "data/loconautics/loot_table/blocks/{color}_framed_boiler_body.json",
       "colors": [
         "industrial",
@@ -763,16 +545,6 @@
     },
     {
       "path": "assets/loconautics/blockstates/{color}_slatted_boiler_body.json",
-      "colors": [
-        "industrial",
-        "andesite",
-        "brass",
-        "copper",
-        "zinc"
-      ]
-    },
-    {
-      "path": "assets/loconautics/models/item/{color}_slatted_boiler_body.json",
       "colors": [
         "industrial",
         "andesite",
@@ -835,9 +607,6 @@
       "path": "assets/loconautics/blockstates/{color}_ribbed_firebox.json"
     },
     {
-      "path": "assets/loconautics/models/item/{color}_ribbed_firebox.json"
-    },
-    {
       "path": "data/loconautics/loot_table/blocks/{color}_ribbed_firebox.json"
     },
     {
@@ -863,9 +632,6 @@
     },
     {
       "path": "assets/loconautics/blockstates/{color}_paneled_firebox.json"
-    },
-    {
-      "path": "assets/loconautics/models/item/{color}_paneled_firebox.json"
     },
     {
       "path": "data/loconautics/loot_table/blocks/{color}_paneled_firebox.json"
@@ -895,9 +661,6 @@
       "path": "assets/loconautics/blockstates/{color}_plated_firebox.json"
     },
     {
-      "path": "assets/loconautics/models/item/{color}_plated_firebox.json"
-    },
-    {
       "path": "data/loconautics/loot_table/blocks/{color}_plated_firebox.json"
     },
     {
@@ -923,9 +686,6 @@
     },
     {
       "path": "assets/loconautics/blockstates/{color}_framed_firebox.json"
-    },
-    {
-      "path": "assets/loconautics/models/item/{color}_framed_firebox.json"
     },
     {
       "path": "data/loconautics/loot_table/blocks/{color}_framed_firebox.json"
@@ -955,9 +715,6 @@
       "path": "assets/loconautics/blockstates/{color}_slatted_firebox.json"
     },
     {
-      "path": "assets/loconautics/models/item/{color}_slatted_firebox.json"
-    },
-    {
       "path": "data/loconautics/loot_table/blocks/{color}_slatted_firebox.json"
     },
     {
@@ -982,122 +739,7 @@
       "path": "assets/loconautics/models/block/boiler/firebox/{color}/slatted/end_open.json"
     },
     {
-      "path": "data/loconautics/recipe/{color}_ribbed_firebox_with_dye.json",
-      "parent": "black",
-      "colors": [
-        "white",
-        "light_gray",
-        "gray",
-        "brown",
-        "red",
-        "orange",
-        "yellow",
-        "lime",
-        "green",
-        "cyan",
-        "light_blue",
-        "blue",
-        "purple",
-        "magenta",
-        "pink"
-      ]
-    },
-    {
-      "path": "data/loconautics/recipe/{color}_paneled_firebox_with_dye.json",
-      "parent": "black",
-      "colors": [
-        "white",
-        "light_gray",
-        "gray",
-        "brown",
-        "red",
-        "orange",
-        "yellow",
-        "lime",
-        "green",
-        "cyan",
-        "light_blue",
-        "blue",
-        "purple",
-        "magenta",
-        "pink"
-      ]
-    },
-    {
-      "path": "data/loconautics/recipe/{color}_plated_firebox_with_dye.json",
-      "parent": "black",
-      "colors": [
-        "white",
-        "light_gray",
-        "gray",
-        "brown",
-        "red",
-        "orange",
-        "yellow",
-        "lime",
-        "green",
-        "cyan",
-        "light_blue",
-        "blue",
-        "purple",
-        "magenta",
-        "pink"
-      ]
-    },
-    {
-      "path": "data/loconautics/recipe/{color}_framed_firebox_with_dye.json",
-      "parent": "black",
-      "colors": [
-        "white",
-        "light_gray",
-        "gray",
-        "brown",
-        "red",
-        "orange",
-        "yellow",
-        "lime",
-        "green",
-        "cyan",
-        "light_blue",
-        "blue",
-        "purple",
-        "magenta",
-        "pink"
-      ]
-    },
-    {
-      "path": "data/loconautics/recipe/{color}_slatted_firebox_with_dye.json",
-      "parent": "black",
-      "colors": [
-        "white",
-        "light_gray",
-        "gray",
-        "brown",
-        "red",
-        "orange",
-        "yellow",
-        "lime",
-        "green",
-        "cyan",
-        "light_blue",
-        "blue",
-        "purple",
-        "magenta",
-        "pink"
-      ]
-    },
-    {
       "path": "assets/loconautics/blockstates/{color}_ribbed_firebox.json",
-      "colors": [
-        "industrial",
-        "andesite",
-        "brass",
-        "copper",
-        "zinc"
-      ]
-    },
-    {
-      "path": "assets/loconautics/models/item/{color}_ribbed_firebox.json",
       "colors": [
         "industrial",
         "andesite",
@@ -1197,16 +839,6 @@
       ]
     },
     {
-      "path": "assets/loconautics/models/item/{color}_paneled_firebox.json",
-      "colors": [
-        "industrial",
-        "andesite",
-        "brass",
-        "copper",
-        "zinc"
-      ]
-    },
-    {
       "path": "data/loconautics/loot_table/blocks/{color}_paneled_firebox.json",
       "colors": [
         "industrial",
@@ -1288,16 +920,6 @@
     },
     {
       "path": "assets/loconautics/blockstates/{color}_plated_firebox.json",
-      "colors": [
-        "industrial",
-        "andesite",
-        "brass",
-        "copper",
-        "zinc"
-      ]
-    },
-    {
-      "path": "assets/loconautics/models/item/{color}_plated_firebox.json",
       "colors": [
         "industrial",
         "andesite",
@@ -1397,16 +1019,6 @@
       ]
     },
     {
-      "path": "assets/loconautics/models/item/{color}_framed_firebox.json",
-      "colors": [
-        "industrial",
-        "andesite",
-        "brass",
-        "copper",
-        "zinc"
-      ]
-    },
-    {
       "path": "data/loconautics/loot_table/blocks/{color}_framed_firebox.json",
       "colors": [
         "industrial",
@@ -1488,16 +1100,6 @@
     },
     {
       "path": "assets/loconautics/blockstates/{color}_slatted_firebox.json",
-      "colors": [
-        "industrial",
-        "andesite",
-        "brass",
-        "copper",
-        "zinc"
-      ]
-    },
-    {
-      "path": "assets/loconautics/models/item/{color}_slatted_firebox.json",
       "colors": [
         "industrial",
         "andesite",
@@ -1602,9 +1204,6 @@
       "path": "assets/loconautics/models/block/hatch/{color}/lid.json"
     },
     {
-      "path": "assets/loconautics/models/item/{color}_nozzle_socket.json"
-    },
-    {
       "path": "data/loconautics/loot_table/blocks/{color}_nozzle_socket.json"
     },
     {
@@ -1638,36 +1237,9 @@
       ]
     },
     {
-      "path": "assets/loconautics/models/item/{color}_nozzle_socket.json",
-      "colors": [
-        "industrial"
-      ]
-    },
-    {
       "path": "data/loconautics/loot_table/blocks/{color}_nozzle_socket.json",
       "colors": [
         "industrial"
-      ]
-    },
-    {
-      "path": "data/loconautics/recipe/{color}_nozzle_socket_with_dye.json",
-      "parent": "black",
-      "colors": [
-        "white",
-        "red",
-        "light_gray",
-        "gray",
-        "brown",
-        "orange",
-        "yellow",
-        "lime",
-        "green",
-        "cyan",
-        "light_blue",
-        "blue",
-        "purple",
-        "magenta",
-        "pink"
       ]
     },
     {
@@ -1684,9 +1256,6 @@
     },
     {
       "path": "assets/loconautics/blockstates/{color}_bolted_encased_fluid_pipe.json"
-    },
-    {
-      "path": "assets/loconautics/models/item/{color}_bolted_casing.json"
     },
     {
       "path": "assets/loconautics/models/block/block/boltedcasing/{color}/casing.json"
@@ -1765,12 +1334,6 @@
     },
     {
       "path": "assets/loconautics/blockstates/{color}_bolted_encased_fluid_pipe.json",
-      "colors": [
-        "industrial"
-      ]
-    },
-    {
-      "path": "assets/loconautics/models/item/{color}_bolted_casing.json",
       "colors": [
         "industrial"
       ]
@@ -1878,7 +1441,2110 @@
       ]
     },
     {
-      "path": "data/loconautics/recipe/{color}_bolted_casing_with_dye.json"
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/left_coupling_rod_p2.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/left_crosshead.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/left_eccentric_rod.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/left_eccentric_rod_p3_0.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/left_eccentric_rod_p3_1.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/left_lever.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/left_link.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/left_main_piston.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/left_main_piston_p3_0.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/left_main_piston_p3_1.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/left_piston_rod.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/left_radius_rod.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/left_return_crank.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/left_union_link.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/left_valve_rod.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/left_wheel_attachment.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/left_wheel_attachment_p2.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/right_coupling_rod_p2.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/right_crosshead.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/right_eccentric_rod.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/right_eccentric_rod_p3_0.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/right_eccentric_rod_p3_1.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/right_lever.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/right_link.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/right_main_piston.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/right_main_piston_p3_0.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/right_main_piston_p3_1.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/right_piston_rod.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/right_radius_rod.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/right_return_crank.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/right_union_link.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/right_valve_rod.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/right_wheel_attachment.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/right_wheel_attachment_p2.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/piston_frame_0.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/piston_frame_1.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/bogey_chassis_0.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/piston_frame_support.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/bogey_chassis_p0_0.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/bogey_chassis_p2_0.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/bogey_chassis_p2_1.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/bogey_chassis_p2_2.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/bogey_chassis_p3_0.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/bogey_chassis_p3_1.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/bogey_chassis_p3_2.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/bogey_chassis_p3_3.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/bogey_chassis_p4_0.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/bogey_chassis_p4_1.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/bogey_chassis_p4_2.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/bogey_chassis_p4_3.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/bogey_chassis_p4_4.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/narrow/bogey_chassis_0.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/narrow/piston_frame_support.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/narrow/bogey_chassis_p0_0.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/narrow/bogey_chassis_p2_0.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/narrow/bogey_chassis_p2_1.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/narrow/bogey_chassis_p2_2.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/narrow/bogey_chassis_p3_0.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/narrow/bogey_chassis_p3_1.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/narrow/bogey_chassis_p3_2.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/narrow/bogey_chassis_p3_3.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/narrow/bogey_chassis_p4_0.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/narrow/bogey_chassis_p4_1.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/narrow/bogey_chassis_p4_2.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/narrow/bogey_chassis_p4_3.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/narrow/bogey_chassis_p4_4.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/wide/bogey_chassis_0.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/wide/piston_frame_support.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/wide/bogey_chassis_p0_0.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/wide/bogey_chassis_p2_0.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/wide/bogey_chassis_p2_1.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/wide/bogey_chassis_p2_2.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/wide/bogey_chassis_p3_0.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/wide/bogey_chassis_p3_1.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/wide/bogey_chassis_p3_2.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/wide/bogey_chassis_p3_3.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/wide/bogey_chassis_p4_0.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/wide/bogey_chassis_p4_1.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/wide/bogey_chassis_p4_2.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/wide/bogey_chassis_p4_3.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/wide/bogey_chassis_p4_4.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
     }
   ],
   "tags": [

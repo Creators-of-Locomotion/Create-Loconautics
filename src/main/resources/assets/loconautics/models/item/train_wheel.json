@@ -4,10 +4,10 @@
     "flip_v": true,
     "model": "loconautics:models/item/train_wheel/wheel.obj",
     "textures": {
-        "0": "loconautics:item/train_wheel",
+        "0": "loconautics:block/boiler/bogey/gear/industrial/wheel",
         "1": "create:block/axis",
         "2": "create:block/axis_top",
-        "particle": "loconautics:item/train_wheel"
+        "particle": "loconautics:block/boiler/bogey/gear/industrial/wheel"
     },
     "display": {
         "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]},

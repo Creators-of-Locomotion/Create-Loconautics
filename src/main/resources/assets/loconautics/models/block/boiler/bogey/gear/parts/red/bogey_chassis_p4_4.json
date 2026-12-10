@@ -1,0 +1,103 @@
+{
+    "parent": "minecraft:block/block",
+    "render_type": "minecraft:cutout",
+    "ambientocclusion": false,
+    "texture_size": [128, 128],
+    "textures": {
+        "0": "loconautics:block/boiler/bogey/gear/red/piston",
+        "1": "loconautics:block/boiler/bogey/gear/red/chassis",
+        "particle": "loconautics:block/boiler/bogey/gear/red/chassis"
+    },
+    "elements": [
+        {
+            "from": [-4.0, 1.0, -12.0],
+            "to": [1.0, 15.0, 2.0],
+            "faces": {
+                "north": {
+                    "uv": [7.0, 4.0, 7.625, 5.75],
+                    "texture": "#1"
+                },
+                "east": {
+                    "uv": [4.0, 3.5, 5.75, 5.25],
+                    "texture": "#1"
+                },
+                "south": {
+                    "uv": [7.625, 4.0, 7.0, 5.75],
+                    "texture": "#1"
+                },
+                "west": {
+                    "uv": [4.0, 3.5, 5.75, 5.25],
+                    "texture": "#1"
+                },
+                "up": {
+                    "uv": [8.125, 1.75, 7.5, 0.0],
+                    "texture": "#1"
+                },
+                "down": {
+                    "uv": [8.125, 1.75, 7.5, 3.5],
+                    "texture": "#1"
+                }
+            }
+        },
+        {
+            "from": [15.0, 1.0, -12.0],
+            "to": [20.0, 15.0, 2.0],
+            "faces": {
+                "north": {
+                    "uv": [7.625, 4.0, 7.0, 5.75],
+                    "texture": "#1"
+                },
+                "east": {
+                    "uv": [5.75, 3.5, 4.0, 5.25],
+                    "texture": "#1"
+                },
+                "south": {
+                    "uv": [7.0, 4.0, 7.625, 5.75],
+                    "texture": "#1"
+                },
+                "west": {
+                    "uv": [5.75, 3.5, 4.0, 5.25],
+                    "texture": "#1"
+                },
+                "up": {
+                    "uv": [7.5, 1.75, 8.125, 0.0],
+                    "texture": "#1"
+                },
+                "down": {
+                    "uv": [7.5, 1.75, 8.125, 3.5],
+                    "texture": "#1"
+                }
+            }
+        },
+        {
+            "from": [4.0, 4.0, 0.0],
+            "to": [12.0, 12.0, 2.0],
+            "faces": {
+                "north": {
+                    "uv": [8.625, 3.5, 7.625, 4.5],
+                    "texture": "#1"
+                },
+                "east": {
+                    "uv": [3.5, 1.75, 3.25, 2.75],
+                    "texture": "#1"
+                },
+                "south": {
+                    "uv": [7.625, 3.5, 8.625, 4.5],
+                    "texture": "#1"
+                },
+                "west": {
+                    "uv": [3.75, 1.75, 3.5, 2.75],
+                    "texture": "#1"
+                },
+                "up": {
+                    "uv": [9.125, 5.0, 8.125, 5.25],
+                    "texture": "#1"
+                },
+                "down": {
+                    "uv": [9.125, 5.5, 8.125, 5.25],
+                    "texture": "#1"
+                }
+            }
+        }
+    ]
+}

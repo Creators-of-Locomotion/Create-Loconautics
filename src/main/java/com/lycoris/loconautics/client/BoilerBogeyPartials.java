@@ -44,13 +44,13 @@ public final class BoilerBogeyPartials {
         for (int i = 0; i < names.length; i++) {
             String folder = redrawn(names[i]) ? gauge.modelFolder() : "";
             out[i] = BY_NAME.computeIfAbsent(folder + names[i],
-                    path -> PartialModel.of(LoconauticsConstants.id("block/boiler/bogey/gear/" + path)));
+                    path -> PartialModel.of(LoconauticsConstants.id("block/boiler/bogey/gear/parts/industrial/" + path)));
         }
         return out;
     }
 
     public static boolean redrawn(String model) {
-        return model.equals("wheels") || model.startsWith("bogey_chassis");
+        return model.equals("wheels") || model.startsWith("bogey_chassis") || model.equals("piston_frame_support");
     }
 
     public static float lateral(Gauge gauge, String model, float center) {

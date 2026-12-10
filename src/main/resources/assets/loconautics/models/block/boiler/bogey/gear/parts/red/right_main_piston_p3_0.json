@@ -1,0 +1,68 @@
+{
+    "parent": "minecraft:block/block",
+    "render_type": "minecraft:cutout",
+    "ambientocclusion": false,
+    "texture_size": [128, 128],
+    "textures": {
+        "0": "loconautics:block/boiler/bogey/gear/red/piston",
+        "particle": "loconautics:block/boiler/bogey/gear/red/piston"
+    },
+    "elements": [
+        {
+            "from": [7.0, 5.0, -5.5],
+            "to": [9.0, 11.0, 0.5],
+            "faces": {
+                "north": {
+                    "uv": [7.0, 5.625, 6.75, 6.375],
+                    "texture": "#0"
+                },
+                "east": {
+                    "uv": [5.875, 5.625, 5.125, 6.375],
+                    "texture": "#0"
+                },
+                "south": {
+                    "uv": [6.375, 6.75, 6.125, 7.5],
+                    "texture": "#0"
+                },
+                "west": {
+                    "uv": [0.75, 5.625, 0.0, 6.375],
+                    "texture": "#0"
+                },
+                "up": {
+                    "uv": [6.375, 7.5, 6.625, 6.75],
+                    "texture": "#0"
+                },
+                "down": {
+                    "uv": [6.75, 6.375, 7.0, 7.125],
+                    "texture": "#0"
+                }
+            }
+        },
+        {
+            "from": [7.0, 6.0, 0.5],
+            "to": [9.0, 10.0, 21.5],
+            "faces": {
+                "north": {
+                    "uv": [3.25, 7.0, 3.0, 7.5],
+                    "texture": "#0"
+                },
+                "east": {
+                    "uv": [7.5, 4.25, 10.125, 4.75],
+                    "texture": "#0"
+                },
+                "west": {
+                    "uv": [10.125, 4.25, 12.75, 4.75],
+                    "texture": "#0"
+                },
+                "up": {
+                    "uv": [15.125, 2.625, 15.375, 5.25],
+                    "texture": "#0"
+                },
+                "down": {
+                    "uv": [15.375, 2.625, 15.625, 5.25],
+                    "texture": "#0"
+                }
+            }
+        }
+    ]
+}

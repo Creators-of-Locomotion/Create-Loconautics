@@ -14,7 +14,7 @@ final class BoilerBogeyGearPairs1 {
     private static final String[] PART = {"wheels", "left_main_piston", "right_main_piston", "left_wheel_attachment", "right_wheel_attachment", "left_piston_rod", "right_piston_rod", "left_return_crank", "right_return_crank", "left_eccentric_rod", "right_eccentric_rod", "left_link", "right_link", "left_radius_rod", "left_lever", "right_radius_rod", "right_lever", "left_valve_rod", "right_valve_rod", "left_crosshead", "left_union_link", "right_crosshead", "right_union_link"};
     private static final int[] PART_BONE = {0, 1, 2, 3, 4, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27};
     private static final float[][] PART_CENTER = {{0f, 18f, 0f}, {-21f, 18f, 7f}, {21f, 18f, 7f}, {-20f, 18f, 7f}, {20f, 18f, 7f}, {-22f, 18f, 39.5f}, {22f, 18f, 39.5f}, {-22.15f, 18f, 7f}, {22.15f, 18f, 7f}, {-23.525f, 21.8625f, 0.0399f}, {23.525f, 21.8625f, 0.0399f}, {-25f, 22f, 10f}, {25f, 22f, 10f}, {-23.5f, 26f, 9f}, {-25.5f, 26f, 26f}, {23.5f, 26f, 9f}, {25.5f, 26f, 26f}, {-22.5f, 28f, 30.5f}, {22.5f, 28f, 30.5f}, {-24.25f, 18f, 29.4f}, {-24.5f, 14f, 29.5f}, {24.25f, 18f, 29.4f}, {24.5f, 14f, 29.5f}};
-    private static final String[] STATIC_PART = {"piston_frame_0", "piston_frame_1", "bogey_chassis_0", "bogey_chassis_1"};
+    private static final String[] STATIC_PART = {"piston_frame_0", "piston_frame_1", "bogey_chassis_0", "piston_frame_support"};
     private static final float[][] STATIC_CENTER = {{-23f, 21f, 30f}, {23f, 21f, 30f}, {0f, 18f, 13f}, {0f, 18f, 27.5f}};
 
     // time per key, then x y z per key, then 1 where the key is a catmull rom key
