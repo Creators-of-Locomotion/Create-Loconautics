@@ -2,6 +2,7 @@ package com.lycoris.loconautics.client.boilerbogey;
 
 import com.lycoris.loconautics.client.BoilerBogeyPartials;
 import com.lycoris.loconautics.common.track.Gauge;
+import com.lycoris.loconautics.content.boiler.bogey.BogeyPiece;
 import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyWheels;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -36,9 +37,11 @@ public class BoilerBogeyRenderer implements BogeyRenderer {
         float angle = turn == 0f ? wheelAngle : -wheelAngle;
         BoilerBogeyGearVariant gear = BoilerBogeyGear.variant(pairs);
         BoilerBogeyGear.sample(gear, angle, sample);
-        PartialModel[] moving = BoilerBogeyPartials.GEAR_PART[gauge.ordinal()][pairs];
-        for (int i = 0; i < moving.length; i++) {
-            SuperByteBuffer part = buffer(moving[i]).rotateYDegrees(turn);
+        for (int i = 0; i < gear.part.length; i++) {
+            BogeyPiece piece = BogeyPiece.of(gear.part[i]);
+            String color = BogeyPiece.paint(gear.part[i], bogeyData);
+            if (piece != null && color == null) continue;
+            SuperByteBuffer part = buffer(BoilerBogeyPartials.part(gauge, gear.part[i], color)).rotateYDegrees(turn);
             for (int k : gear.chain[gear.partBone[i]]) {
                 float[] pivot = gear.origin[k];
                 part.translate(sample.x[k] / 16f, sample.y[k] / 16f, sample.z[k] / 16f)
@@ -49,10 +52,12 @@ public class BoilerBogeyRenderer implements BogeyRenderer {
             part.translate(BoilerBogeyPartials.lateral(gauge, gear.part[i], center[0]) / 16f, center[1] / 16f, center[2] / 16f).translate(-0.5f, -0.5f, -0.5f)
                     .light(light).overlay(overlay).renderInto(poseStack, buffer);
         }
-        PartialModel[] fixed = BoilerBogeyPartials.GEAR_STATIC[gauge.ordinal()][pairs];
-        for (int i = 0; i < fixed.length; i++) {
+        for (int i = 0; i < gear.staticPart.length; i++) {
+            BogeyPiece piece = BogeyPiece.of(gear.staticPart[i]);
+            String color = BogeyPiece.paint(gear.staticPart[i], bogeyData);
+            if (piece != null && color == null) continue;
             float[] center = gear.staticCenter[i];
-            buffer(fixed[i]).rotateYDegrees(turn)
+            buffer(BoilerBogeyPartials.part(gauge, gear.staticPart[i], color)).rotateYDegrees(turn)
                     .translate(BoilerBogeyPartials.lateral(gauge, gear.staticPart[i], center[0]) / 16f, center[1] / 16f, center[2] / 16f).translate(-0.5f, -0.5f, -0.5f)
                     .light(light).overlay(overlay).renderInto(poseStack, buffer);
         }

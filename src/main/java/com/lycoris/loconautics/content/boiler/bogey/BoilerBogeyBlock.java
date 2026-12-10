@@ -13,6 +13,7 @@ import com.simibubi.create.content.trains.track.TrackMaterial;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
@@ -20,6 +21,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -85,13 +87,18 @@ public class BoilerBogeyBlock extends AbstractBogeyBlock<BoilerBogeyBlockEntity>
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         if (stack.is(AllItems.WRENCH.get()) && player.isShiftKeyDown()) {
             // with no wheelset left the click goes on to the normal wrench, which takes the bogey out
-            if (!(level.getBlockEntity(pos) instanceof BoilerBogeyBlockEntity bogey) || bogey.wheelPairs() == 0) {
+            if (!(level.getBlockEntity(pos) instanceof BoilerBogeyBlockEntity bogey)
+                    || bogey.wheelPairs() == 0 && bogey.installedPieces().isEmpty()) {
                 return super.useItemOn(stack, state, level, pos, player, hand, hit);
             }
             if (level.isClientSide) return ItemInteractionResult.SUCCESS;
-            if (bogey.removeWheelPair()) {
+            ItemStack piece = bogey.removeLastPiece();
+            if (!piece.isEmpty()) {
+                if (!player.isCreative()) player.getInventory().placeItemBackInInventory(piece);
+                level.playSound(null, pos, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.5f, 0.7f);
+            } else if (bogey.removeWheelPair()) {
                 if (!player.isCreative()) {
-                    player.getInventory().placeItemBackInInventory(new ItemStack(LoconauticsRegistries.TRAIN_WHEEL.get()));
+                    player.getInventory().placeItemBackInInventory(bogey.wheelStack(1));
                 }
                 level.playSound(null, pos, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.5f, 0.7f);
             }
@@ -105,13 +112,26 @@ public class BoilerBogeyBlock extends AbstractBogeyBlock<BoilerBogeyBlockEntity>
             }
             return ItemInteractionResult.CONSUME;
         }
+        if (stack.getItem() instanceof BogeyPieceItem piece) {
+            if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+            if (!(level.getBlockEntity(pos) instanceof BoilerBogeyBlockEntity bogey)) return ItemInteractionResult.FAIL;
+            if (!bogey.installPiece(piece.piece(), piece.color())) {
+                player.displayClientMessage(refusal(piece.piece(), bogey.getBogeyData()), true);
+                return ItemInteractionResult.CONSUME;
+            }
+            if (!player.isCreative()) stack.shrink(1);
+            level.playSound(null, pos, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.5f, 1.3f);
+            return ItemInteractionResult.CONSUME;
+        }
         if (!stack.is(LoconauticsRegistries.TRAIN_WHEEL.get())) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof BoilerBogeyBlockEntity bogey)) return ItemInteractionResult.FAIL;
         if (!bogey.addWheelPair()) {
-            player.displayClientMessage(Component.translatable("loconautics.boiler_bogey.wheels_full"), true);
+            String reason = !bogey.hasChassis() ? "needs_chassis"
+                    : bogey.wheelPairs() < BoilerBogeyWheels.MAX_PAIRS ? "piece_installed" : "wheels_full";
+            player.displayClientMessage(Component.translatable("loconautics.boiler_bogey." + reason), true);
             return ItemInteractionResult.CONSUME;
         }
         if (!player.isCreative()) stack.shrink(1);
@@ -119,17 +139,35 @@ public class BoilerBogeyBlock extends AbstractBogeyBlock<BoilerBogeyBlockEntity>
         return ItemInteractionResult.CONSUME;
     }
 
+    private static Component refusal(BogeyPiece piece, CompoundTag bogeyData) {
+        if (piece.installed(bogeyData)) return Component.translatable("loconautics.boiler_bogey.piece_installed");
+        return Component.translatable("loconautics.boiler_bogey.piece.blocked",
+                Component.translatable("loconautics.boiler_bogey.name." + piece.needs(bogeyData).getFirst()));
+    }
+
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide && !player.isCreative()
-                && level.getBlockEntity(pos) instanceof BoilerBogeyBlockEntity bogey) {
-            int extra = bogey.wheelPairs();
-            if (extra > 0) {
-                Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                        new ItemStack(LoconauticsRegistries.TRAIN_WHEEL.get(), extra));
-            }
-        }
+        dropContents(level, pos);
         return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override
+    public void onBlockExploded(BlockState state, Level level, BlockPos pos, Explosion explosion) {
+        dropContents(level, pos);
+        super.onBlockExploded(state, level, pos, explosion);
+    }
+
+    // creative too, the way a chest spills
+    private static void dropContents(Level level, BlockPos pos) {
+        if (level.isClientSide || !(level.getBlockEntity(pos) instanceof BoilerBogeyBlockEntity bogey)) return;
+        int pairs = bogey.wheelPairs();
+        if (pairs > 0) {
+            Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                    bogey.wheelStack(pairs));
+        }
+        for (ItemStack piece : bogey.installedPieces()) {
+            Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, piece);
+        }
     }
 
     @Override

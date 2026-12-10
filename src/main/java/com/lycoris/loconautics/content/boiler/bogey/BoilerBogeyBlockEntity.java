@@ -6,13 +6,16 @@ import com.lycoris.loconautics.config.LoconauticsConfig;
 import com.lycoris.loconautics.content.boiler.BoilerLookup;
 import com.lycoris.loconautics.content.boiler.BoilerTags;
 import com.lycoris.loconautics.content.boiler.firebox.FireboxBlockEntity;
+import com.lycoris.loconautics.foundation.LoconauticsLang;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import com.lycoris.loconautics.trainphysics.drive.AxleGearing;
 import com.lycoris.loconautics.trainphysics.drive.AxleImpact;
 import com.lycoris.loconautics.trainphysics.drive.TrainDriveSource;
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.trains.bogey.AbstractBogeyBlock;
 import com.simibubi.create.content.trains.bogey.AbstractBogeyBlockEntity;
 import com.simibubi.create.content.trains.bogey.BogeyStyle;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -28,7 +31,11 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-public class BoilerBogeyBlockEntity extends AbstractBogeyBlockEntity implements MenuProvider, LinkHolder, TrainDriveSource {
+import java.util.ArrayList;
+import java.util.List;
+
+public class BoilerBogeyBlockEntity extends AbstractBogeyBlockEntity implements MenuProvider, LinkHolder, TrainDriveSource,
+        IHaveGoggleInformation {
 
     private final RedstoneLinkPair throttleLinks = new RedstoneLinkPair(this,
             this::setSpeedPower, s -> setReversed(s > 0));
@@ -185,6 +192,7 @@ public class BoilerBogeyBlockEntity extends AbstractBogeyBlockEntity implements 
 
     @Override
     public double powerFraction() {
+        if (!isComplete()) return 0.0;
         return pressure() * wheelFactor();
     }
 
@@ -213,20 +221,108 @@ public class BoilerBogeyBlockEntity extends AbstractBogeyBlockEntity implements 
 
     public boolean addWheelPair() {
         int pairs = wheelPairs();
-        if (pairs >= BoilerBogeyWheels.MAX_PAIRS) return false;
-        getBogeyData().putInt(BoilerBogeyWheels.KEY, pairs + 1);
-        setChanged();
-        if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        if (pairs >= BoilerBogeyWheels.MAX_PAIRS || !hasChassis()) return false;
+        setWheels(pairs + 1);
         return true;
     }
 
     public boolean removeWheelPair() {
         int pairs = wheelPairs();
-        if (pairs <= BoilerBogeyWheels.MIN_PAIRS) return false;
-        getBogeyData().putInt(BoilerBogeyWheels.KEY, pairs - 1);
+        if (pairs <= BoilerBogeyWheels.MIN_PAIRS || pairs == 1 && !BogeyPiece.wheelsHold(getBogeyData()).isEmpty()) {
+            return false;
+        }
+        setWheels(pairs - 1);
+        return true;
+    }
+
+    void setWheels(int pairs) {
+        getBogeyData().putInt(BoilerBogeyWheels.KEY, pairs);
+        synced();
+    }
+
+    public ItemStack wheelStack(int count) {
+        return new ItemStack(LoconauticsRegistries.TRAIN_WHEEL.get(), count);
+    }
+
+    void setPiece(BogeyPiece piece, @Nullable String color, int count) {
+        if (color == null || count <= 0) {
+            piece.remove(getBogeyData());
+        } else {
+            piece.install(getBogeyData(), color);
+        }
+        synced();
+    }
+
+    public boolean isComplete() {
+        return BogeyPiece.complete(getBogeyData());
+    }
+
+    public boolean hasChassis() {
+        return BogeyPiece.CHASSIS.installed(getBogeyData());
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        String step = nextStepKey();
+        if (step == null) return false;
+        LoconauticsLang.translate("gui.goggles.bogey_stats").forGoggles(tooltip);
+        LoconauticsLang.translate("gui.goggles.bogey_incomplete").style(ChatFormatting.RED).forGoggles(tooltip);
+        LoconauticsLang.translate("gui.goggles.boiler_next_step").style(ChatFormatting.GRAY).forGoggles(tooltip);
+        LoconauticsLang.translate("gui.goggles.bogey_step_" + step).style(ChatFormatting.YELLOW).forGoggles(tooltip, 1);
+        return true;
+    }
+
+    @Nullable
+    private String nextStepKey() {
+        CompoundTag data = getBogeyData();
+        if (!hasChassis()) return BogeyPiece.CHASSIS.id();
+        if (wheelPairs() == 0) return "wheels";
+        for (BogeyPiece piece : new BogeyPiece[]{BogeyPiece.FRAME, BogeyPiece.PISTONS, BogeyPiece.VALVE}) {
+            if (!piece.installed(data)) return piece.id();
+        }
+        return wheelPairs() > 1 && !BogeyPiece.RODS.installed(data) ? BogeyPiece.RODS.id() : null;
+    }
+
+    public boolean installPiece(BogeyPiece piece, String color) {
+        int count = piece.count(getBogeyData());
+        if (count >= piece.limit() || count > 0 && !color.equals(piece.color(getBogeyData()))
+                || !piece.canInstall(getBogeyData())) return false;
+        setPiece(piece, color, count + 1);
+        return true;
+    }
+
+    public ItemStack removePiece(BogeyPiece piece) {
+        if (!piece.installed(getBogeyData()) || !piece.holds(getBogeyData()).isEmpty()) return ItemStack.EMPTY;
+        ItemStack back = stackOf(piece);
+        piece.remove(getBogeyData());
+        synced();
+        return back;
+    }
+
+    public ItemStack removeLastPiece() {
+        BogeyPiece[] all = BogeyPiece.values();
+        for (int i = all.length - 1; i >= 0; i--) {
+            ItemStack back = removePiece(all[i]);
+            if (!back.isEmpty()) return back;
+        }
+        return ItemStack.EMPTY;
+    }
+
+    public List<ItemStack> installedPieces() {
+        List<ItemStack> out = new ArrayList<>();
+        for (BogeyPiece piece : BogeyPiece.values()) {
+            if (piece.installed(getBogeyData())) out.add(stackOf(piece));
+        }
+        return out;
+    }
+
+    private ItemStack stackOf(BogeyPiece piece) {
+        return new ItemStack(BogeyPieces.item(piece, piece.color(getBogeyData())), piece.count(getBogeyData()));
+    }
+
+    private void synced() {
         setChanged();
         if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
-        return true;
     }
 
     public boolean isOpposed() {
@@ -255,7 +351,7 @@ public class BoilerBogeyBlockEntity extends AbstractBogeyBlockEntity implements 
     @Override
     public double effectiveRpm() {
         FireboxBlockEntity fire = boiler();
-        if (fire == null || !isPlumbed() || fire.pool().bogeysOverdrawn()) return 0.0;
+        if (!isComplete() || fire == null || !isPlumbed() || fire.pool().bogeysOverdrawn()) return 0.0;
         return rawRpm();
     }
 

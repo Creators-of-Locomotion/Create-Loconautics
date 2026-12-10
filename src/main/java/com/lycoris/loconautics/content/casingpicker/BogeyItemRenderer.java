@@ -1,5 +1,7 @@
 package com.lycoris.loconautics.content.casingpicker;
 
+import com.lycoris.loconautics.content.boiler.bogey.BogeyPiece;
+import com.lycoris.loconautics.content.boiler.bogey.BogeyPieces;
 import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyStyles;
 import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyWheels;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -76,6 +78,7 @@ public class BogeyItemRenderer extends CustomRenderedItemModelRenderer {
         if (!BoilerBogeyStyles.isBoiler(choice.style())) return null;
         CompoundTag data = new CompoundTag();
         data.putInt(BoilerBogeyWheels.KEY, 1);
+        for (BogeyPiece piece : BogeyPiece.values()) piece.install(data, BogeyPieces.BASE_COLOR);
         return data;
     }
 
