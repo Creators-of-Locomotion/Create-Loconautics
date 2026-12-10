@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.content.boiler.bogey;
 
 import com.lycoris.loconautics.client.creativetab.CreativeFold;
+import com.lycoris.loconautics.compat.Mods;
 import com.lycoris.loconautics.content.frequency.BindFrequencyScreen;
 import com.lycoris.loconautics.foundation.ui.BubbleMenu;
 import com.lycoris.loconautics.network.packets.variantpicker.BogeyToolboxPacket;
@@ -83,6 +84,27 @@ public class BoilerBogeyScreen extends BindFrequencyScreen<BoilerBogeyBlockEntit
         IconButton done = new IconButton(x + BG.getWidth() - 33, barY, AllIcons.I_CONFIRM);
         done.withCallback(() -> minecraft.player.closeContainer());
         addRenderableWidget(done);
+
+        IconButton gauge = new IconButton(x + 81, y + 69, AllIcons.I_MOVE_GAUGE);
+        gauge.withCallback(() -> CatnipServices.NETWORK.sendToServer(
+                new BogeyToolboxPacket(BogeyToolboxPacket.GAUGE, 0, false, 0)));
+        gauge.active = Mods.RAILWAYS.isLoaded();
+        gauge.setToolTip(Component.translatable("loconautics.boiler_bogey.gauge"));
+        gauge.getToolTip().add(Component.translatable("loconautics.bogey.style." + styleName())
+                .withStyle(ChatFormatting.GRAY));
+        if (!gauge.active) {
+            gauge.getToolTip().add(Component.translatable("loconautics.boiler_bogey.gauge.needs_railways")
+                    .withStyle(ChatFormatting.DARK_GRAY));
+        }
+        addRenderableWidget(gauge);
+    }
+
+    private String styleName() {
+        return switch (BoilerBogeyStyles.gaugeOf(menu.bogey().getStyle())) {
+            case STANDARD -> "boiler";
+            case NARROW -> "boiler_narrow";
+            case WIDE -> "boiler_wide";
+        };
     }
 
     private void swap() {

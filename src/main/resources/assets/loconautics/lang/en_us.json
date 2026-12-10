@@ -816,6 +816,8 @@
   "loconautics.boiler_bogey.bind": "Frequencies",
   "loconautics.boiler_bogey.unbound": "Not bound yet",
   "loconautics.boiler_bogey.retrieve": "Take out all pieces",
+  "loconautics.boiler_bogey.gauge": "Change bogey type",
+  "loconautics.boiler_bogey.gauge.needs_railways": "Needs Create: Steam 'n' Rails",
   "loconautics.boiler_seam.title": "Boiler Seam",
   "loconautics.boiler_seam.sever": "Click to sever",
   "loconautics.boiler_seam.rejoin": "Click to rejoin",

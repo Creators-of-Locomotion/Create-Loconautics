@@ -2,6 +2,8 @@ package com.lycoris.loconautics.content.boiler.bogey;
 
 import com.lycoris.loconautics.common.LinkHolder;
 import com.lycoris.loconautics.common.RedstoneLinkPair;
+import com.lycoris.loconautics.common.track.Gauge;
+import com.lycoris.loconautics.compat.Mods;
 import com.lycoris.loconautics.config.LoconauticsConfig;
 import com.lycoris.loconautics.content.boiler.BoilerLookup;
 import com.lycoris.loconautics.content.boiler.BoilerTags;
@@ -339,6 +341,19 @@ public class BoilerBogeyBlockEntity extends AbstractBogeyBlockEntity implements 
         }
         ItemStack chassis = removePiece(BogeyPiece.CHASSIS);
         if (!chassis.isEmpty()) player.getInventory().placeItemBackInInventory(chassis);
+    }
+
+    public void cycleGauge() {
+        if (!Mods.RAILWAYS.isLoaded()) return;
+        Gauge[] all = Gauge.values();
+        int now = BoilerBogeyStyles.gaugeOf(getStyle()).ordinal();
+        for (int step = 1; step <= all.length; step++) {
+            BogeyStyle next = BoilerBogeyStyles.styleOf(all[(now + step) % all.length]);
+            if (next != null) {
+                setBogeyStyle(next);
+                return;
+            }
+        }
     }
 
     public List<ItemStack> installedPieces() {
