@@ -79,6 +79,52 @@
       ]
     },
     {
+      "path": "assets/loconautics/models/item/{color}_train_wheel.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "data/loconautics/recipe/{color}_train_wheel_with_dye.json",
+      "parent": "black",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "brown",
+        "red",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink"
+      ]
+    },
+    {
       "path": "assets/loconautics/blockstates/{color}_analog_controller.json"
     },
     {

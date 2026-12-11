@@ -117,7 +117,7 @@ public enum BogeyPiece {
     // null hides the model, the front section also needs the frame
     @Nullable
     public static String paint(String model, CompoundTag bogeyData) {
-        if (model.equals(WHEELS)) return BogeyPieces.BASE_COLOR;
+        if (model.equals(WHEELS)) return BoilerBogeyWheels.color(bogeyData);
         BogeyPiece piece = of(model);
         if (piece == null || model.equals(FRONT_SECTION) && !FRAME.installed(bogeyData)) return null;
         return piece.color(bogeyData);

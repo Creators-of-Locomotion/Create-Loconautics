@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "loconautics:white_train_wheel",
+    "loconautics:light_gray_train_wheel",
+    "loconautics:gray_train_wheel",
+    "loconautics:black_train_wheel",
+    "loconautics:brown_train_wheel",
+    "loconautics:red_train_wheel",
+    "loconautics:orange_train_wheel",
+    "loconautics:yellow_train_wheel",
+    "loconautics:lime_train_wheel",
+    "loconautics:green_train_wheel",
+    "loconautics:cyan_train_wheel",
+    "loconautics:light_blue_train_wheel",
+    "loconautics:blue_train_wheel",
+    "loconautics:purple_train_wheel",
+    "loconautics:magenta_train_wheel",
+    "loconautics:pink_train_wheel",
+    "loconautics:train_wheel",
+    "loconautics:andesite_train_wheel",
+    "loconautics:brass_train_wheel",
+    "loconautics:copper_train_wheel",
+    "loconautics:zinc_train_wheel"
+  ]
+}

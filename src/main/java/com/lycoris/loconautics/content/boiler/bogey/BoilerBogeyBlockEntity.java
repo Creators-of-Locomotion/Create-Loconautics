@@ -222,10 +222,11 @@ public class BoilerBogeyBlockEntity extends AbstractBogeyBlockEntity implements 
         if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
 
-    public boolean addWheelPair() {
+    public boolean addWheelPair(String color) {
         int pairs = wheelPairs();
-        if (pairs >= BoilerBogeyWheels.MAX_PAIRS || !hasChassis()) return false;
-        setWheels(pairs + 1);
+        if (pairs >= BoilerBogeyWheels.MAX_PAIRS || !hasChassis()
+                || pairs > 0 && !color.equals(BoilerBogeyWheels.color(getBogeyData()))) return false;
+        setWheels(pairs + 1, color);
         return true;
     }
 
@@ -234,17 +235,18 @@ public class BoilerBogeyBlockEntity extends AbstractBogeyBlockEntity implements 
         if (pairs <= BoilerBogeyWheels.MIN_PAIRS || pairs == 1 && !BogeyPiece.wheelsHold(getBogeyData()).isEmpty()) {
             return false;
         }
-        setWheels(pairs - 1);
+        setWheels(pairs - 1, BoilerBogeyWheels.color(getBogeyData()));
         return true;
     }
 
-    void setWheels(int pairs) {
+    void setWheels(int pairs, String color) {
         getBogeyData().putInt(BoilerBogeyWheels.KEY, pairs);
+        getBogeyData().putString(BoilerBogeyWheels.COLOR_KEY, color);
         synced();
     }
 
     public ItemStack wheelStack(int count) {
-        return new ItemStack(LoconauticsRegistries.TRAIN_WHEEL.get(), count);
+        return new ItemStack(BogeyPieces.item(null, BoilerBogeyWheels.color(getBogeyData())), count);
     }
 
     void setPiece(BogeyPiece piece, @Nullable String color, int count) {
@@ -321,7 +323,9 @@ public class BoilerBogeyBlockEntity extends AbstractBogeyBlockEntity implements 
     public void toolboxColor(int slot, int color) {
         BogeyPiece piece = BoilerBogeyMenu.SLOT_PIECES[slot];
         if (color < 0 || color >= BogeyPieces.COLORS.size()) return;
-        if (piece != null && piece.installed(getBogeyData())) {
+        if (piece == null) {
+            if (wheelPairs() > 0) setWheels(wheelPairs(), BogeyPieces.COLORS.get(color));
+        } else if (piece.installed(getBogeyData())) {
             piece.install(getBogeyData(), BogeyPieces.COLORS.get(color));
             synced();
         }

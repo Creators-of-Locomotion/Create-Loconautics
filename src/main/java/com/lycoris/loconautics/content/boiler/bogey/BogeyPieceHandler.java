@@ -1,6 +1,5 @@
 package com.lycoris.loconautics.content.boiler.bogey;
 
-import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import org.jetbrains.annotations.Nullable;
@@ -44,8 +43,9 @@ public class BogeyPieceHandler implements IItemHandlerModifiable {
         int moved = Math.min(stack.getCount(), getSlotLimit(slot) - held);
         if (moved <= 0) return stack;
         if (!simulate) {
-            if (piece == null) bogey.setWheels(held + moved);
-            else bogey.setPiece(piece, ((BogeyPieceItem) stack.getItem()).color(), held + moved);
+            String color = ((BogeyPieceItem) stack.getItem()).color();
+            if (piece == null) bogey.setWheels(held + moved, color);
+            else bogey.setPiece(piece, color, held + moved);
         }
         return stack.copyWithCount(stack.getCount() - moved);
     }
@@ -73,9 +73,8 @@ public class BogeyPieceHandler implements IItemHandlerModifiable {
     public boolean isItemValid(int slot, ItemStack stack) {
         if (bogey == null) return false;
         BogeyPiece piece = BoilerBogeyMenu.SLOT_PIECES[slot];
-        if (piece == null) return stack.is(LoconauticsRegistries.TRAIN_WHEEL.get()) && bogey.hasChassis();
-        return stack.getItem() instanceof BogeyPieceItem item && item.piece() == piece
-                && piece.canInstall(bogey.getBogeyData());
+        if (!(stack.getItem() instanceof BogeyPieceItem item) || item.piece() != piece) return false;
+        return piece == null ? bogey.hasChassis() : piece.canInstall(bogey.getBogeyData());
     }
 
     // menu sync, so no rules here
@@ -84,7 +83,9 @@ public class BogeyPieceHandler implements IItemHandlerModifiable {
         if (bogey == null) return;
         BogeyPiece piece = BoilerBogeyMenu.SLOT_PIECES[slot];
         if (piece == null) {
-            bogey.setWheels(stack.getCount());
+            String color = stack.getItem() instanceof BogeyPieceItem wheel
+                    ? wheel.color() : BoilerBogeyWheels.color(bogey.getBogeyData());
+            bogey.setWheels(stack.getCount(), color);
         } else if (stack.getItem() instanceof BogeyPieceItem item) {
             bogey.setPiece(piece, item.color(), stack.getCount());
         } else {

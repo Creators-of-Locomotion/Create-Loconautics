@@ -5,7 +5,6 @@ import com.lycoris.loconautics.compat.Mods;
 import com.lycoris.loconautics.content.frequency.BindFrequencyScreen;
 import com.lycoris.loconautics.foundation.ui.BubbleMenu;
 import com.lycoris.loconautics.network.packets.variantpicker.BogeyToolboxPacket;
-import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.widget.IconButton;
@@ -160,8 +159,9 @@ public class BoilerBogeyScreen extends BindFrequencyScreen<BoilerBogeyBlockEntit
 
     private ItemStack icon(int i) {
         BogeyPiece piece = BoilerBogeyMenu.SLOT_PIECES[i];
-        if (piece == null) return new ItemStack(LoconauticsRegistries.TRAIN_WHEEL.get());
-        return new ItemStack(BogeyPieces.item(piece, installed(i) ? piece.color(data()) : BogeyPieces.BASE_COLOR));
+        String color = !installed(i) ? BogeyPieces.BASE_COLOR
+                : piece == null ? BoilerBogeyWheels.color(data()) : piece.color(data());
+        return new ItemStack(BogeyPieces.item(piece, color));
     }
 
     private int slotX(int i) {
@@ -212,8 +212,7 @@ public class BoilerBogeyScreen extends BindFrequencyScreen<BoilerBogeyBlockEntit
             return true;
         }
         int slot = hovered(mouseX, mouseY);
-        if (!left && menu.getCarried().isEmpty() && slot >= 0 && installed(slot)
-                && BoilerBogeyMenu.SLOT_PIECES[slot] != null) {
+        if (!left && menu.getCarried().isEmpty() && slot >= 0 && installed(slot)) {
             if (slot == picking) close();
             else open(slot);
             return true;

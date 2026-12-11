@@ -14,6 +14,7 @@ import com.lycoris.loconautics.content.bearingaxle.BearingAxleBlock;
 import com.lycoris.loconautics.content.bearingaxle.BearingAxleBlockEntity;
 import com.lycoris.loconautics.content.bearingaxle.BearingAxleMenu;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
+import com.lycoris.loconautics.content.boiler.bogey.BogeyPieceItem;
 import com.lycoris.loconautics.content.boiler.bogey.BogeyPieces;
 import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyMenu;
 import com.lycoris.loconautics.content.buffer.BufferBlocks;
@@ -431,7 +432,7 @@ public final class LoconauticsRegistries {
             ITEMS.register("valve_gear", () -> new Item(new Item.Properties()));
 
     public static final DeferredHolder<Item, Item> TRAIN_WHEEL =
-            ITEMS.register("train_wheel", () -> new Item(new Item.Properties()));
+            ITEMS.register("train_wheel", () -> new BogeyPieceItem(null, BogeyPieces.BASE_COLOR));
 
     public static final DeferredHolder<Item, Item> INDUSTRIAL_IRON_SHEET =
             ITEMS.register("industrial_iron_sheet", () -> new Item(new Item.Properties().stacksTo(64)));

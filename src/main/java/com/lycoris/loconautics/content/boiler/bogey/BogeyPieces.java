@@ -5,6 +5,7 @@ import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -26,6 +27,13 @@ public final class BogeyPieces {
             }
             ITEMS.put(piece, byColor);
         }
+        Map<String, DeferredHolder<Item, BogeyPieceItem>> wheels = new LinkedHashMap<>();
+        for (String color : COLORS) {
+            if (color.equals(BASE_COLOR)) continue;
+            wheels.put(color, LoconauticsRegistries.ITEMS.register(color + "_train_wheel",
+                    () -> new BogeyPieceItem(null, color)));
+        }
+        ITEMS.put(null, wheels);
     }
 
     private BogeyPieces() {
@@ -38,7 +46,9 @@ public final class BogeyPieces {
         return List.copyOf(out);
     }
 
-    public static Item item(BogeyPiece piece, String color) {
+    // the industrial wheel keeps its old id
+    public static Item item(@Nullable BogeyPiece piece, String color) {
+        if (piece == null && color.equals(BASE_COLOR)) return LoconauticsRegistries.TRAIN_WHEEL.get();
         return ITEMS.get(piece).get(color).get();
     }
 

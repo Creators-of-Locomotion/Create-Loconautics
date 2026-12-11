@@ -6,6 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 public final class BoilerBogeyWheels {
 
     public static final String KEY = "TrainWheels";
+    public static final String COLOR_KEY = "WheelColor";
     public static final String PISTONS_REAR_KEY = "PistonsRear";
     public static final int MIN_PAIRS = 0;
     public static final int MAX_PAIRS = 4;
@@ -15,6 +16,11 @@ public final class BoilerBogeyWheels {
 
     public static boolean pistonsRear(CompoundTag bogeyData) {
         return bogeyData.getBoolean(PISTONS_REAR_KEY);
+    }
+
+    public static String color(CompoundTag bogeyData) {
+        String color = bogeyData.getString(COLOR_KEY);
+        return BogeyPieces.COLORS.contains(color) ? color : BogeyPieces.BASE_COLOR;
     }
 
     public static int read(CompoundTag bogeyData) {

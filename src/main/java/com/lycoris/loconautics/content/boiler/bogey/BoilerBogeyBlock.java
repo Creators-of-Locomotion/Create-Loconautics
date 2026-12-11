@@ -4,7 +4,6 @@ import com.lycoris.loconautics.common.track.Gauge;
 import com.lycoris.loconautics.compat.railways.RailwaysGauges;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.frequency.FrequencyBindUtil;
-import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.trains.bogey.AbstractBogeyBlock;
 import com.simibubi.create.content.trains.bogey.BogeySizes;
@@ -113,7 +112,7 @@ public class BoilerBogeyBlock extends AbstractBogeyBlock<BoilerBogeyBlockEntity>
             }
             return ItemInteractionResult.CONSUME;
         }
-        if (stack.getItem() instanceof BogeyPieceItem piece) {
+        if (stack.getItem() instanceof BogeyPieceItem piece && piece.piece() != null) {
             if (level.isClientSide) return ItemInteractionResult.SUCCESS;
             if (!(level.getBlockEntity(pos) instanceof BoilerBogeyBlockEntity bogey)) return ItemInteractionResult.FAIL;
             if (!bogey.installPiece(piece.piece(), piece.color())) {
@@ -124,12 +123,12 @@ public class BoilerBogeyBlock extends AbstractBogeyBlock<BoilerBogeyBlockEntity>
             level.playSound(null, pos, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.5f, 1.3f);
             return ItemInteractionResult.CONSUME;
         }
-        if (!stack.is(LoconauticsRegistries.TRAIN_WHEEL.get())) {
+        if (!(stack.getItem() instanceof BogeyPieceItem wheel)) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof BoilerBogeyBlockEntity bogey)) return ItemInteractionResult.FAIL;
-        if (!bogey.addWheelPair()) {
+        if (!bogey.addWheelPair(wheel.color())) {
             String reason = !bogey.hasChassis() ? "needs_chassis"
                     : bogey.wheelPairs() < BoilerBogeyWheels.MAX_PAIRS ? "piece_installed" : "wheels_full";
             player.displayClientMessage(Component.translatable("loconautics.boiler_bogey." + reason), true);

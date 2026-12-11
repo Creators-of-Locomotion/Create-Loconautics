@@ -89,6 +89,7 @@ public class BoilerBogeyVisual implements BogeyVisual {
         float angle = turn == 0f ? wheelAngle : -wheelAngle;
         BoilerBogeyGearVariant gear = BoilerBogeyGear.variant(pairs);
         StringBuilder built = new StringBuilder().append(pairs);
+        built.append('|').append(BoilerBogeyWheels.color(bogeyData));
         for (BogeyPiece piece : BogeyPiece.values()) built.append('|').append(piece.color(bogeyData));
         String next = built.toString();
         if (!next.equals(key)) rebuild(next, gear, bogeyData);

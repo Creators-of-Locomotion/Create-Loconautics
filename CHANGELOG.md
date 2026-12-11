@@ -58,6 +58,7 @@
 - Panel parts bind single headlights in a shared block.
 - Boiler bogey parts are craftable items, in industrial iron or dyed.
 - Boiler bogeys take their parts from a toolbox screen.
+- Train wheels come in dye colors and industrial iron.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.
