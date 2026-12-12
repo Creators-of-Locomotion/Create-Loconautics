@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/icon.png" alt="Create: Loconautics" width="200">
+  <img src="docs/create loconautics logo 2070.png" alt="Create: Loconautics" width="900">
 </p>
 
 <h1 align="center">Create: Loconautics</h1>
