@@ -3342,6 +3342,32 @@
       ]
     },
     {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/bogey_chassis_tail.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
       "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/bogey_chassis_item.json",
       "parent": "red",
       "colors": [
@@ -3758,6 +3784,32 @@
       ]
     },
     {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/narrow/bogey_chassis_tail.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
       "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/narrow/bogey_chassis_p4_0.json",
       "parent": "red",
       "colors": [
@@ -4123,6 +4175,32 @@
     },
     {
       "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/wide/bogey_chassis_p3_3.json",
+      "parent": "red",
+      "colors": [
+        "white",
+        "light_gray",
+        "gray",
+        "black",
+        "brown",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "cyan",
+        "light_blue",
+        "blue",
+        "purple",
+        "magenta",
+        "pink",
+        "industrial",
+        "andesite",
+        "brass",
+        "copper",
+        "zinc"
+      ]
+    },
+    {
+      "path": "assets/loconautics/models/block/boiler/bogey/gear/parts/{color}/wide/bogey_chassis_tail.json",
       "parent": "red",
       "colors": [
         "white",

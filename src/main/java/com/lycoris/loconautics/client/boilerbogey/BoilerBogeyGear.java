@@ -3,6 +3,10 @@ package com.lycoris.loconautics.client.boilerbogey;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+
 // client only, plays the keyframes of the steam bogey the way blockbench plays them
 @OnlyIn(Dist.CLIENT)
 public final class BoilerBogeyGear {
@@ -14,11 +18,40 @@ public final class BoilerBogeyGear {
         public final float[] turn = new float[BoilerBogeyGearData.MAX_BONES];
     }
 
+    public static final String TAIL = "bogey_chassis_tail";
+    private static final float TAIL_OFFSET = 23f;
+    private static final float SECTION = 32f;
+    private static final Map<Integer, BoilerBogeyGearVariant> TAILED = new HashMap<>();
+
     private BoilerBogeyGear() {
     }
 
-    public static BoilerBogeyGearVariant variant(int pairs) {
-        return BoilerBogeyGearData.BY_PAIRS[Math.max(0, Math.min(BoilerBogeyGearData.BY_PAIRS.length - 1, pairs))];
+    public static BoilerBogeyGearVariant variant(int pairs, int chassis) {
+        int wheels = Math.clamp(pairs, 0, BoilerBogeyGearData.BY_PAIRS.length - 1);
+        BoilerBogeyGearVariant gear = BoilerBogeyGearData.BY_PAIRS[wheels];
+        int axles = Math.max(1, wheels);
+        int sections = Math.max(axles, chassis);
+        int tail = sections - axles;
+        // the data sets past four keep the front of four
+        float shift = front(sections) - front(Math.min(axles, 4));
+        if (tail == 0 && shift == 0) return gear;
+        return TAILED.computeIfAbsent(wheels * 100 + tail, key -> lengthened(gear.shifted(shift), tail,
+                front(sections) - SECTION * (axles - 1)));
+    }
+
+    private static float front(int sections) {
+        return SECTION / 2 * (sections - 1);
+    }
+
+    private static BoilerBogeyGearVariant lengthened(BoilerBogeyGearVariant gear, int tail, float rear) {
+        int fixed = gear.staticPart.length;
+        String[] models = Arrays.copyOf(gear.staticPart, fixed + tail);
+        float[][] centers = Arrays.copyOf(gear.staticCenter, fixed + tail);
+        for (int n = 0; n < tail; n++) {
+            models[fixed + n] = TAIL;
+            centers[fixed + n] = new float[]{0, 18, rear - TAIL_OFFSET - SECTION * n};
+        }
+        return gear.withStatics(models, centers);
     }
 
     public static void sample(BoilerBogeyGearVariant gear, float wheelAngleDegrees, Sample out) {

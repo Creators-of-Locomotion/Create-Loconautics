@@ -24,6 +24,22 @@ public final class BoilerBogeyGearVariant {
     final int[][] posSmooth;
     public final int[][] chain;
 
+    BoilerBogeyGearVariant shifted(float z) {
+        return new BoilerBogeyGearVariant(names, parent, moved(origin, z), part, partBone, moved(partCenter, z),
+                staticPart, moved(staticCenter, z), rotTime, rotValue, rotSmooth, posTime, posValue, posSmooth);
+    }
+
+    private static float[][] moved(float[][] points, float z) {
+        float[][] out = new float[points.length][];
+        for (int i = 0; i < points.length; i++) out[i] = new float[]{points[i][0], points[i][1], points[i][2] + z};
+        return out;
+    }
+
+    BoilerBogeyGearVariant withStatics(String[] models, float[][] centers) {
+        return new BoilerBogeyGearVariant(names, parent, origin, part, partBone, partCenter, models, centers,
+                rotTime, rotValue, rotSmooth, posTime, posValue, posSmooth);
+    }
+
     BoilerBogeyGearVariant(String[] names, int[] parent, float[][] origin, String[] part, int[] partBone,
                            float[][] partCenter, String[] staticPart, float[][] staticCenter, float[][] rotTime,
                            float[][] rotValue, int[][] rotSmooth, float[][] posTime, float[][] posValue,

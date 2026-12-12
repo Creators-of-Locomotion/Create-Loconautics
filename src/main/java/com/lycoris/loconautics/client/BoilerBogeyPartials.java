@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.client;
 
 import com.lycoris.loconautics.LoconauticsConstants;
+import com.lycoris.loconautics.client.boilerbogey.BoilerBogeyGear;
 import com.lycoris.loconautics.client.boilerbogey.BoilerBogeyGearData;
 import com.lycoris.loconautics.client.boilerbogey.BoilerBogeyGearVariant;
 import com.lycoris.loconautics.compat.Mods;
@@ -24,6 +25,7 @@ public final class BoilerBogeyPartials {
         for (Gauge gauge : Gauge.values()) {
             if (gauge != Gauge.STANDARD && !Mods.RAILWAYS.isLoaded()) continue;
             register(gauge, "wheels");
+            register(gauge, BoilerBogeyGear.TAIL);
             for (BoilerBogeyGearVariant gear : BoilerBogeyGearData.BY_PAIRS) {
                 for (String name : gear.part) register(gauge, name);
                 for (String name : gear.staticPart) register(gauge, name);

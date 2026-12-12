@@ -16,6 +16,7 @@ public enum BogeyPiece {
 
     public static final String WHEELS = "wheels";
     private static final String FRONT_SECTION = "piston_frame_support";
+    private static final String CHASSIS_COUNT = "ChassisCount";
 
     private final String id;
 
@@ -89,15 +90,20 @@ public enum BogeyPiece {
 
     public void remove(CompoundTag bogeyData) {
         bogeyData.remove(key());
+        if (this == CHASSIS) bogeyData.remove(CHASSIS_COUNT);
     }
 
     public int count(CompoundTag bogeyData) {
         if (!installed(bogeyData)) return 0;
-        return 1;
+        return this == CHASSIS ? Math.clamp(bogeyData.getInt(CHASSIS_COUNT), 1, BoilerBogeyWheels.MAX_PAIRS) : 1;
     }
 
     public int limit() {
-        return 1;
+        return this == CHASSIS ? BoilerBogeyWheels.MAX_PAIRS : 1;
+    }
+
+    public static void setChassisCount(CompoundTag bogeyData, int count) {
+        bogeyData.putInt(CHASSIS_COUNT, count);
     }
 
     @Nullable

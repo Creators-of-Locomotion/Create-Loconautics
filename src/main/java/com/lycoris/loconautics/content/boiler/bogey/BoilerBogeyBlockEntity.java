@@ -254,6 +254,7 @@ public class BoilerBogeyBlockEntity extends AbstractBogeyBlockEntity implements 
             piece.remove(getBogeyData());
         } else {
             piece.install(getBogeyData(), color);
+            if (piece == BogeyPiece.CHASSIS) BogeyPiece.setChassisCount(getBogeyData(), count);
         }
         synced();
     }
@@ -305,6 +306,12 @@ public class BoilerBogeyBlockEntity extends AbstractBogeyBlockEntity implements 
     }
 
     public ItemStack removeLastPiece() {
+        int chassis = BogeyPiece.CHASSIS.count(getBogeyData());
+        if (chassis > 1) {
+            ItemStack one = stackOf(BogeyPiece.CHASSIS).copyWithCount(1);
+            setPiece(BogeyPiece.CHASSIS, BogeyPiece.CHASSIS.color(getBogeyData()), chassis - 1);
+            return one;
+        }
         BogeyPiece[] all = BogeyPiece.values();
         for (int i = all.length - 1; i >= 0; i--) {
             ItemStack back = removePiece(all[i]);

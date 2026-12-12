@@ -35,7 +35,7 @@ public class BoilerBogeyRenderer implements BogeyRenderer {
         int pairs = BoilerBogeyWheels.read(bogeyData);
         float turn = BoilerBogeyWheels.pistonsRear(bogeyData) ? 180f : 0f;
         float angle = turn == 0f ? wheelAngle : -wheelAngle;
-        BoilerBogeyGearVariant gear = BoilerBogeyGear.variant(pairs);
+        BoilerBogeyGearVariant gear = BoilerBogeyGear.variant(pairs, BogeyPiece.CHASSIS.count(bogeyData));
         BoilerBogeyGear.sample(gear, angle, sample);
         for (int i = 0; i < gear.part.length; i++) {
             BogeyPiece piece = BogeyPiece.of(gear.part[i]);

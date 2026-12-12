@@ -59,6 +59,7 @@
 - Boiler bogey parts are craftable items, in industrial iron or dyed.
 - Boiler bogeys take their parts from a toolbox screen.
 - Train wheels come in dye colors and industrial iron.
+- Boiler bogeys can have a longer chassis.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.
