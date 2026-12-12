@@ -9,7 +9,7 @@ public final class BoilerBogeyWheels {
     public static final String COLOR_KEY = "WheelColor";
     public static final String PISTONS_REAR_KEY = "PistonsRear";
     public static final int MIN_PAIRS = 0;
-    public static final int MAX_PAIRS = 4;
+    public static final int MAX_PAIRS = 6;
 
     private BoilerBogeyWheels() {
     }

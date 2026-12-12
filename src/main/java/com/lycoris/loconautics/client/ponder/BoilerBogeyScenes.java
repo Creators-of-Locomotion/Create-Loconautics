@@ -42,7 +42,7 @@ public class BoilerBogeyScenes {
         scene.idle(70);
 
         scene.overlay().showText(70)
-                .text("Right click with Train Wheels to fit up to 4 pairs")
+                .text("Right click with Train Wheels to fit up to 6 pairs")
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(BOGEY));

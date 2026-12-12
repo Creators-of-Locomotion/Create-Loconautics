@@ -1908,7 +1908,7 @@
   "loconautics.ponder.train_casing_shaft.text_4": "Without the Shaft, rotation stops at the Bogey",
   "loconautics.ponder.bogey_wheels.header": "Fitting Wheels to Boiler Bogeys",
   "loconautics.ponder.bogey_wheels.text_1": "Boiler Bogeys roll along Track on a single pair of wheels",
-  "loconautics.ponder.bogey_wheels.text_2": "Right click with Train Wheels to fit up to 4 pairs",
+  "loconautics.ponder.bogey_wheels.text_2": "Right click with Train Wheels to fit up to 6 pairs",
   "loconautics.ponder.bogey_wheels.text_3": "Every pair after the first adds pull and draws more steam",
   "loconautics.ponder.bogey_wheels.text_4": "Sneak and Right click with a Wrench to take a pair off",
   "loconautics.ponder.bogey_control.header": "Driving Boiler Bogeys",
