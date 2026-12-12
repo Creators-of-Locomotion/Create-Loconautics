@@ -11,6 +11,7 @@ public enum Mods {
     CURIOS("curios"),
     HULLSTEEL("hullsteel"),
     IRIS("iris"),
+    OFFROAD("offroad"),
     RAILWAYS("railways");
 
     private final String id;

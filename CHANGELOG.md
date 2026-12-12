@@ -61,6 +61,7 @@
 - Train wheels come in dye colors and industrial iron.
 - Boiler bogeys can have a longer chassis.
 - Boiler bogeys take up to six wheel pairs.
+- Train wheels fit the wheel mount from Offroad.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.
