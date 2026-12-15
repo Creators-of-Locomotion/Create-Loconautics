@@ -1,0 +1,35 @@
+{
+    "render_type": "minecraft:cutout",
+    "textures": {
+        "0": "loconautics:block/smokestack/stacks/segments/steel",
+        "particle": "loconautics:block/smokestack/stacks/segments/steel",
+        "1": "loconautics:block/smokestack/stacks/kobel/steel"
+    },
+    "elements": [
+        {
+            "from": [6.6569, 0.6863, 5.0],
+            "to": [12.6569, 18.6274, 11.0],
+            "faces": {
+                "north": {"uv": [4.0, 5.0, 5.5, 13.0], "texture": "#0"},
+                "south": {"uv": [4.0, 5.0, 5.5, 13.0], "texture": "#0"},
+                "east": {"uv": [4.0, 5.0, 5.5, 13.0], "texture": "#0"},
+                "west": {"uv": [4.0, 5.0, 5.5, 13.0], "texture": "#0"},
+                "up": {"uv": [12.0, 13.0, 13.5, 16.0], "texture": "#0"}
+            },
+            "rotation": {"angle": -45, "axis": "z", "origin": [9.6569, 9.6569, 8.0]}
+        },
+        {
+            "from": [-1.2898, 3.1495, 3.0],
+            "to": [8.7102, 4.2708, 13.0],
+            "faces": {
+                "north": {"uv": [0.0, 6.5, 5.0, 7.0], "texture": "#1"},
+                "south": {"uv": [0.0, 6.5, 5.0, 7.0], "texture": "#1"},
+                "east": {"uv": [0.0, 6.5, 5.0, 7.0], "texture": "#1"},
+                "west": {"uv": [0.0, 6.5, 5.0, 7.0], "texture": "#1"},
+                "up": {"uv": [0.0, 0.0, 5.0, 5.0], "texture": "#1"},
+                "down": {"uv": [0.0, 0.0, 5.0, 5.0], "texture": "#1"}
+            },
+            "rotation": {"angle": -45, "axis": "z", "origin": [3.7102, 3.7102, 8.0]}
+        }
+    ]
+}

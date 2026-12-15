@@ -1,0 +1,33 @@
+{
+    "render_type": "minecraft:cutout",
+    "textures": {
+        "0": "loconautics:block/smokestack/stacks/segments/steel",
+        "particle": "loconautics:block/smokestack/stacks/segments/steel",
+        "1": "loconautics:block/smokestack/stacks/bellmouth/steel"
+    },
+    "elements": [
+        {
+            "from": [4.0, 0, 4.0],
+            "to": [12.0, 16, 12.0],
+            "faces": {
+                "north": {"uv": [0.0, 8.0, 2.0, 16.0], "texture": "#0"},
+                "south": {"uv": [0.0, 8.0, 2.0, 16.0], "texture": "#0"},
+                "east": {"uv": [0.0, 8.0, 2.0, 16.0], "texture": "#0"},
+                "west": {"uv": [0.0, 8.0, 2.0, 16.0], "texture": "#0"},
+                "up": {"uv": [5.5, 4.0, 7.5, 8.0], "texture": "#0"}
+            }
+        },
+        {
+            "from": [2, 0, 3],
+            "to": [14, 1.5, 13],
+            "faces": {
+                "north": {"uv": [4.0, 15.0, 10.0, 15.75], "texture": "#1"},
+                "south": {"uv": [4.0, 15.0, 10.0, 15.75], "texture": "#1"},
+                "east": {"uv": [10.0, 15.0, 15.0, 15.75], "texture": "#1"},
+                "west": {"uv": [10.0, 15.0, 15.0, 15.75], "texture": "#1"},
+                "up": {"uv": [7.5, 6.0, 13.5, 11.0], "texture": "#1"},
+                "down": {"uv": [7.5, 6.0, 13.5, 11.0], "texture": "#1"}
+            }
+        }
+    ]
+}

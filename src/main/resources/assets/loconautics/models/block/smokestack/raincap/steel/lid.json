@@ -1,0 +1,33 @@
+{
+    "render_type": "minecraft:cutout",
+    "textures": {
+        "0": "loconautics:block/smokestack/stacks/raincap/steel",
+        "particle": "loconautics:block/smokestack/stacks/raincap/steel"
+    },
+    "elements": [
+        {
+            "from": [4.5, 12, 5],
+            "to": [11.5, 12.5, 12],
+            "faces": {
+                "north": {"uv": [4.125, 6.125, 4.875, 6.875], "texture": "#0"},
+                "east": {"uv": [4.125, 6.125, 4.875, 6.875], "texture": "#0"},
+                "south": {"uv": [4.125, 6.125, 4.875, 6.875], "texture": "#0"},
+                "west": {"uv": [4.125, 6.125, 4.875, 6.875], "texture": "#0"},
+                "down": {"uv": [9.0, 4.0, 12.5, 7.5], "texture": "#0"},
+                "up": {"uv": [12.5, 4.0, 16.0, 7.5], "texture": "#0"}
+            }
+        },
+        {
+            "from": [6.5, 11.75, 12],
+            "to": [9.5, 12.75, 14],
+            "faces": {
+                "north": {"uv": [4.125, 5.125, 4.875, 5.875], "texture": "#0"},
+                "east": {"uv": [4.125, 5.125, 4.875, 5.875], "texture": "#0"},
+                "south": {"uv": [4.125, 5.125, 4.875, 5.875], "texture": "#0"},
+                "west": {"uv": [4.125, 5.125, 4.875, 5.875], "texture": "#0"},
+                "down": {"uv": [4.125, 5.125, 4.875, 5.875], "texture": "#0"},
+                "up": {"uv": [4.125, 7.125, 4.875, 7.875], "texture": "#0"}
+            }
+        }
+    ]
+}
