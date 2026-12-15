@@ -1,0 +1,61 @@
+name: Bug
+description: Something is broken or looks wrong
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect to happen? Screenshots and short videos help a lot, you can drag them in here.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I see it myself?
+      description: The steps, as exact as you can. Say what the train, the track and the blocks around it looked like, and where in the world it happened (coordinates).
+    validations:
+      required: true
+  - type: input
+    id: log
+    attributes:
+      label: Log link
+      description: "Go to https://mclo.gs, paste in logs/latest.log (or the crash report from crash-reports) and press Save. Then paste the link it gives you here. It hides your user name and IP for you. Please upload the log right after the bug happens, before you close the game."
+      placeholder: https://mclo.gs/aBcDeFg
+    validations:
+      required: true
+  - type: input
+    id: loconautics
+    attributes:
+      label: Loconautics version and build
+      description: "Say if it is a release or an indev build. For a release, give the release name (for example 0.1.4BETA). For an indev build, give the build number, it is the number after indev in the jar file name, for example 0.1.5-indev.123 is build 123."
+      placeholder: "Release 0.1.5BETA, or indev build 123"
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: NeoForge, Create and Sable versions
+      placeholder: NeoForge 21.1.265, Create 6.0.10, Sable 2.0.6
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Singleplayer or server?
+      options:
+        - Singleplayer
+        - Multiplayer server
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods and shader packs
+      description: Does it still happen with only Loconautics and what it needs installed?
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: A world download, a schematic of the build, or a video of the problem. Anything that helps us see it.

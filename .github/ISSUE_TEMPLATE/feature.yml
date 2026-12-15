@@ -1,0 +1,22 @@
+name: Feature
+description: Something you'd like to be able to do
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: What would you like to be able to do?
+      description: In the game, or in the code.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: Pictures, a sketch, or a train from real life help a lot. Say so if you'd like to build it yourself.
