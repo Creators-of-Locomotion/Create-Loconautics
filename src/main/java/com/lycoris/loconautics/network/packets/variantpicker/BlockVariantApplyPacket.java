@@ -17,7 +17,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record BlockVariantApplyPacket(InteractionHand hand, ResourceLocation blockId)
+public record BlockVariantApplyPacket(InteractionHand hand, ResourceLocation blockId, int trim)
         implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<BlockVariantApplyPacket> TYPE =
@@ -30,6 +30,7 @@ public record BlockVariantApplyPacket(InteractionHand hand, ResourceLocation blo
             StreamCodec.composite(
                     HAND_CODEC,                    BlockVariantApplyPacket::hand,
                     ResourceLocation.STREAM_CODEC, BlockVariantApplyPacket::blockId,
+                    ByteBufCodecs.VAR_INT,         BlockVariantApplyPacket::trim,
                     BlockVariantApplyPacket::new
             );
 
@@ -52,9 +53,18 @@ public record BlockVariantApplyPacket(InteractionHand hand, ResourceLocation blo
             if (BlockVariantRegistry.locate(current).family() != BlockVariantRegistry.locate(chosen).family()) return;
 
             Item chosenItem = chosen.asItem();
-            if (chosenItem == Items.AIR || chosenItem == held.getItem()) return;
+            if (chosenItem == Items.AIR) return;
 
-            player.setItemInHand(packet.hand(), new ItemStack(chosenItem, held.getCount()));
+            BlockVariantRegistry.Location where = BlockVariantRegistry.locate(chosen);
+            BlockVariantRegistry.VariantType type = BlockVariantRegistry.family(where.family()).get(where.type());
+            int trim = type.hasState() ? packet.trim() : 0;
+            if (trim < 0 || trim > 0 && trim >= type.materialNames().size()) return;
+
+            ItemStack result = type.stack(chosen, trim);
+            result.setCount(held.getCount());
+            if (ItemStack.isSameItemSameComponents(result, held)) return;
+
+            player.setItemInHand(packet.hand(), result);
         });
     }
 }

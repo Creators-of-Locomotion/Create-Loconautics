@@ -8,6 +8,8 @@ import com.lycoris.loconautics.content.dashboard.DashboardBlocks;
 import com.lycoris.loconautics.content.hatch.NozzleSockets;
 import com.lycoris.loconautics.content.headlight.HeadlightBlocks;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
+import com.lycoris.loconautics.content.smokestack.SmokestackTypes;
+import com.lycoris.loconautics.content.smokestack.StackTrim;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTab.TabVisibility;
@@ -45,6 +47,14 @@ public final class BuildingTab {
                 output.accept(new ItemStack(item.get()), TabVisibility.SEARCH_TAB_ONLY));
         BoilerBlocks.forEachFireboxItem((item, inTab) -> output.accept(new ItemStack(item), visibility(inTab)));
         BoilerBlocks.forEachBodyItem((item, inTab) -> output.accept(new ItemStack(item), visibility(inTab)));
+        SmokestackTypes.ITEMS.forEach((id, item) -> {
+            if (SmokestackTypes.DYED_ITEMS.containsKey(id)) {
+                output.accept(new ItemStack(item.get()), TabVisibility.SEARCH_TAB_ONLY);
+                return;
+            }
+            output.accept(StackTrim.BRASS.stackOf(item.get()));
+            output.accept(new ItemStack(item.get()), TabVisibility.SEARCH_TAB_ONLY);
+        });
         output.accept(LoconauticsRegistries.SMOKESTACK_ITEM.get());
 
         BoltedCasings.VARIANTS.forEach((color, variant) -> output.accept(new ItemStack(variant.item().get()),

@@ -1,0 +1,54 @@
+{
+    "types": [
+        {"name": "block.loconautics.smokestack", "block": "loconautics:smokestack"},
+        {
+            "name": "block.loconautics.diamond_smokestack",
+            "block": "loconautics:diamond_smokestack",
+            "state": "trim",
+            "materials": ["none", "brass", "zinc", "copper"],
+            "colors": {"white": "loconautics:white_diamond_smokestack", "light_gray": "loconautics:light_gray_diamond_smokestack", "gray": "loconautics:gray_diamond_smokestack", "black": "loconautics:black_diamond_smokestack", "brown": "loconautics:brown_diamond_smokestack", "red": "loconautics:red_diamond_smokestack", "orange": "loconautics:orange_diamond_smokestack", "yellow": "loconautics:yellow_diamond_smokestack", "lime": "loconautics:lime_diamond_smokestack", "green": "loconautics:green_diamond_smokestack", "cyan": "loconautics:cyan_diamond_smokestack", "light_blue": "loconautics:light_blue_diamond_smokestack", "blue": "loconautics:blue_diamond_smokestack", "purple": "loconautics:purple_diamond_smokestack", "magenta": "loconautics:magenta_diamond_smokestack", "pink": "loconautics:pink_diamond_smokestack"}
+        },
+        {
+            "name": "block.loconautics.balloon_smokestack",
+            "block": "loconautics:balloon_smokestack",
+            "state": "trim",
+            "materials": ["none", "brass", "zinc", "copper"],
+            "colors": {"white": "loconautics:white_balloon_smokestack", "light_gray": "loconautics:light_gray_balloon_smokestack", "gray": "loconautics:gray_balloon_smokestack", "black": "loconautics:black_balloon_smokestack", "brown": "loconautics:brown_balloon_smokestack", "red": "loconautics:red_balloon_smokestack", "orange": "loconautics:orange_balloon_smokestack", "yellow": "loconautics:yellow_balloon_smokestack", "lime": "loconautics:lime_balloon_smokestack", "green": "loconautics:green_balloon_smokestack", "cyan": "loconautics:cyan_balloon_smokestack", "light_blue": "loconautics:light_blue_balloon_smokestack", "blue": "loconautics:blue_balloon_smokestack", "purple": "loconautics:purple_balloon_smokestack", "magenta": "loconautics:magenta_balloon_smokestack", "pink": "loconautics:pink_balloon_smokestack"}
+        },
+        {
+            "name": "block.loconautics.bellmouth_smokestack",
+            "block": "loconautics:bellmouth_smokestack",
+            "state": "trim",
+            "materials": ["none", "brass", "zinc", "copper"],
+            "colors": {"white": "loconautics:white_bellmouth_smokestack", "light_gray": "loconautics:light_gray_bellmouth_smokestack", "gray": "loconautics:gray_bellmouth_smokestack", "black": "loconautics:black_bellmouth_smokestack", "brown": "loconautics:brown_bellmouth_smokestack", "red": "loconautics:red_bellmouth_smokestack", "orange": "loconautics:orange_bellmouth_smokestack", "yellow": "loconautics:yellow_bellmouth_smokestack", "lime": "loconautics:lime_bellmouth_smokestack", "green": "loconautics:green_bellmouth_smokestack", "cyan": "loconautics:cyan_bellmouth_smokestack", "light_blue": "loconautics:light_blue_bellmouth_smokestack", "blue": "loconautics:blue_bellmouth_smokestack", "purple": "loconautics:purple_bellmouth_smokestack", "magenta": "loconautics:magenta_bellmouth_smokestack", "pink": "loconautics:pink_bellmouth_smokestack"}
+        },
+        {
+            "name": "block.loconautics.kobel_smokestack",
+            "block": "loconautics:kobel_smokestack",
+            "state": "trim",
+            "materials": ["none", "brass", "zinc", "copper"],
+            "colors": {"white": "loconautics:white_kobel_smokestack", "light_gray": "loconautics:light_gray_kobel_smokestack", "gray": "loconautics:gray_kobel_smokestack", "black": "loconautics:black_kobel_smokestack", "brown": "loconautics:brown_kobel_smokestack", "red": "loconautics:red_kobel_smokestack", "orange": "loconautics:orange_kobel_smokestack", "yellow": "loconautics:yellow_kobel_smokestack", "lime": "loconautics:lime_kobel_smokestack", "green": "loconautics:green_kobel_smokestack", "cyan": "loconautics:cyan_kobel_smokestack", "light_blue": "loconautics:light_blue_kobel_smokestack", "blue": "loconautics:blue_kobel_smokestack", "purple": "loconautics:purple_kobel_smokestack", "magenta": "loconautics:magenta_kobel_smokestack", "pink": "loconautics:pink_kobel_smokestack"}
+        },
+        {
+            "name": "block.loconautics.giesl_smokestack",
+            "block": "loconautics:giesl_smokestack",
+            "state": "trim",
+            "materials": ["none", "brass", "zinc", "copper"],
+            "colors": {"white": "loconautics:white_giesl_smokestack", "light_gray": "loconautics:light_gray_giesl_smokestack", "gray": "loconautics:gray_giesl_smokestack", "black": "loconautics:black_giesl_smokestack", "brown": "loconautics:brown_giesl_smokestack", "red": "loconautics:red_giesl_smokestack", "orange": "loconautics:orange_giesl_smokestack", "yellow": "loconautics:yellow_giesl_smokestack", "lime": "loconautics:lime_giesl_smokestack", "green": "loconautics:green_giesl_smokestack", "cyan": "loconautics:cyan_giesl_smokestack", "light_blue": "loconautics:light_blue_giesl_smokestack", "blue": "loconautics:blue_giesl_smokestack", "purple": "loconautics:purple_giesl_smokestack", "magenta": "loconautics:magenta_giesl_smokestack", "pink": "loconautics:pink_giesl_smokestack"}
+        },
+        {
+            "name": "block.loconautics.raincap_smokestack",
+            "block": "loconautics:raincap_smokestack",
+            "state": "trim",
+            "materials": ["none", "brass", "zinc", "copper"],
+            "colors": {"white": "loconautics:white_raincap_smokestack", "light_gray": "loconautics:light_gray_raincap_smokestack", "gray": "loconautics:gray_raincap_smokestack", "black": "loconautics:black_raincap_smokestack", "brown": "loconautics:brown_raincap_smokestack", "red": "loconautics:red_raincap_smokestack", "orange": "loconautics:orange_raincap_smokestack", "yellow": "loconautics:yellow_raincap_smokestack", "lime": "loconautics:lime_raincap_smokestack", "green": "loconautics:green_raincap_smokestack", "cyan": "loconautics:cyan_raincap_smokestack", "light_blue": "loconautics:light_blue_raincap_smokestack", "blue": "loconautics:blue_raincap_smokestack", "purple": "loconautics:purple_raincap_smokestack", "magenta": "loconautics:magenta_raincap_smokestack", "pink": "loconautics:pink_raincap_smokestack"}
+        },
+        {
+            "name": "block.loconautics.crown_smokestack",
+            "block": "loconautics:crown_smokestack",
+            "state": "trim",
+            "materials": ["none", "brass", "zinc", "copper"],
+            "colors": {"white": "loconautics:white_crown_smokestack", "light_gray": "loconautics:light_gray_crown_smokestack", "gray": "loconautics:gray_crown_smokestack", "black": "loconautics:black_crown_smokestack", "brown": "loconautics:brown_crown_smokestack", "red": "loconautics:red_crown_smokestack", "orange": "loconautics:orange_crown_smokestack", "yellow": "loconautics:yellow_crown_smokestack", "lime": "loconautics:lime_crown_smokestack", "green": "loconautics:green_crown_smokestack", "cyan": "loconautics:cyan_crown_smokestack", "light_blue": "loconautics:light_blue_crown_smokestack", "blue": "loconautics:blue_crown_smokestack", "purple": "loconautics:purple_crown_smokestack", "magenta": "loconautics:magenta_crown_smokestack", "pink": "loconautics:pink_crown_smokestack"}
+        }
+    ]
+}

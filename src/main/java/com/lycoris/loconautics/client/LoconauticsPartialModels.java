@@ -194,6 +194,22 @@ public class LoconauticsPartialModels {
         }
     }
 
+    public static final Map<String, PartialModel> RAINCAP_LIDS = new LinkedHashMap<>();
+
+    static {
+        List<String> looks = new ArrayList<>(List.of("steel", "brass", "zinc", "copper"));
+        for (DyeColor dye : ColorOrder.ORDER) {
+            String color = dye.getSerializedName();
+            looks.add(color);
+            for (String trim : List.of("brass", "zinc", "copper")) {
+                looks.add(color + "_" + trim);
+            }
+        }
+        for (String look : looks) {
+            RAINCAP_LIDS.put(look, PartialModel.of(LoconauticsConstants.id("block/smokestack/raincap/" + look + "/lid")));
+        }
+    }
+
     public static final PartialModel FIREBOX_DOOR_LEFT =
             PartialModel.of(LoconauticsConstants.id("block/boiler/firebox/door_left"));
     public static final PartialModel FIREBOX_DOOR_RIGHT =

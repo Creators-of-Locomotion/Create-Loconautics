@@ -3,13 +3,18 @@ package com.lycoris.loconautics.content.variantpicker;
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.content.variantpicker.data.LoadedVariantFamily;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.neoforged.fml.ModList;
 
 import com.lycoris.loconautics.foundation.ColorOrder;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +26,8 @@ public final class BlockVariantRegistry {
     public static final int MAX_TYPES = 16;
     public static final int MAX_WRAPPINGS = 8;
 
-    public record VariantType(String translationKey, Block[] colorVariants, Block[][] wrapped, int materialCount) {
+    public record VariantType(String translationKey, Block[] colorVariants, Block[][] wrapped, int materialCount,
+                              String state, List<String> materialNames) {
 
         public Block at(int colorIndex) {
             if (colorIndex < 0 || colorIndex >= colorVariants.length) return null;
@@ -30,6 +36,26 @@ public final class BlockVariantRegistry {
 
         public boolean hasWrappings() {
             return materialCount > 0 && wrapped != null;
+        }
+
+        public boolean hasState() {
+            return !state.isEmpty();
+        }
+
+        public ItemStack stack(Block block, int material) {
+            ItemStack stack = new ItemStack(block);
+            if (hasState() && material > 0 && material < materialNames.size()) {
+                Property<?> property = block.getStateDefinition().getProperty(state);
+                if (property != null) {
+                    withState(stack, property, materialNames.get(material));
+                }
+            }
+            return stack;
+        }
+
+        private static <T extends Comparable<T>> void withState(ItemStack stack, Property<T> property, String value) {
+            property.getValue(value).ifPresent(v -> stack.set(DataComponents.BLOCK_STATE,
+                    stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).with(property, v)));
         }
 
         public Block wrappedAt(int colorIndex, int materialIndex) {
@@ -78,7 +104,11 @@ public final class BlockVariantRegistry {
             if (!anyColor) continue;
             int matCount = lt.materials().size();
             Block[][] wrapped = matCount > 0 ? new Block[COLOR_COUNT][matCount] : null;
-            if (wrapped != null) {
+            if (wrapped != null && !lt.state().isEmpty()) {
+                for (int c = 0; c < COLOR_COUNT; c++) {
+                    if (colors[c] != null) Arrays.fill(wrapped[c], colors[c]);
+                }
+            } else if (wrapped != null) {
                 for (var ce : lt.wrapped().entrySet()) {
                     if (ce.getKey() < 0 || ce.getKey() >= COLOR_COUNT) continue;
                     for (var me : ce.getValue().entrySet()) {
@@ -89,7 +119,7 @@ public final class BlockVariantRegistry {
                     }
                 }
             }
-            types.add(new VariantType(lt.name(), colors, wrapped, matCount));
+            types.add(new VariantType(lt.name(), colors, wrapped, matCount, lt.state(), lt.materials()));
         }
         for (int i = 0; i < types.size(); i += MAX_TYPES) {
             registerFamily(types.subList(i, Math.min(i + MAX_TYPES, types.size())));
@@ -119,6 +149,17 @@ public final class BlockVariantRegistry {
 
     public static Location locate(Block block) {
         return INDEX.get(block);
+    }
+
+    public static Location locate(ItemStack stack) {
+        Location base = INDEX.get(Block.byItem(stack.getItem()));
+        if (base == null) return null;
+        VariantType type = FAMILIES.get(base.family()).get(base.type());
+        if (!type.hasState()) return base;
+        String value = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY)
+                .properties().get(type.state());
+        int material = value == null ? 0 : Math.max(0, type.materialNames().indexOf(value));
+        return new Location(base.family(), base.type(), base.color(), material);
     }
 
     public static List<VariantType> family(int index) {

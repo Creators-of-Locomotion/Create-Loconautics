@@ -16,7 +16,7 @@ import java.util.Map;
 public record LoadedVariantFamily(List<Type> types) {
 
     public record Type(String name, Map<Integer, ResourceLocation> colors, List<String> materials,
-                       Map<Integer, Map<Integer, ResourceLocation>> wrapped) {
+                       Map<Integer, Map<Integer, ResourceLocation>> wrapped, String state) {
     }
 
     public static int colorIndex(String name) {
@@ -35,7 +35,7 @@ public record LoadedVariantFamily(List<Type> types) {
                 ResourceLocation id = ResourceLocation.parse(el.getAsString());
                 Map<Integer, ResourceLocation> colors = new LinkedHashMap<>();
                 colors.put(BlockVariantRegistry.COLORLESS_INDEX, id);
-                types.add(new Type(id.toString(), colors, List.of(), Map.of()));
+                types.add(new Type(id.toString(), colors, List.of(), Map.of(), ""));
             }
         }
         if (!root.has("types")) return new LoadedVariantFamily(types);
@@ -72,7 +72,8 @@ public record LoadedVariantFamily(List<Type> types) {
                     if (!row.isEmpty()) wrapped.put(ci, row);
                 }
             }
-            types.add(new Type(name, colors, materials, wrapped));
+            String state = t.has("state") ? t.get("state").getAsString() : "";
+            types.add(new Type(name, colors, materials, wrapped, state));
         }
         return new LoadedVariantFamily(types);
     }
@@ -89,6 +90,7 @@ public record LoadedVariantFamily(List<Type> types) {
                     buf.writeVarInt(e.getKey());
                     buf.writeResourceLocation(e.getValue());
                 }
+                buf.writeUtf(type.state);
                 buf.writeVarInt(type.materials.size());
                 for (String m : type.materials) buf.writeUtf(m);
                 buf.writeVarInt(type.wrapped.size());
@@ -115,6 +117,7 @@ public record LoadedVariantFamily(List<Type> types) {
                 int cc = buf.readVarInt();
                 Map<Integer, ResourceLocation> colors = new LinkedHashMap<>();
                 for (int c = 0; c < cc; c++) colors.put(buf.readVarInt(), buf.readResourceLocation());
+                String state = buf.readUtf();
                 int mc = buf.readVarInt();
                 List<String> materials = new ArrayList<>(mc);
                 for (int m = 0; m < mc; m++) materials.add(buf.readUtf());
@@ -127,7 +130,7 @@ public record LoadedVariantFamily(List<Type> types) {
                     for (int r = 0; r < rc; r++) row.put(buf.readVarInt(), buf.readResourceLocation());
                     wrapped.put(ci, row);
                 }
-                types.add(new Type(name, colors, materials, wrapped));
+                types.add(new Type(name, colors, materials, wrapped, state));
             }
             families.add(new LoadedVariantFamily(types));
         }

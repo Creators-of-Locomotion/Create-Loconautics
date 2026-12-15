@@ -2,6 +2,8 @@ package com.lycoris.loconautics.content.boiler;
 
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.content.boiler.barrel.BoilerBarrelBlock;
+import com.lycoris.loconautics.content.smokestack.SmokestackBlock;
+import com.lycoris.loconautics.content.smokestack.SmokestackSegmentBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.TagKey;
@@ -50,15 +52,20 @@ public final class BoilerAttach {
     }
 
     public static boolean liftedOn(BlockGetter level, BlockPos part, Direction face) {
-        BlockState host = level.getBlockState(part.relative(face));
-        return host.is(HOSTS) && host.hasProperty(RAISED) && host.getValue(RAISED);
+        return liftedAt(level, part.relative(face));
+    }
+
+    public static boolean liftedAt(BlockGetter level, BlockPos host) {
+        BlockState state = level.getBlockState(host);
+        return state.is(HOSTS) && state.hasProperty(RAISED) && state.getValue(RAISED);
     }
 
     // a raised host carries its parts up with it
     public static double lift(BlockState state) {
         boolean host = state.is(HOSTS) && state.hasProperty(RAISED) && state.getValue(RAISED);
         boolean carried = state.hasProperty(LIFTED) && state.getValue(LIFTED);
-        return host || carried ? BULGE : 0.0;
+        boolean raisedSegment = state.getBlock() instanceof SmokestackSegmentBlock && state.getValue(SmokestackBlock.RAISED);
+        return (host || carried ? BULGE : 0.0) + (raisedSegment ? BULGE : 0.0);
     }
 
     // a placement helper ghost and its placed block both take their raised and joined state from the neighbors

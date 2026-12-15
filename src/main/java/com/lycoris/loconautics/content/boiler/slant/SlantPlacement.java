@@ -7,6 +7,7 @@ import com.lycoris.loconautics.content.boiler.barrel.BarrelPipeConnector;
 import com.lycoris.loconautics.content.smokestack.SmokestackBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
@@ -15,6 +16,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -83,7 +85,9 @@ public final class SlantPlacement {
         BlockPos at = SmokestackBlock.stepUp(top, lean);
         if (height >= SmokestackBlock.maxHeight() || !level.getBlockState(at).canBeReplaced()) return true;
 
-        BlockState next = item.getBlock().defaultBlockState().setValue(SlantSide.SLANT, side);
+        BlockState next = event.getItemStack().getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY)
+                .apply(item.getBlock().defaultBlockState()).setValue(SlantSide.SLANT, side);
+        next = SmokestackBlock.fitted(next, level, at);
         level.setBlock(at, next, Block.UPDATE_ALL);
         item.getBlock().setPlacedBy(level, at, next, event.getEntity(), event.getItemStack());
         level.playSound(null, at, next.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1f, 0.8f);
@@ -122,7 +126,8 @@ public final class SlantPlacement {
         BlockHitResult onTop = new BlockHitResult(Vec3.atCenterOf(host.above()), Direction.UP, host, false);
         BlockState part = item.getBlock().getStateForPlacement(new BlockPlaceContext(player, hand, stack, onTop));
         if (part == null) return;
-        part = part.setValue(SlantSide.SLANT, SlantSide.of(lean));
+        part = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).apply(part)
+                .setValue(SlantSide.SLANT, SlantSide.of(lean));
         for (Property<?> property : part.getProperties()) {
             if (property instanceof BooleanProperty flag && flag.getName().equals("raised")) {
                 part = part.setValue(flag, true);

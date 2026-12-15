@@ -10,7 +10,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public final class SmokestackExhaust {
-
     private static final double DRIVER_DIAMETER = 25.0 / 16.0;
     private static final double BEATS_PER_BLOCK = 4.0 / (Math.PI * DRIVER_DIAMETER);
     private static final int MIN_BEAT_TICKS = 2;

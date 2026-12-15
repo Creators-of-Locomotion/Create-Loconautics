@@ -48,6 +48,8 @@ import com.lycoris.loconautics.content.screwlink.ScrewLinkBlock;
 import com.lycoris.loconautics.content.screwlink.ScrewLinkBlockEntity;
 import com.lycoris.loconautics.content.smokestack.SmokestackBlock;
 import com.lycoris.loconautics.content.smokestack.SmokestackBlockEntity;
+import com.lycoris.loconautics.content.smokestack.SmokestackTypes;
+import com.lycoris.loconautics.content.smokestack.StackTrim;
 import com.lycoris.loconautics.content.turntablebearing.TurntableBearingBlock;
 import com.lycoris.loconautics.content.turntablebearing.TurntableBearingBlockEntity;
 import com.lycoris.loconautics.content.turntablebearing.TurntablePlateBlock;
@@ -464,7 +466,7 @@ public final class LoconauticsRegistries {
             BlockEntityType<SmokestackBlockEntity>>
             SMOKESTACK_BE = BLOCK_ENTITIES.register("smokestack", () ->
             BlockEntityType.Builder
-                    .of(SmokestackBlockEntity::new, SMOKESTACK.get())
+                    .of(SmokestackBlockEntity::new, SmokestackTypes.allBlocks())
                     .build(null));
 
     public static final DeferredHolder<Block, HoseWinchBlock> HOSE_WINCH =
@@ -652,6 +654,14 @@ public final class LoconauticsRegistries {
                                                 ? CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
                                                 : CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
                         output.accept(SMOKESTACK_ITEM.get());
+                        SmokestackTypes.ITEMS.forEach((id, item) -> {
+                            if (SmokestackTypes.DYED_ITEMS.containsKey(id)) {
+                                output.accept(new ItemStack(item.get()), CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
+                                return;
+                            }
+                            output.accept(StackTrim.BRASS.stackOf(item.get()));
+                            output.accept(new ItemStack(item.get()), CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
+                        });
                         output.accept(BoilerBlocks.STEAM_TAKEOFF_ITEM.get());
                         output.accept(BoilerBlocks.SMART_SAFETY_VALVE_ITEM.get());
                         output.accept(BoilerBlocks.FIREBOX_STOCKER_ITEM.get());

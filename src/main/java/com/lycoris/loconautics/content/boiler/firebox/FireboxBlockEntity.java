@@ -32,6 +32,7 @@ import com.lycoris.loconautics.content.boiler.safetyvalve.SmartSafetyValveBlockE
 import com.lycoris.loconautics.content.boiler.steamtakeoff.SteamTakeoffBlockEntity;
 import com.lycoris.loconautics.content.smokestack.SmokestackBlock;
 import com.lycoris.loconautics.content.smokestack.SmokestackBlockEntity;
+import com.lycoris.loconautics.content.smokestack.SmokestackNetwork;
 import com.lycoris.loconautics.foundation.LoconauticsLang;
 import com.lycoris.loconautics.foundation.smoke.SmokeOptions;
 import com.lycoris.loconautics.foundation.smoke.SmokeStyle;
@@ -1222,20 +1223,28 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         if (base == null) return;
         BlockState baseState = level.getBlockState(base);
         Direction lean = baseState.hasProperty(SlantSide.SLANT) ? baseState.getValue(SlantSide.SLANT).lean() : null;
-        List<BlockPos> column = new ArrayList<>();
-        column.add(base);
-        BlockPos top = base;
-        while (column.size() < SmokestackBlock.maxHeight() && top.getY() < level.getMaxBuildHeight() - 1
-                && level.getBlockState(SmokestackBlock.stepUp(top, lean)).is(BoilerTags.SMOKESTACK)) {
-            top = SmokestackBlock.stepUp(top, lean);
-            column.add(top);
+        List<BlockPos> column;
+        List<BlockPos> tops;
+        if (lean == null) {
+            column = SmokestackNetwork.members(level, base);
+            tops = SmokestackNetwork.tops(level, column);
+        } else {
+            column = new ArrayList<>();
+            column.add(base);
+            BlockPos top = base;
+            while (column.size() < SmokestackBlock.maxHeight() && top.getY() < level.getMaxBuildHeight() - 1
+                    && level.getBlockState(SmokestackBlock.stepUp(top, lean)).is(BoilerTags.SMOKESTACK)) {
+                top = SmokestackBlock.stepUp(top, lean);
+                column.add(top);
+            }
+            tops = List.of(top);
         }
         int warm = Math.round(temperatureFraction() * 15f);
         int power = lastBurning ? Math.max(1, warm) : steamPressure > 0f ? warm : 0;
         for (BlockPos at : column) {
             if (level.getBlockEntity(at) instanceof SmokestackBlockEntity stack) {
                 stack.setBoilerDriven(true);
-                stack.setPower(at.equals(top) ? power : 0);
+                stack.setPower(tops.contains(at) ? power : 0);
                 stack.setColor(smokeColor());
             }
         }

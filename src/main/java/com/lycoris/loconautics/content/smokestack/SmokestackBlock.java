@@ -20,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -40,12 +41,12 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class SmokestackBlock extends Block implements IWrenchable, EntityBlock, OversizeShape {
-
     private static final int DEFAULT_MAX_HEIGHT = 6;
 
     public static final BooleanProperty STACKED = BooleanProperty.create("stacked");
     public static final BooleanProperty RAISED = BooleanProperty.create("raised");
     public static final BooleanProperty SUNK = BooleanProperty.create("sunk");
+    public static final BooleanProperty BASE = BooleanProperty.create("base");
 
     private static final VoxelShape CAPPED_SHAPE = Shapes.or(
             Block.box(3.0, 0.0, 3.0, 13.0, 9.0, 13.0),
@@ -57,12 +58,13 @@ public class SmokestackBlock extends Block implements IWrenchable, EntityBlock, 
     public SmokestackBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(STACKED, false).setValue(RAISED, false)
-                .setValue(SlantSide.SLANT, SlantSide.NONE).setValue(SUNK, false).setValue(BoilerAttach.LIFTED, false));
+                .setValue(SlantSide.SLANT, SlantSide.NONE).setValue(SUNK, false).setValue(BASE, true)
+                .setValue(BoilerAttach.LIFTED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(STACKED, RAISED, SUNK, BoilerAttach.LIFTED, SlantSide.SLANT);
+        builder.add(STACKED, RAISED, SUNK, BASE, BoilerAttach.LIFTED, SlantSide.SLANT);
     }
 
     @Override
@@ -75,8 +77,10 @@ public class SmokestackBlock extends Block implements IWrenchable, EntityBlock, 
         if (side.isSlanted()) {
             boolean first = state.getValue(RAISED);
             VoxelShape raised = column ? COLUMN_RAISED : CAPPED_RAISED;
-            return SlantShapes.tilt(raised, side, first ? SlantShapes.FIRST_BASE : SlantShapes.NEXT_BASE,
-                    column ? (first ? SlantShapes.FIRST_REACH : SlantShapes.NEXT_REACH) : 1.0);
+            return BoilerShapes.raisedIf(SlantShapes.tilt(raised, side,
+                    first ? SlantShapes.FIRST_BASE : SlantShapes.NEXT_BASE,
+                    column ? (first ? SlantShapes.FIRST_REACH : SlantShapes.NEXT_REACH) : 1.0),
+                    state.getValue(BoilerAttach.LIFTED));
         }
         return BoilerShapes.raisedIf(shape, state.getValue(BoilerAttach.LIFTED));
     }
@@ -96,36 +100,49 @@ public class SmokestackBlock extends Block implements IWrenchable, EntityBlock, 
         return state;
     }
 
-    private static BlockState fitted(BlockState state, BlockGetter level, BlockPos pos) {
+    public static BlockState fitted(BlockState state, LevelReader level, BlockPos pos) {
         SlantSide side = state.getValue(SlantSide.SLANT);
         if (side.isSlanted()) {
             BlockState above = level.getBlockState(stepUp(pos, side.lean()));
             boolean joins = isStack(above) && above.getValue(SlantSide.SLANT) == side;
+            BlockPos bottom = pos;
+            while (inColumn(level.getBlockState(stepDown(bottom, side.lean())), side)) {
+                bottom = stepDown(bottom, side.lean());
+            }
             return state.setValue(STACKED, joins)
-                    .setValue(RAISED, BoilerAttach.isHostAt(level, stepDown(pos, side.lean())));
+                    .setValue(BoilerAttach.LIFTED, BoilerAttach.liftedAt(level, stepDown(bottom, side.lean())))
+                    .setValue(RAISED, BoilerAttach.isHostAt(level, stepDown(pos, side.lean())))
+                    .setValue(BASE, !inColumn(level.getBlockState(stepDown(pos, side.lean())), side));
         }
-        BlockPos bottom = columnBottom(level, pos);
-        // the placed block is not in the world yet
-        boolean sunk = (bottom.equals(pos) ? state : level.getBlockState(bottom)).getValue(SUNK);
-        return state.setValue(STACKED, joinsAbove(level, pos))
-                .setValue(RAISED, raisedAt(level, pos) && !sunk)
-                .setValue(BoilerAttach.LIFTED, BoilerAttach.liftedOn(level, bottom, Direction.DOWN));
+        BlockState below = level.getBlockState(pos.below());
+        boolean supported = isStack(below) || state.getBlock() instanceof TrimmedSmokestackBlock trimmed
+                && below.is(SmokestackSegmentBlock.of(trimmed));
+        boolean piped = state.getBlock() instanceof TrimmedSmokestackBlock type
+                && SmokestackSegmentBlock.of(type).joinsDown(level.getBlockState(pos.above()));
+        BlockState joined = pose(state, level, pos).setValue(STACKED, joinsAbove(level, pos) || piped)
+                .setValue(BASE, !supported);
+        return state.getBlock() instanceof TrimmedSmokestackBlock trimmed ? trimmed.asSegment(joined, level, pos) : joined;
     }
 
-    // the whole column sits out from a boiler when its bottom block stands on one
-    private static boolean raisedAt(BlockGetter level, BlockPos pos) {
-        return BoilerAttach.raisedOn(level, columnBottom(level, pos), Direction.DOWN);
+    static BlockState pose(BlockState state, LevelReader level, BlockPos pos) {
+        BlockPos base = SmokestackNetwork.base(level, pos, state);
+        if (base == null) {
+            return state.setValue(RAISED, false).setValue(BoilerAttach.LIFTED, false);
+        }
+        boolean sunk = (base.equals(pos) ? state : level.getBlockState(base)).getValue(SUNK);
+        return state.setValue(RAISED, BoilerAttach.raisedOn(level, base, Direction.DOWN) && !sunk)
+                .setValue(BoilerAttach.LIFTED, BoilerAttach.liftedOn(level, base, Direction.DOWN));
     }
 
     private static boolean isStack(BlockState state) {
         return state.getBlock() instanceof SmokestackBlock;
     }
 
-    private static boolean inColumn(BlockState state, SlantSide side) {
+    static boolean inColumn(BlockState state, SlantSide side) {
         return isStack(state) && state.getValue(SlantSide.SLANT) == side;
     }
 
-    private static SlantSide sideAt(BlockGetter level, BlockPos pos) {
+    static SlantSide sideAt(BlockGetter level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         return isStack(state) ? state.getValue(SlantSide.SLANT) : SlantSide.NONE;
     }
@@ -201,6 +218,9 @@ public class SmokestackBlock extends Block implements IWrenchable, EntityBlock, 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!player.mayBuild()) {
+            return ItemInteractionResult.FAIL;
+        }
         if (stack.getItem() instanceof DyeItem dye) {
             if (!level.isClientSide) {
                 int rgb = dye.getDyeColor().getTextureDiffuseColor() & 0xFFFFFF;
@@ -208,6 +228,11 @@ public class SmokestackBlock extends Block implements IWrenchable, EntityBlock, 
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
+        return extend(stack, state, level, pos, player, hand, hit);
+    }
+
+    static ItemInteractionResult extend(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                        Player player, InteractionHand hand, BlockHitResult hit) {
         IPlacementHelper helper = PlacementHelpers.get(SmokestackPlacement.ID);
         if (helper.matchesItem(stack)) {
             return helper.getOffset(player, level, state, pos, hit)
@@ -232,7 +257,7 @@ public class SmokestackBlock extends Block implements IWrenchable, EntityBlock, 
         refreshColumn(level, pos);
     }
 
-    private static BlockPos columnBottom(BlockGetter level, BlockPos pos) {
+    static BlockPos columnBottom(BlockGetter level, BlockPos pos) {
         SlantSide side = sideAt(level, pos);
         BlockPos at = pos;
         while (inColumn(level.getBlockState(stepDown(at, side.lean())), side)) {
@@ -241,13 +266,24 @@ public class SmokestackBlock extends Block implements IWrenchable, EntityBlock, 
         return at;
     }
 
+    static List<BlockPos> column(Level level, BlockPos pos) {
+        SlantSide side = sideAt(level, pos);
+        if (!side.isSlanted()) {
+            return SmokestackNetwork.members(level, pos);
+        }
+        List<BlockPos> out = new ArrayList<>();
+        for (BlockPos at = columnBottom(level, pos); inColumn(level.getBlockState(at), side);
+             at = stepUp(at, side.lean())) {
+            out.add(at);
+        }
+        return out;
+    }
+
     private static void forEachInColumn(Level level, BlockPos pos, Consumer<SmokestackBlockEntity> action) {
         if (!isStack(level.getBlockState(pos))) {
             return;
         }
-        SlantSide side = sideAt(level, pos);
-        for (BlockPos at = columnBottom(level, pos); inColumn(level.getBlockState(at), side);
-             at = stepUp(at, side.lean())) {
+        for (BlockPos at : column(level, pos)) {
             if (level.getBlockEntity(at) instanceof SmokestackBlockEntity be) {
                 action.accept(be);
             }
@@ -259,8 +295,10 @@ public class SmokestackBlock extends Block implements IWrenchable, EntityBlock, 
             return;
         }
         SlantSide side = sideAt(level, pos);
-        for (BlockPos near : new BlockPos[] {stepDown(pos, side.lean()), stepUp(pos, side.lean())}) {
-            if (inColumn(level.getBlockState(near), side)
+        List<BlockPos> neighbors = side.isSlanted() ? List.of(stepDown(pos, side.lean()), stepUp(pos, side.lean()))
+                : SmokestackNetwork.members(level, pos);
+        for (BlockPos near : neighbors) {
+            if (!near.equals(pos) && inColumn(level.getBlockState(near), side)
                     && level.getBlockEntity(near) instanceof SmokestackBlockEntity be) {
                 self.setColor(be.getColor());
                 return;
@@ -269,28 +307,29 @@ public class SmokestackBlock extends Block implements IWrenchable, EntityBlock, 
     }
 
     public static void refreshColumn(Level level, BlockPos pos) {
-        if (level.isClientSide || !isStack(level.getBlockState(pos))) {
+        if (level.isClientSide || !isStack(level.getBlockState(pos))
+                && !(level.getBlockState(pos).getBlock() instanceof SmokestackSegmentBlock)) {
             return;
         }
-        SlantSide side = sideAt(level, pos);
-        BlockPos bottom = columnBottom(level, pos);
+        List<BlockPos> members = column(level, pos);
         int signal = 0;
-        BlockPos top = bottom;
-        List<BlockPos> column = new ArrayList<>();
-        for (BlockPos at = bottom; inColumn(level.getBlockState(at), side); at = stepUp(at, side.lean())) {
+        List<BlockPos> stacks = new ArrayList<>();
+        for (BlockPos at : members) {
+            signal = Math.max(signal, level.getBestNeighborSignal(at));
             if (!(level.getBlockEntity(at) instanceof SmokestackBlockEntity be)) {
                 continue;
             }
             if (be.isBoilerDriven()) {
                 return;
             }
-            signal = Math.max(signal, level.getBestNeighborSignal(at));
-            top = at;
-            column.add(at);
+            stacks.add(at);
         }
-        for (BlockPos at : column) {
+        List<BlockPos> tops = sideAt(level, pos).isSlanted()
+                ? stacks.subList(Math.max(0, stacks.size() - 1), stacks.size())
+                : SmokestackNetwork.tops(level, members);
+        for (BlockPos at : stacks) {
             if (level.getBlockEntity(at) instanceof SmokestackBlockEntity be) {
-                be.setPower(at.equals(top) ? signal : 0);
+                be.setPower(tops.contains(at) ? signal : 0);
             }
         }
     }

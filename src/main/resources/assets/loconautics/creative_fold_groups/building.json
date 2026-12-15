@@ -4,6 +4,13 @@
     "loconautics:creative_fold/dashboards",
     "loconautics:creative_fold/buffers",
     "loconautics:creative_fold/nozzle_sockets",
+    "loconautics:creative_fold/diamond_smokestacks",
+    "loconautics:creative_fold/balloon_smokestacks",
+    "loconautics:creative_fold/bellmouth_smokestacks",
+    "loconautics:creative_fold/kobel_smokestacks",
+    "loconautics:creative_fold/giesl_smokestacks",
+    "loconautics:creative_fold/raincap_smokestacks",
+    "loconautics:creative_fold/crown_smokestacks",
     {
       "tag": "loconautics:creative_fold/fireboxes",
       "subs": [

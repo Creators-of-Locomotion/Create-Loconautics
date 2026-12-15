@@ -6,6 +6,7 @@ import com.lycoris.loconautics.content.boiler.bogey.BogeyPieces;
 import com.lycoris.loconautics.content.cerisene.CeriseneBlocks;
 import com.lycoris.loconautics.content.combustion.SmallEngineBlocks;
 import com.lycoris.loconautics.content.industrial.IndustrialBlocks;
+import com.lycoris.loconautics.content.smokestack.SmokestackTypes;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -30,6 +31,7 @@ public enum ExperimentalFeature {
         items.addAll(BogeyPieces.all());
         items.addAll(BoilerBlocks.dyedBodyItems());
         items.addAll(BoilerBlocks.fireboxItems());
+        SmokestackTypes.ITEMS.values().forEach(item -> items.add(item.get()));
         return items;
     }),
     DIESELWORKS("dieselworks", () -> new ArrayList<>(SmallEngineBlocks.ENGINE_ITEMS.values().stream().map(DeferredHolder::get).toList())),

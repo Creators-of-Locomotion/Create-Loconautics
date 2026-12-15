@@ -41,10 +41,10 @@ public class BlockVariantPickerScreen extends Screen {
     private final BlockVariantPickerData d;
     private int hoveredFlatSlot = -1;
 
-    public BlockVariantPickerScreen(Block targetBlock, InteractionHand hand,
+    public BlockVariantPickerScreen(ItemStack target, InteractionHand hand,
                                     BlockVariantRegistry.Location loc) {
         super(Component.translatable("gui.loconautics.variant_picker"));
-        this.d = new BlockVariantPickerData(targetBlock, hand, loc);
+        this.d = new BlockVariantPickerData(target, hand, loc);
     }
 
     @Override
@@ -177,23 +177,21 @@ public class BlockVariantPickerScreen extends Screen {
         ms.scale(scale, scale, 1);
         ms.translate(-cx, -cy, 0);
 
-        Component current = d.targetBlock.getName();
+        Component current = d.targetStack.getHoverName();
         graphics.drawString(font, current, l.centerX - font.width(current) / 2, l.headerY,
                 withAlpha(0xFFFFFF, alpha), true);
 
         for (int i = 0; i < d.typeCount(); i++) {
-            Block b = d.availableTypes.get(i).at(d.confirmedColorIndex);
-            if (b == null) b = d.availableTypes.get(i).at(BlockVariantRegistry.COLORLESS_INDEX);
             float f = (i == d.confirmedTypeIndex) ? 1f
                     : d.appearScale[i].getValue(partialTicks) * d.hoverScale[i].getValue(partialTicks);
-            drawSlot(graphics, l.typeSlots[i][0], l.typeSlots[i][1], b, f, alpha);
+            drawSlot(graphics, l.typeSlots[i][0], l.typeSlots[i][1], d.typeStack(i), f, alpha);
         }
         drawHighlight(graphics, l.typeSlots[d.confirmedTypeIndex][0], l.typeRowY, alpha);
 
-        Block to = d.hoveredBlock();
-        if (to == null) to = d.confirmedBlock();
-        if (to != null) {
-            Component changing = to.getName();
+        ItemStack to = d.hoveredStack();
+        if (to.isEmpty()) to = d.confirmedStack();
+        if (!to.isEmpty()) {
+            Component changing = changingName(to);
             graphics.drawString(font, changing, l.centerX - font.width(changing) / 2, l.nameY + NAME_DOWN,
                     withAlpha(0xFFD700, alpha), true);
         }
@@ -206,13 +204,13 @@ public class BlockVariantPickerScreen extends Screen {
             int slotIdx = d.colorSlotIndex(ci);
             float f = (ci == d.confirmedColorIndex) ? 1f
                     : d.appearScale[slotIdx].getValue(partialTicks) * d.hoverScale[slotIdx].getValue(partialTicks);
-            drawSlot(graphics, l.colorSlots[i][0], l.colorSlots[i][1], d.colorVariants[ci], f, alpha);
+            drawSlot(graphics, l.colorSlots[i][0], l.colorSlots[i][1], d.colorStack(ci), f, alpha);
         }
         int hd = displayOfColor(l, d.confirmedColorIndex);
         if (hd >= 0) drawHighlight(graphics, l.colorSlots[hd][0], l.colorSlots[hd][1], alpha);
 
         for (int m = 0; m < d.materialCount(); m++) {
-            Block w = d.wrappedVariant(m);
+            ItemStack w = d.wrappedStack(m);
             int slotIdx = d.wrappingSlotIndex(m);
             float f = (m == d.confirmedMaterialIndex) ? 1f
                     : d.appearScale[slotIdx].getValue(partialTicks) * d.hoverScale[slotIdx].getValue(partialTicks);
@@ -237,7 +235,7 @@ public class BlockVariantPickerScreen extends Screen {
         return -1;
     }
 
-    private void drawSlot(GuiGraphics graphics, int x, int y, Block block, float factor, float alpha) {
+    private void drawSlot(GuiGraphics graphics, int x, int y, ItemStack stack, float factor, float alpha) {
         PoseStack ms = graphics.pose();
         ms.pushPose();
         ms.translate(x + SLOT / 2f, y + SLOT / 2f, 0);
@@ -246,14 +244,14 @@ public class BlockVariantPickerScreen extends Screen {
 
         RenderSystem.enableBlend();
         RenderSystem.setShaderColor(1, 1, 1, alpha);
-        if (block == null) {
+        if (stack.isEmpty()) {
             AllGuiTextures.TOOLBELT_INACTIVE_SLOT.render(graphics, x, y);
         } else {
             AllGuiTextures.TOOLBELT_SLOT.render(graphics, x, y);
         }
         RenderSystem.setShaderColor(1, 1, 1, 1);
-        if (block != null) {
-            graphics.renderItem(new ItemStack(block), x + 3, y + 3);
+        if (!stack.isEmpty()) {
+            graphics.renderItem(stack, x + 3, y + 3);
         }
         ms.popPose();
     }
@@ -377,11 +375,19 @@ public class BlockVariantPickerScreen extends Screen {
         return InputConstants.isKeyDown(win, ScrollPickerHandler.OPEN_KEY.getKey().getValue());
     }
 
+    private Component changingName(ItemStack stack) {
+        BlockVariantRegistry.VariantType type = d.availableTypes.get(d.confirmedTypeIndex);
+        int trim = d.confirmedTrim();
+        if (!type.hasState() || trim == 0 || trim >= type.materialNames().size()) return stack.getHoverName();
+        return Component.translatable("gui.loconautics.variant_picker.trimmed", stack.getHoverName(),
+                Component.translatable("gui.loconautics.variant_picker.trim." + type.materialNames().get(trim)));
+    }
+
     private void confirm() {
-        Block chosen = d.confirmedBlock();
-        if (chosen != null && chosen != d.targetBlock) {
-            CatnipServices.NETWORK.sendToServer(
-                    new BlockVariantApplyPacket(d.hand, BuiltInRegistries.BLOCK.getKey(chosen)));
+        ItemStack chosen = d.confirmedStack();
+        if (!chosen.isEmpty() && !ItemStack.isSameItemSameComponents(chosen, d.targetStack)) {
+            CatnipServices.NETWORK.sendToServer(new BlockVariantApplyPacket(d.hand,
+                    BuiltInRegistries.BLOCK.getKey(Block.byItem(chosen.getItem())), d.confirmedTrim()));
         }
     }
 

@@ -117,6 +117,7 @@ import com.lycoris.loconautics.content.grab.GrabClientHandler;
 import com.lycoris.loconautics.content.grab.GrabCrosshair;
 import com.lycoris.loconautics.content.grab.GrabHandRenderer;
 import com.lycoris.loconautics.content.hatch.NozzleSocketRenderer;
+import com.lycoris.loconautics.content.smokestack.SmokestackRenderer;
 import com.lycoris.loconautics.content.hatch.NozzleSockets;
 import com.lycoris.loconautics.content.hose.HoseInteractionHandler;
 import com.lycoris.loconautics.content.hose.link.HoseConnectorRenderer;
@@ -166,6 +167,9 @@ import net.createmod.catnip.registry.RegisteredObjectsHelper;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.item.ItemProperties;
+import com.lycoris.loconautics.content.smokestack.SmokestackTypes;
+import com.lycoris.loconautics.content.smokestack.TrimmedSmokestackBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -370,6 +374,8 @@ public final class LoconauticsClient {
                 CeriseneBlocks.CERISENE.get(), RenderType.translucent()));
         event.enqueueWork(() -> ItemBlockRenderTypes.setRenderLayer(
                 CeriseneBlocks.CERISENE_FLOWING.get(), RenderType.translucent()));
+        event.enqueueWork(() -> SmokestackTypes.ITEMS.values().forEach(item -> ItemProperties.register(item.get(),
+                LoconauticsConstants.id("trim"), (stack, level, entity, seed) -> TrimmedSmokestackBlock.trimOf(stack))));
 
         PonderIndex.addPlugin(new LoconauticsPonderPlugin());
         PonderIndex.addPlugin(new BoilerPonderPlugin());
@@ -465,6 +471,7 @@ public final class LoconauticsClient {
         DashboardBlocks.DASHBOARD_ITEMS
                 .forEach((color, item) -> registerTooltip(item.get(), "block.loconautics.dashboard"));
         registerTooltip(LoconauticsRegistries.SMOKESTACK_ITEM.get(), "block.loconautics.smokestack");
+        SmokestackTypes.ITEMS.values().forEach(item -> registerTooltip(item.get(), "block.loconautics.smokestack"));
         registerTooltip(BoilerBlocks.VALVE_ITEM.get(),
                 "item.loconautics.locomotive_valve");
         registerTooltip(BoilerBlocks.GAUGE_BUTTON_ITEM.get(),
@@ -507,6 +514,10 @@ public final class LoconauticsClient {
         event.registerBlockEntityRenderer(
                 BoilerBlocks.BOILER_BOGEY_BE.get(),
                 BogeyBlockEntityRenderer::new
+        );
+        event.registerBlockEntityRenderer(
+                LoconauticsRegistries.SMOKESTACK_BE.get(),
+                SmokestackRenderer::new
         );
         event.registerBlockEntityRenderer(
                 LoconauticsRegistries.ANALOG_CONTROLLER_BE.get(),

@@ -2,6 +2,7 @@ package com.lycoris.loconautics.content.variantpicker;
 
 import net.createmod.catnip.animation.LerpedFloat;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -11,7 +12,7 @@ import java.util.List;
 @OnlyIn(Dist.CLIENT)
 public class BlockVariantPickerData {
 
-    public final Block targetBlock;
+    public final ItemStack targetStack;
     public final InteractionHand hand;
     public final int familyIndex;
     public final List<BlockVariantRegistry.VariantType> availableTypes;
@@ -45,9 +46,9 @@ public class BlockVariantPickerData {
     public final LerpedFloat tooltipAlpha = LerpedFloat.linear().startWithValue(0);
     public final LerpedFloat tooltipOffset = LerpedFloat.linear().startWithValue(4);
 
-    public BlockVariantPickerData(Block targetBlock, InteractionHand hand,
+    public BlockVariantPickerData(ItemStack targetStack, InteractionHand hand,
                                   BlockVariantRegistry.Location loc) {
-        this.targetBlock = targetBlock;
+        this.targetStack = targetStack;
         this.hand = hand;
         this.familyIndex = loc.family();
         this.availableTypes = BlockVariantRegistry.family(loc.family());
@@ -106,20 +107,42 @@ public class BlockVariantPickerData {
         hoveredMaterialIndex = confirmedMaterialIndex;
     }
 
-    private Block resolve(int typeIndex, int colorIndex, int materialIndex) {
+    public ItemStack wrappedStack(int m) {
+        Block block = wrappedVariant(m);
+        return block == null ? ItemStack.EMPTY : availableTypes.get(confirmedTypeIndex).stack(block, m);
+    }
+
+    private ItemStack resolve(int typeIndex, int colorIndex, int materialIndex) {
         BlockVariantRegistry.VariantType type = availableTypes.get(typeIndex);
         if (materialIndex >= 0) {
             Block w = type.wrappedAt(colorIndex, materialIndex);
-            if (w != null) return w;
+            if (w != null) return type.stack(w, materialIndex);
         }
-        return type.at(colorIndex);
+        Block block = type.at(colorIndex);
+        return block == null ? ItemStack.EMPTY : new ItemStack(block);
     }
 
-    public Block hoveredBlock() {
+    public ItemStack typeStack(int typeIndex) {
+        BlockVariantRegistry.VariantType type = availableTypes.get(typeIndex);
+        Block block = type.at(confirmedColorIndex);
+        if (block == null) block = type.at(BlockVariantRegistry.COLORLESS_INDEX);
+        return block == null ? ItemStack.EMPTY : type.stack(block, confirmedTrim());
+    }
+
+    public ItemStack colorStack(int colorIndex) {
+        Block block = colorVariants[colorIndex];
+        return block == null ? ItemStack.EMPTY : availableTypes.get(confirmedTypeIndex).stack(block, confirmedTrim());
+    }
+
+    public ItemStack hoveredStack() {
         return resolve(hoveredTypeIndex, hoveredColorIndex, hoveredMaterialIndex);
     }
 
-    public Block confirmedBlock() {
+    public ItemStack confirmedStack() {
         return resolve(confirmedTypeIndex, confirmedColorIndex, confirmedMaterialIndex);
+    }
+
+    public int confirmedTrim() {
+        return Math.max(0, confirmedMaterialIndex);
     }
 }

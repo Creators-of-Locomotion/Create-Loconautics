@@ -1,6 +1,5 @@
 package com.lycoris.loconautics.content.smokestack;
 
-import com.lycoris.loconautics.content.boiler.BoilerShapes;
 import com.lycoris.loconautics.config.LoconauticsConfig;
 import com.lycoris.loconautics.foundation.smoke.SmokeEmitter;
 import com.lycoris.loconautics.foundation.smoke.SmokeOptions;
@@ -23,7 +22,6 @@ import com.lycoris.loconautics.content.boiler.slant.SlantShapes;
 import com.lycoris.loconautics.content.boiler.slant.SlantSide;
 
 public class SmokestackBlockEntity extends BlockEntity {
-
     private static final String COLOR_KEY = "Color";
     private static final String POWER_KEY = "Power";
 
@@ -38,6 +36,16 @@ public class SmokestackBlockEntity extends BlockEntity {
     private static final double PUFF_RADIUS = 0.2;
 
     public static final int BOILER_CLAIM_TIMEOUT = 60;
+
+    private static final float LID_PULL = 0.3F;
+    private static final float LID_DRAG = 0.74F;
+    private static final float LID_SEAT_BOUNCE = 0.45F;
+    private static final float LID_REST = 0.002F;
+
+    private float lidOpen;
+    private float lidPrevious;
+    private float lidSpeed;
+    private boolean lidSettled;
 
     private int chuffTimer;
     private int chuffJitter;
@@ -95,12 +103,39 @@ public class SmokestackBlockEntity extends BlockEntity {
         if (side.isSlanted()) {
             double top = getBlockState().getValue(SmokestackBlock.RAISED)
                     ? SlantShapes.FIRST_BASE + 1.0 : SlantShapes.NEXT_BASE + 1.0;
-            return SlantFrame.of(side).toMount(new Vec3(0.5, top, 0.5)).add(Vec3.atLowerCornerOf(worldPosition));
+            return SlantFrame.of(side).toMount(new Vec3(0.5, top, 0.5)).add(Vec3.atLowerCornerOf(worldPosition))
+                    .add(0.0, BoilerAttach.lift(getBlockState()), 0.0);
         }
         return new Vec3(worldPosition.getX() + 0.5, worldPosition.getY() + 1.0 + standOff, worldPosition.getZ() + 0.5);
     }
 
+    private void tickLid() {
+        float target = power > 0 ? 1.0F : 0.0F;
+        if (!lidSettled) {
+            lidSettled = true;
+            lidOpen = target;
+            lidPrevious = target;
+            return;
+        }
+        lidPrevious = lidOpen;
+        lidSpeed = (lidSpeed + (target - lidOpen) * LID_PULL) * LID_DRAG;
+        lidOpen += lidSpeed;
+        if (lidOpen < 0.0F) {
+            lidOpen = 0.0F;
+            lidSpeed = -lidSpeed * LID_SEAT_BOUNCE;
+        }
+        if (Math.abs(lidSpeed) < LID_REST && Math.abs(target - lidOpen) < LID_REST) {
+            lidOpen = target;
+            lidSpeed = 0.0F;
+        }
+    }
+
+    public float lidOpen(float partialTick) {
+        return Mth.lerp(partialTick, lidPrevious, lidOpen);
+    }
+
     public void clientTick() {
+        tickLid();
         if (power <= 0) {
             chuffTimer = 0;
             smoke.stop();

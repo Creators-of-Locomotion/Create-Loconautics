@@ -67,6 +67,7 @@ import com.lycoris.loconautics.content.schedule.map.MapColorStorage;
 import com.lycoris.loconautics.content.screwlink.ScrewLinkStrandRemap;
 import com.lycoris.loconautics.content.screwlink.rope.ScrewLinkRopeManager;
 import com.lycoris.loconautics.content.smokestack.SmokestackPlacement;
+import com.lycoris.loconautics.content.smokestack.SmokestackTypes;
 import com.lycoris.loconautics.content.steelcable.SteelCableStrandRemap;
 import com.lycoris.loconautics.content.steelcable.rope.SteelCableRope;
 import com.lycoris.loconautics.content.steelcable.rope.SteelCableRopeManager;
@@ -151,6 +152,7 @@ public final class Loconautics {
         BuildingTab.init();
         DashboardBlocks.init();
         HeadlightBlocks.init();
+        SmokestackTypes.init();
         BufferBlocks.init();
         NozzleSockets.init();
         SmallEngineBlocks.init();

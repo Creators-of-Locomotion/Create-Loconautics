@@ -120,7 +120,7 @@ public final class ScrollPickerHandler {
             Block chosen = blocks.get(idx);
             if (chosen != null) {
                 CatnipServices.NETWORK.sendToServer(new BlockVariantApplyPacket(
-                        InteractionHand.MAIN_HAND, BuiltInRegistries.BLOCK.getKey(chosen)));
+                        InteractionHand.MAIN_HAND, BuiltInRegistries.BLOCK.getKey(chosen), 0));
             }
         }, false, OPEN_KEY.getKey().getValue());
         return ScrollMenuHandler.open(menu);
@@ -131,7 +131,7 @@ public final class ScrollPickerHandler {
         if (mc.screen != null || mc.player == null) return false;
         long win = mc.getWindow().getWindow();
         if (!InputConstants.isKeyDown(win, OPEN_KEY.getKey().getValue())) return false;
-        Block held = Block.byItem(mc.player.getMainHandItem().getItem());
+        ItemStack held = mc.player.getMainHandItem();
         BlockVariantRegistry.Location loc = BlockVariantRegistry.locate(held);
         if (loc == null || !BlockVariantRegistry.hasColorChoice(loc.family())) return false;
         ScrollMenuHandler.forceClose();
