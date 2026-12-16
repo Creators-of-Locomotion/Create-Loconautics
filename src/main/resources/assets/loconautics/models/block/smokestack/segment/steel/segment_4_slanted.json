@@ -1,0 +1,22 @@
+{
+    "render_type": "minecraft:cutout",
+    "textures": {
+        "0": "loconautics:block/smokestack/stacks/segments/steel",
+        "particle": "loconautics:block/smokestack/stacks/segments/steel"
+    },
+    "elements": [
+        {
+            "from": [7.6569, 0.6863, 6.0],
+            "to": [11.6569, 18.6274, 10.0],
+            "faces": {
+                "north": {"uv": [9.5, 0.0, 10.5, 8.0], "texture": "#0"},
+                "south": {"uv": [9.5, 0.0, 10.5, 8.0], "texture": "#0"},
+                "east": {"uv": [9.5, 0.0, 10.5, 8.0], "texture": "#0"},
+                "west": {"uv": [9.5, 0.0, 10.5, 8.0], "texture": "#0"},
+                "up": {"uv": [3.0, 5.0, 4.0, 7.0], "texture": "#0"},
+                "down": {"uv": [3.0, 5.0, 4.0, 7.0], "texture": "#0"}
+            },
+            "rotation": {"angle": -45, "axis": "z", "origin": [9.6569, 9.6569, 8.0]}
+        }
+    ]
+}
