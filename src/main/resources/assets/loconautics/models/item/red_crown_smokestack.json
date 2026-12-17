@@ -1,0 +1,17 @@
+{
+    "parent": "loconautics:block/smokestack/crown/red/single",
+    "overrides": [
+        {
+            "predicate": {"loconautics:trim": 0.28},
+            "model": "loconautics:block/smokestack/crown/red_brass/single"
+        },
+        {
+            "predicate": {"loconautics:trim": 0.62},
+            "model": "loconautics:block/smokestack/crown/red_zinc/single"
+        },
+        {
+            "predicate": {"loconautics:trim": 0.95},
+            "model": "loconautics:block/smokestack/crown/red_copper/single"
+        }
+    ]
+}

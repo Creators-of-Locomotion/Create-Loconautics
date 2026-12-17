@@ -1,0 +1,17 @@
+{
+    "parent": "loconautics:block/smokestack/raincap/red/item",
+    "overrides": [
+        {
+            "predicate": {"loconautics:trim": 0.28},
+            "model": "loconautics:block/smokestack/raincap/red_brass/item"
+        },
+        {
+            "predicate": {"loconautics:trim": 0.62},
+            "model": "loconautics:block/smokestack/raincap/red_zinc/item"
+        },
+        {
+            "predicate": {"loconautics:trim": 0.95},
+            "model": "loconautics:block/smokestack/raincap/red_copper/item"
+        }
+    ]
+}

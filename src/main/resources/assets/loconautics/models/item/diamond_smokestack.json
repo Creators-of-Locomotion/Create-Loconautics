@@ -1,0 +1,17 @@
+{
+    "parent": "loconautics:block/smokestack/diamond/steel/single",
+    "overrides": [
+        {
+            "predicate": {"loconautics:trim": 0.28},
+            "model": "loconautics:block/smokestack/diamond/brass/single"
+        },
+        {
+            "predicate": {"loconautics:trim": 0.62},
+            "model": "loconautics:block/smokestack/diamond/zinc/single"
+        },
+        {
+            "predicate": {"loconautics:trim": 0.95},
+            "model": "loconautics:block/smokestack/diamond/copper/single"
+        }
+    ]
+}

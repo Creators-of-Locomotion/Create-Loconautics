@@ -1,0 +1,17 @@
+{
+    "parent": "loconautics:block/smokestack/kobel/steel/single",
+    "overrides": [
+        {
+            "predicate": {"loconautics:trim": 0.28},
+            "model": "loconautics:block/smokestack/kobel/brass/single"
+        },
+        {
+            "predicate": {"loconautics:trim": 0.62},
+            "model": "loconautics:block/smokestack/kobel/zinc/single"
+        },
+        {
+            "predicate": {"loconautics:trim": 0.95},
+            "model": "loconautics:block/smokestack/kobel/copper/single"
+        }
+    ]
+}

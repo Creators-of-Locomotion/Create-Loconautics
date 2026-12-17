@@ -1,0 +1,17 @@
+{
+    "parent": "loconautics:block/smokestack/giesl/red/single",
+    "overrides": [
+        {
+            "predicate": {"loconautics:trim": 0.28},
+            "model": "loconautics:block/smokestack/giesl/red_brass/single"
+        },
+        {
+            "predicate": {"loconautics:trim": 0.62},
+            "model": "loconautics:block/smokestack/giesl/red_zinc/single"
+        },
+        {
+            "predicate": {"loconautics:trim": 0.95},
+            "model": "loconautics:block/smokestack/giesl/red_copper/single"
+        }
+    ]
+}
