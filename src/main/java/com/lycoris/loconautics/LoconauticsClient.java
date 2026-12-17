@@ -23,6 +23,7 @@ import com.lycoris.loconautics.content.analogcontroller.AnalogControllerScreen;
 import com.lycoris.loconautics.content.bearingaxle.BearingAxleRenderer;
 import com.lycoris.loconautics.client.gui.selector.PanelPartScreens;
 import com.lycoris.loconautics.content.block.boltedcasing.BoltedCasingClient;
+import com.lycoris.loconautics.content.block.grate.GrateClient;
 import com.lycoris.loconautics.content.controls.panel.target.PanelSignals;
 import com.lycoris.loconautics.content.controls.panelgauge.GaugeBlock;
 import com.lycoris.loconautics.content.relocator.SableTrainRelocator;
@@ -325,6 +326,7 @@ public final class LoconauticsClient {
         registerCeriseneCT();
         IndustrialClientSetup.register();
         BoltedCasingClient.register();
+        GrateClient.register();
         for (Block block : BuiltInRegistries.BLOCK) {
             if (block instanceof AbstractBogeyBlock<?>) {
                 registerDrivenBogey(block);

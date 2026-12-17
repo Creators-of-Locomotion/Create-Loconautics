@@ -2,6 +2,7 @@ package com.lycoris.loconautics.common.creative;
 
 import com.lycoris.loconautics.common.experimental.ExperimentalFeature;
 import com.lycoris.loconautics.content.block.boltedcasing.BoltedCasings;
+import com.lycoris.loconautics.content.block.grate.Grates;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.buffer.BufferBlocks;
 import com.lycoris.loconautics.content.dashboard.DashboardBlocks;
@@ -59,6 +60,10 @@ public final class BuildingTab {
 
         BoltedCasings.VARIANTS.forEach((color, variant) -> output.accept(new ItemStack(variant.item().get()),
                 visibility(color.equals(BoltedCasings.DEFAULT_COLOR))));
+
+        Grates.VARIANTS.forEach((type, byColor) -> byColor.forEach((color, variant) ->
+                output.accept(new ItemStack(variant.item().get()), visibility(
+                        color.equals(Grates.DEFAULT_COLOR)))));
     }
 
     private static <K> void colored(CreativeModeTab.Output output, Map<K, ? extends Supplier<? extends Item>> items,

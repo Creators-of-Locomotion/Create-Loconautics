@@ -80,6 +80,7 @@
 - Boiler bogeys take up to six wheel pairs.
 - Train wheels fit the wheel mount from Offroad.
 - Steering turns a derailed train slowly on the ground.
+- Grates come in eight types and every color, with gem wrapping.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.

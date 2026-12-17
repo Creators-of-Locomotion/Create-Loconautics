@@ -58,8 +58,7 @@ public final class ScrollPickerHandler {
         if (mc.player.getMainHandItem().getItem() instanceof BogeyPieceItem piece) {
             return openPieceColors(piece);
         }
-        Block held = Block.byItem(mc.player.getMainHandItem().getItem());
-        BlockVariantRegistry.Location loc = BlockVariantRegistry.locate(held);
+        BlockVariantRegistry.Location loc = BlockVariantRegistry.locate(mc.player.getMainHandItem());
         if (loc == null) return false;
         List<BlockVariantRegistry.VariantType> types = BlockVariantRegistry.family(loc.family());
         List<Block> blocks = new ArrayList<>();
@@ -76,7 +75,7 @@ public final class ScrollPickerHandler {
         if (item instanceof ConductorsHatItem || item instanceof ConductorsGogglesItem || item instanceof BogeyPieceItem) {
             return OPEN_KEY.getTranslatedKeyMessage();
         }
-        BlockVariantRegistry.Location loc = BlockVariantRegistry.locate(Block.byItem(item));
+        BlockVariantRegistry.Location loc = BlockVariantRegistry.locate(stack);
         if (loc == null) return null;
         List<Block> blocks = new ArrayList<>();
         choices(loc, BlockVariantRegistry.family(loc.family()), blocks);

@@ -24,7 +24,7 @@ public final class BlockVariantRegistry {
     public static final int COLOR_COUNT = ColorOrder.COUNT;
     public static final int COLORLESS_INDEX = 16;
     public static final int MAX_TYPES = 16;
-    public static final int MAX_WRAPPINGS = 8;
+    public static final int MAX_WRAPPINGS = 9;
 
     public record VariantType(String translationKey, Block[] colorVariants, Block[][] wrapped, int materialCount,
                               String state, List<String> materialNames) {

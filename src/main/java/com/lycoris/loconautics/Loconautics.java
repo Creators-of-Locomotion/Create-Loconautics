@@ -27,6 +27,7 @@ import com.lycoris.loconautics.config.ExperimentalConfig;
 import com.lycoris.loconautics.config.LoconauticsConfig;
 import com.lycoris.loconautics.content.bearingaxle.BogeyShaftPlacement;
 import com.lycoris.loconautics.content.block.boltedcasing.BoltedCasings;
+import com.lycoris.loconautics.content.block.grate.Grates;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.boiler.BoilerBodyInlet;
 import com.lycoris.loconautics.content.boiler.BoilerContributions;
@@ -149,6 +150,7 @@ public final class Loconautics {
         LocomotiveReadyWorld.register(modEventBus);
         IndustrialBlocks.init();
         BoltedCasings.init();
+        Grates.init();
         BuildingTab.init();
         DashboardBlocks.init();
         HeadlightBlocks.init();

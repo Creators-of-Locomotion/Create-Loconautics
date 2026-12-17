@@ -177,7 +177,7 @@ public class BlockVariantPickerScreen extends Screen {
         ms.scale(scale, scale, 1);
         ms.translate(-cx, -cy, 0);
 
-        Component current = d.targetStack.getHoverName();
+        Component current = currentName();
         graphics.drawString(font, current, l.centerX - font.width(current) / 2, l.headerY,
                 withAlpha(0xFFFFFF, alpha), true);
 
@@ -375,12 +375,20 @@ public class BlockVariantPickerScreen extends Screen {
         return InputConstants.isKeyDown(win, ScrollPickerHandler.OPEN_KEY.getKey().getValue());
     }
 
+    private Component currentName() {
+        BlockVariantRegistry.Location loc = BlockVariantRegistry.locate(d.targetStack);
+        if (loc == null) return d.targetStack.getHoverName();
+        return trimmedName(d.targetStack, BlockVariantRegistry.family(loc.family()).get(loc.type()), loc.material());
+    }
+
     private Component changingName(ItemStack stack) {
-        BlockVariantRegistry.VariantType type = d.availableTypes.get(d.confirmedTypeIndex);
-        int trim = d.confirmedTrim();
+        return trimmedName(stack, d.availableTypes.get(d.confirmedTypeIndex), d.confirmedTrim());
+    }
+
+    private static Component trimmedName(ItemStack stack, BlockVariantRegistry.VariantType type, int trim) {
         if (!type.hasState() || trim == 0 || trim >= type.materialNames().size()) return stack.getHoverName();
         return Component.translatable("gui.loconautics.variant_picker.trimmed", stack.getHoverName(),
-                Component.translatable("gui.loconautics.variant_picker.trim." + type.materialNames().get(trim)));
+                Component.translatable("gui.loconautics.variant_picker." + type.state() + "." + type.materialNames().get(trim)));
     }
 
     private void confirm() {

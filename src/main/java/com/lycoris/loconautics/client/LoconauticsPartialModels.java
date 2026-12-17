@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.client;
 
 import com.lycoris.loconautics.foundation.ColorOrder;
+import com.lycoris.loconautics.content.block.grate.GrateWrap;
 import com.lycoris.loconautics.content.controls.panel.PanelGlass;
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.content.controls.panel.style.PanelStyle;
@@ -10,6 +11,7 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.minecraft.world.item.DyeColor;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -279,4 +281,14 @@ public class LoconauticsPartialModels {
     }
 
     public static void init() {}
+
+    public static final Map<GrateWrap, PartialModel> GRATE_WRAPS = new EnumMap<>(GrateWrap.class);
+
+    static {
+        for (GrateWrap wrap : GrateWrap.values()) {
+            if (wrap == GrateWrap.NONE) continue;
+            GRATE_WRAPS.put(wrap, PartialModel.of(
+                    LoconauticsConstants.id("block/block/grate/wrap/" + wrap.getSerializedName())));
+        }
+    }
 }
