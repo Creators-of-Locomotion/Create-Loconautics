@@ -30,6 +30,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -148,15 +150,20 @@ public final class ColorVariantPack implements PackResources {
         if (type != PackType.SERVER_DATA) {
             return;
         }
+        Map<String, Set<String>> tags = new LinkedHashMap<>();
         for (TagRule rule : tagRules) {
-            JsonArray values = new JsonArray();
+            Set<String> merged = tags.computeIfAbsent(rule.path(), path -> new LinkedHashSet<>());
             for (String color : otherColors(DEFAULT_PARENT)) {
-                rule.values().forEach(value -> values.add(value.replace("{color}", color)));
+                rule.values().forEach(value -> merged.add(value.replace("{color}", color)));
             }
+        }
+        tags.forEach((path, merged) -> {
+            JsonArray values = new JsonArray();
+            merged.forEach(values::add);
             JsonObject root = new JsonObject();
             root.add("values", values);
-            put(rule.path(), root.toString());
-        }
+            put(path, root.toString());
+        });
     }
 
     private static String readTemplate(String path) {
