@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.trainphysics.drive;
 
 import com.lycoris.loconautics.common.sable.SubLevelBlocks;
+import com.lycoris.loconautics.content.bearingaxle.BearingAxleBlockEntity;
 import com.lycoris.loconautics.content.bearingaxle.BearingAxleValidity;
 import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyBlockEntity;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
@@ -23,8 +24,15 @@ public final class DriveSources {
     }
 
     public static List<TrainDriveSource> valid(ServerSubLevel sub) {
-        List<TrainDriveSource> sources = new ArrayList<>(BearingAxleValidity.valid(sub));
-        sources.addAll(SubLevelBlocks.findAll(sub, BoilerBogeyBlockEntity.class));
+        List<BearingAxleBlockEntity> axles = BearingAxleValidity.valid(sub);
+        List<TrainDriveSource> sources = new ArrayList<>(axles);
+        for (BoilerBogeyBlockEntity boiler : SubLevelBlocks.findAll(sub, BoilerBogeyBlockEntity.class)) {
+            // idle entry zeroes the axle's drive
+            if (!boiler.isPlumbed() && axles.stream().anyMatch(a -> boiler.getBlockPos().equals(a.driverBogeyPos()))) {
+                continue;
+            }
+            sources.add(boiler);
+        }
         return sources;
     }
 

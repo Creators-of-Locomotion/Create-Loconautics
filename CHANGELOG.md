@@ -49,6 +49,7 @@
 - Knuckles let go of cars destroyed while theirs was unloaded.
 - Turned or mirrored schematics keep the Transmission signal sides.
 - Steel cables forget their first end once its block is gone.
+- A bearing axle drives a boiler bogey with no steam, untested.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.
