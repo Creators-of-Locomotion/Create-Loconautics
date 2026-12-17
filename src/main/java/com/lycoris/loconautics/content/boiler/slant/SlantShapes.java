@@ -8,6 +8,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class SlantShapes {
     private SlantShapes() {
@@ -20,8 +22,17 @@ public final class SlantShapes {
     public static final double FIRST_REACH = Math.sqrt(2.0) * 1.5 - 0.5 - FIRST_BASE;
     public static final double NEXT_REACH = Math.sqrt(2.0);
 
+    private static final Map<VoxelShape, VoxelShape[]> TILTED = new ConcurrentHashMap<>();
+
     public static VoxelShape tilt(VoxelShape flat, SlantSide side) {
-        return tilt(flat, side, FIRST_BASE, 1.0);
+        if (!side.isSlanted()) return flat;
+        VoxelShape[] bySide = TILTED.computeIfAbsent(flat, k -> new VoxelShape[SlantSide.values().length]);
+        VoxelShape tilted = bySide[side.ordinal()];
+        if (tilted == null) {
+            tilted = tilt(flat, side, FIRST_BASE, 1.0);
+            bySide[side.ordinal()] = tilted;
+        }
+        return tilted;
     }
 
     public static VoxelShape tilt(VoxelShape flat, SlantSide side, double base, double reach) {
