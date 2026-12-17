@@ -39,7 +39,7 @@ public class SmokestackSegmentBlock extends Block implements IWrenchable {
     private final int width;
     private final int depth;
     private final boolean flat;
-    private final Map<BlockState, VoxelShape> shapes = new ConcurrentHashMap<>();
+    private static final Map<Integer, VoxelShape> SHAPES = new ConcurrentHashMap<>();
 
     public SmokestackSegmentBlock(Properties properties, Supplier<TrimmedSmokestackBlock> stack, int width, int depth,
                                   boolean flat) {
@@ -145,7 +145,15 @@ public class SmokestackSegmentBlock extends Block implements IWrenchable {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return shapes.computeIfAbsent(state, this::buildShape);
+        int mask = 0;
+        for (Direction dir : Direction.values()) {
+            if (state.getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(dir))) {
+                mask |= 1 << dir.ordinal();
+            }
+        }
+        int key = ((width * 17 + depth) << 8) | mask << 2
+                | (state.getValue(BoilerAttach.LIFTED) ? 2 : 0) | (state.getValue(SmokestackBlock.RAISED) ? 1 : 0);
+        return SHAPES.computeIfAbsent(key, k -> buildShape(state));
     }
 
     private VoxelShape buildShape(BlockState state) {
