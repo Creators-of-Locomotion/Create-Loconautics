@@ -38,6 +38,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 public class SmokestackBlock extends Block implements IWrenchable, EntityBlock, OversizeShape {
@@ -54,6 +56,8 @@ public class SmokestackBlock extends Block implements IWrenchable, EntityBlock, 
     private static final VoxelShape COLUMN_SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 16.0, 13.0);
     private static final VoxelShape CAPPED_RAISED = CAPPED_SHAPE.move(0.0, BoilerAttach.BULGE, 0.0);
     private static final VoxelShape COLUMN_RAISED = COLUMN_SHAPE.move(0.0, BoilerAttach.BULGE, 0.0);
+
+    private static final Map<Integer, VoxelShape> SLANTED_SHAPES = new ConcurrentHashMap<>();
 
     public SmokestackBlock(Properties properties) {
         super(properties);
@@ -76,11 +80,13 @@ public class SmokestackBlock extends Block implements IWrenchable, EntityBlock, 
         SlantSide side = state.getValue(SlantSide.SLANT);
         if (side.isSlanted()) {
             boolean first = state.getValue(RAISED);
-            VoxelShape raised = column ? COLUMN_RAISED : CAPPED_RAISED;
-            return BoilerShapes.raisedIf(SlantShapes.tilt(raised, side,
-                    first ? SlantShapes.FIRST_BASE : SlantShapes.NEXT_BASE,
-                    column ? (first ? SlantShapes.FIRST_REACH : SlantShapes.NEXT_REACH) : 1.0),
-                    state.getValue(BoilerAttach.LIFTED));
+            boolean lifted = state.getValue(BoilerAttach.LIFTED);
+            int key = side.ordinal() << 3 | (column ? 4 : 0) | (first ? 2 : 0) | (lifted ? 1 : 0);
+            return SLANTED_SHAPES.computeIfAbsent(key, k -> BoilerShapes.raisedIf(
+                    SlantShapes.tilt(column ? COLUMN_RAISED : CAPPED_RAISED, side,
+                            first ? SlantShapes.FIRST_BASE : SlantShapes.NEXT_BASE,
+                            column ? (first ? SlantShapes.FIRST_REACH : SlantShapes.NEXT_REACH) : 1.0),
+                    lifted));
         }
         return BoilerShapes.raisedIf(shape, state.getValue(BoilerAttach.LIFTED));
     }
