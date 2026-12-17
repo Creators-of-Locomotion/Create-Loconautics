@@ -1,0 +1,9 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "category": "building",
+    "ingredients": [
+        {"tag": "loconautics:grates/net"},
+        {"tag": "c:dyes/red"}
+    ],
+    "result": {"id": "loconautics:red_net_grate", "count": 1}
+}

@@ -1,0 +1,5 @@
+{
+    "type": "minecraft:stonecutting",
+    "ingredient": {"item": "create:zinc_block"},
+    "result": {"id": "loconautics:industrial_lattice_grate", "count": 8}
+}
