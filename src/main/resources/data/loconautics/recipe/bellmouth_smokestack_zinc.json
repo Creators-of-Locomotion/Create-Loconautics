@@ -1,0 +1,18 @@
+{
+    "neoforge:conditions": [
+        {"type": "loconautics:experimental", "feature": "boilerworks"}
+    ],
+    "type": "minecraft:crafting_shapeless",
+    "category": "building",
+    "ingredients": [
+        {"item": "loconautics:bellmouth_smokestack"},
+        {"tag": "c:ingots/zinc"}
+    ],
+    "result": {
+        "id": "loconautics:bellmouth_smokestack",
+        "count": 1,
+        "components": {
+            "minecraft:block_state": {"trim": "zinc"}
+        }
+    }
+}

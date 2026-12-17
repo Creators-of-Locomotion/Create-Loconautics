@@ -1,0 +1,34 @@
+{
+    "type": "minecraft:block",
+    "pools": [
+        {
+            "rolls": 1,
+            "entries": [
+                {
+                    "type": "minecraft:item",
+                    "name": "loconautics:giesl_smokestack",
+                    "functions": [
+                        {
+                            "function": "minecraft:copy_state",
+                            "block": "loconautics:giesl_smokestack_segment",
+                            "properties": ["trim"],
+                            "conditions": [
+                                {
+                                    "condition": "minecraft:inverted",
+                                    "term": {
+                                        "condition": "minecraft:block_state_property",
+                                        "block": "loconautics:giesl_smokestack_segment",
+                                        "properties": {"trim": "none"}
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ],
+            "conditions": [
+                {"condition": "minecraft:survives_explosion"}
+            ]
+        }
+    ]
+}

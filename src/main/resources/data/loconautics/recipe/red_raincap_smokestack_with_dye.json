@@ -1,0 +1,12 @@
+{
+    "neoforge:conditions": [
+        {"type": "loconautics:experimental", "feature": "boilerworks"}
+    ],
+    "type": "minecraft:crafting_shapeless",
+    "category": "building",
+    "ingredients": [
+        {"item": "loconautics:raincap_smokestack"},
+        {"item": "minecraft:red_dye"}
+    ],
+    "result": {"id": "loconautics:red_raincap_smokestack", "count": 1}
+}

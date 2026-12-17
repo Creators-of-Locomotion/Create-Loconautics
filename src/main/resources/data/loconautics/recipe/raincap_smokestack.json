@@ -1,0 +1,8 @@
+{
+    "neoforge:conditions": [
+        {"type": "loconautics:experimental", "feature": "boilerworks"}
+    ],
+    "type": "minecraft:stonecutting",
+    "ingredient": {"item": "loconautics:smokestack"},
+    "result": {"id": "loconautics:raincap_smokestack", "count": 1}
+}
