@@ -58,12 +58,20 @@ public final class ColorVariantPack implements PackResources {
     private final PackType type;
     private final Map<ResourceLocation, byte[]> files = new HashMap<>();
     private final Set<String> namespaces = new HashSet<>();
+    private boolean built;
 
     private ColorVariantPack(PackLocationInfo location, PackType type) {
         this.location = location;
         this.type = type;
         loadRules();
+    }
+
+    private synchronized void ensureBuilt() {
+        if (built) {
+            return;
+        }
         build();
+        built = true;
     }
 
     public static Pack create(PackType type) {
@@ -192,7 +200,11 @@ public final class ColorVariantPack implements PackResources {
 
     @Override
     public IoSupplier<InputStream> getResource(PackType requested, ResourceLocation id) {
-        byte[] bytes = requested == type ? files.get(id) : null;
+        if (requested != type) {
+            return null;
+        }
+        ensureBuilt();
+        byte[] bytes = files.get(id);
         return bytes == null ? null : () -> new ByteArrayInputStream(bytes);
     }
 
@@ -201,6 +213,7 @@ public final class ColorVariantPack implements PackResources {
         if (requested != type) {
             return;
         }
+        ensureBuilt();
         for (Map.Entry<ResourceLocation, byte[]> file : files.entrySet()) {
             ResourceLocation key = file.getKey();
             if (key.getNamespace().equals(namespace) && key.getPath().startsWith(prefix + "/")) {
@@ -212,7 +225,11 @@ public final class ColorVariantPack implements PackResources {
 
     @Override
     public Set<String> getNamespaces(PackType requested) {
-        return requested == type ? Set.copyOf(namespaces) : Set.of();
+        if (requested != type) {
+            return Set.of();
+        }
+        ensureBuilt();
+        return Set.copyOf(namespaces);
     }
 
     @SuppressWarnings("unchecked")
