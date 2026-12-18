@@ -30,6 +30,13 @@ public enum StackTrim implements StringRepresentable {
         return name;
     }
 
+    public String look(String color) {
+        if (this == NONE) {
+            return color;
+        }
+        return color.equals("steel") ? name : color + "_" + name;
+    }
+
     @Nullable
     public static StackTrim of(ItemStack stack) {
         for (StackTrim trim : values()) {
