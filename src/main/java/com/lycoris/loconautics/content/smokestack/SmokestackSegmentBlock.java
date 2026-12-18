@@ -40,6 +40,7 @@ public class SmokestackSegmentBlock extends Block implements IWrenchable {
     private final int depth;
     private final boolean flat;
     private static final Map<Integer, VoxelShape> SHAPES = new ConcurrentHashMap<>();
+    private static final Map<TrimmedSmokestackBlock, SmokestackSegmentBlock> BY_STACK = new ConcurrentHashMap<>();
 
     public SmokestackSegmentBlock(Properties properties, Supplier<TrimmedSmokestackBlock> stack, int width, int depth,
                                   boolean flat) {
@@ -63,6 +64,10 @@ public class SmokestackSegmentBlock extends Block implements IWrenchable {
     }
 
     public static SmokestackSegmentBlock of(TrimmedSmokestackBlock block) {
+        return BY_STACK.computeIfAbsent(block, SmokestackSegmentBlock::find);
+    }
+
+    private static SmokestackSegmentBlock find(TrimmedSmokestackBlock block) {
         for (DeferredHolder<Block, SmokestackSegmentBlock> holder : SmokestackTypes.SEGMENTS.values()) {
             if (holder.get().stack.get() == block) {
                 return holder.get();
