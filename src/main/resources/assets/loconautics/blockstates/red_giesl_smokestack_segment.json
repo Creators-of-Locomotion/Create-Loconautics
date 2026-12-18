@@ -1,52 +1,5 @@
 {
-    "multipart": [
-        {
-            "when": {"trim": "none", "up": "true"},
-            "apply": {"model": "loconautics:block/smokestack/segment/red/segment_4x12/arm"}
-        },
-        {
-            "when": {"trim": "none", "down": "true"},
-            "apply": {"model": "loconautics:block/smokestack/segment/red/segment_4x12/arm", "x": 180}
-        },
-        {
-            "when": {"trim": "none"},
-            "apply": {"model": "loconautics:block/smokestack/segment/red/segment_4x12/core"}
-        },
-        {
-            "when": {"trim": "brass", "up": "true"},
-            "apply": {"model": "loconautics:block/smokestack/segment/red_brass/segment_4x12/arm"}
-        },
-        {
-            "when": {"trim": "brass", "down": "true"},
-            "apply": {"model": "loconautics:block/smokestack/segment/red_brass/segment_4x12/arm", "x": 180}
-        },
-        {
-            "when": {"trim": "brass"},
-            "apply": {"model": "loconautics:block/smokestack/segment/red_brass/segment_4x12/core"}
-        },
-        {
-            "when": {"trim": "zinc", "up": "true"},
-            "apply": {"model": "loconautics:block/smokestack/segment/red_zinc/segment_4x12/arm"}
-        },
-        {
-            "when": {"trim": "zinc", "down": "true"},
-            "apply": {"model": "loconautics:block/smokestack/segment/red_zinc/segment_4x12/arm", "x": 180}
-        },
-        {
-            "when": {"trim": "zinc"},
-            "apply": {"model": "loconautics:block/smokestack/segment/red_zinc/segment_4x12/core"}
-        },
-        {
-            "when": {"trim": "copper", "up": "true"},
-            "apply": {"model": "loconautics:block/smokestack/segment/red_copper/segment_4x12/arm"}
-        },
-        {
-            "when": {"trim": "copper", "down": "true"},
-            "apply": {"model": "loconautics:block/smokestack/segment/red_copper/segment_4x12/arm", "x": 180}
-        },
-        {
-            "when": {"trim": "copper"},
-            "apply": {"model": "loconautics:block/smokestack/segment/red_copper/segment_4x12/core"}
-        }
-    ]
+    "variants": {
+        "": {"model": "loconautics:block/smokestack/segment/red/segment_4x12/joined"}
+    }
 }
