@@ -58,7 +58,7 @@ public final class ColorVariantPack implements PackResources {
     private final PackType type;
     private final Map<ResourceLocation, byte[]> files = new HashMap<>();
     private final Set<String> namespaces = new HashSet<>();
-    private boolean built;
+    private volatile boolean built;
 
     private ColorVariantPack(PackLocationInfo location, PackType type) {
         this.location = location;
@@ -66,12 +66,19 @@ public final class ColorVariantPack implements PackResources {
         loadRules();
     }
 
-    private synchronized void ensureBuilt() {
+    private void ensureBuilt() {
         if (built) {
             return;
         }
-        build();
-        built = true;
+        synchronized (this) {
+            if (built) {
+                return;
+            }
+            files.clear();
+            namespaces.clear();
+            build();
+            built = true;
+        }
     }
 
     public static Pack create(PackType type) {
