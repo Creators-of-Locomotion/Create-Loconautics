@@ -17,6 +17,8 @@ public enum StackTrim implements StringRepresentable {
     ZINC("zinc", ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "ingots/zinc"))),
     COPPER("copper", ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "plates/copper")));
 
+    public static final String STEEL = "steel";
+
     private final String name;
     private final TagKey<Item> material;
 
@@ -34,7 +36,7 @@ public enum StackTrim implements StringRepresentable {
         if (this == NONE) {
             return color;
         }
-        return color.equals("steel") ? name : color + "_" + name;
+        return color.equals(STEEL) ? name : color + "_" + name;
     }
 
     @Nullable

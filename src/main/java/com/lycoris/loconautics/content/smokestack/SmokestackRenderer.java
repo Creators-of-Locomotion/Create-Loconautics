@@ -54,7 +54,7 @@ public class SmokestackRenderer extends SafeBlockEntityRenderer<SmokestackBlockE
     }
 
     private static String look(String path, StackTrim trim) {
-        String color = path.length() > RAINCAP.length() ? path.substring(0, path.length() - RAINCAP.length() - 1) : "steel";
+        String color = path.length() > RAINCAP.length() ? path.substring(0, path.length() - RAINCAP.length() - 1) : StackTrim.STEEL;
         return trim.look(color);
     }
 }

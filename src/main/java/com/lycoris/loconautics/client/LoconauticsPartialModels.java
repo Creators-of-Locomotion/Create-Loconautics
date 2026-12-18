@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.client;
 
+import com.lycoris.loconautics.content.smokestack.StackTrim;
 import com.lycoris.loconautics.foundation.ColorOrder;
 import com.lycoris.loconautics.content.block.grate.GrateWrap;
 import com.lycoris.loconautics.content.controls.panel.PanelGlass;
@@ -199,7 +200,7 @@ public class LoconauticsPartialModels {
     public static final Map<String, PartialModel> RAINCAP_LIDS = new LinkedHashMap<>();
 
     static {
-        List<String> looks = new ArrayList<>(List.of("steel", "brass", "zinc", "copper"));
+        List<String> looks = new ArrayList<>(List.of(StackTrim.STEEL, "brass", "zinc", "copper"));
         for (DyeColor dye : ColorOrder.ORDER) {
             String color = dye.getSerializedName();
             looks.add(color);
