@@ -24,10 +24,8 @@ import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
 import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -103,17 +101,20 @@ public class SegmentModelLoader implements IGeometryLoader<SegmentModelLoader.Ge
             for (StackTrim trim : StackTrim.values()) {
                 BakedModel[] arms = new BakedModel[ARM_TURN.length];
                 for (int i = 0; i < arms.length; i++) {
+                    if (flat && !Direction.from3DDataValue(i).getAxis().isVertical()) {
+                        continue;
+                    }
                     arms[i] = baker.bake(part(trim, "arm"), BlockModelRotation.by(ARM_TURN[i][0], ARM_TURN[i][1]),
                             spriteGetter);
                 }
-                Map<Integer, BakedModel> faces = new HashMap<>();
+                BakedModel[] faces = new BakedModel[SegmentModel.faceKeys()];
                 BakedModel middle = baker.bake(part(trim, flat ? "core" : "casing"), BlockModelRotation.X0_Y0,
                         spriteGetter);
                 if (!flat) {
                     for (Tile tile : tiles) {
-                        faces.put(SegmentModel.tileKey(tile.face(), tile.sides()),
+                        faces[SegmentModel.tileKey(tile.face(), tile.sides())] =
                                 baker.bake(part(trim, tile.part()), BlockModelRotation.by(tile.x(), tile.y()),
-                                        spriteGetter));
+                                        spriteGetter);
                     }
                 }
                 trims[trim.ordinal()] = new SegmentModel.Trimmed(arms, middle, faces);

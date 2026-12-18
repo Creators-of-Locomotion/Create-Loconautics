@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.client.smokestack;
 
+import com.lycoris.loconautics.content.smokestack.SmokestackSegmentBlock;
 import com.lycoris.loconautics.content.smokestack.StackTrim;
 import com.lycoris.loconautics.content.smokestack.TrimmedSmokestackBlock;
 import net.minecraft.client.renderer.RenderType;
@@ -22,26 +23,30 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 
 @OnlyIn(Dist.CLIENT)
 public class SegmentModel implements IDynamicBakedModel {
     private static final int SIDES = 6;
     private static final int SLOTS = SIDES + 1;
     private static final int DEFAULT_MASK = 1 << Direction.UP.ordinal() | 1 << Direction.DOWN.ordinal();
-    private static final RandomSource RANDOM = RandomSource.create(42L);
+    private static final int FACE_KEYS = SIDES * 64;
 
-    public record Trimmed(BakedModel[] arms, BakedModel middle, Map<Integer, BakedModel> faces) {
+    public record Trimmed(BakedModel[] arms, BakedModel middle, BakedModel[] faces) {
     }
 
     private final Trimmed[] trims;
     private final boolean flat;
-    private final Map<Integer, List<BakedQuad>> cache = new ConcurrentHashMap<>();
+    private final AtomicReferenceArray<List<BakedQuad>> cache =
+            new AtomicReferenceArray<>(StackTrim.values().length * 64 * SLOTS);
 
     public SegmentModel(Trimmed[] trims, boolean flat) {
         this.trims = trims;
         this.flat = flat;
+    }
+
+    static int faceKeys() {
+        return FACE_KEYS;
     }
 
     static int tileKey(Direction face, int sides) {
@@ -62,16 +67,6 @@ public class SegmentModel implements IDynamicBakedModel {
         return (mask & 1 << dir.ordinal()) != 0;
     }
 
-    private static int maskOf(BlockState state) {
-        int mask = 0;
-        for (Direction dir : Direction.values()) {
-            if (state.getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(dir))) {
-                mask |= 1 << dir.ordinal();
-            }
-        }
-        return mask;
-    }
-
     private static boolean junction(int mask) {
         for (Direction.Axis axis : Direction.Axis.values()) {
             int open = 0;
@@ -87,24 +82,24 @@ public class SegmentModel implements IDynamicBakedModel {
         return false;
     }
 
-    private List<BakedQuad> build(Trimmed trim, int mask, @Nullable Direction side) {
+    private List<BakedQuad> build(Trimmed trim, int mask, @Nullable Direction side, RandomSource rand) {
         List<BakedQuad> quads = new ArrayList<>();
         for (Direction dir : Direction.values()) {
             if (has(mask, dir) && (!flat || dir.getAxis().isVertical())) {
-                quads.addAll(trim.arms()[dir.ordinal()].getQuads(null, side, RANDOM));
+                quads.addAll(trim.arms()[dir.ordinal()].getQuads(null, side, rand));
             }
         }
         if (flat || junction(mask)) {
-            quads.addAll(trim.middle().getQuads(null, side, RANDOM));
+            quads.addAll(trim.middle().getQuads(null, side, rand));
         }
         if (!flat) {
             for (Direction face : Direction.values()) {
                 if (has(mask, face)) {
                     continue;
                 }
-                BakedModel tile = trim.faces().get(tileKey(face, mask & around(face)));
+                BakedModel tile = trim.faces()[tileKey(face, mask & around(face))];
                 if (tile != null) {
-                    quads.addAll(tile.getQuads(null, side, RANDOM));
+                    quads.addAll(tile.getQuads(null, side, rand));
                 }
             }
         }
@@ -115,26 +110,23 @@ public class SegmentModel implements IDynamicBakedModel {
     public @NotNull List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
                                              @NotNull RandomSource rand, @NotNull ModelData data,
                                              @Nullable RenderType renderType) {
+        if (renderType != null && state != null && !getRenderTypes(state, rand, data).contains(renderType)) {
+            return List.of();
+        }
         StackTrim trim = StackTrim.NONE;
         int mask = DEFAULT_MASK;
-        if (state != null && state.hasProperty(TrimmedSmokestackBlock.TRIM)) {
+        if (state != null && state.hasProperty(PipeBlock.UP)) {
             trim = state.getValue(TrimmedSmokestackBlock.TRIM);
-            mask = maskOf(state);
+            mask = SmokestackSegmentBlock.connections(state);
         }
         int slot = side == null ? SIDES : side.ordinal();
         int key = (trim.ordinal() * 64 + mask) * SLOTS + slot;
         List<BakedQuad> quads = cache.get(key);
         if (quads == null) {
-            quads = build(trims[trim.ordinal()], mask, side);
-            cache.put(key, quads);
+            quads = build(trims[trim.ordinal()], mask, side, rand);
+            cache.set(key, quads);
         }
         return quads;
-    }
-
-    @Override
-    public @NotNull List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
-                                             @NotNull RandomSource rand) {
-        return getQuads(state, side, rand, ModelData.EMPTY, null);
     }
 
     private BakedModel first() {

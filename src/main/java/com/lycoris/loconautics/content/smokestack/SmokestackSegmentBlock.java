@@ -150,15 +150,20 @@ public class SmokestackSegmentBlock extends Block implements IWrenchable {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        int mask = connections(state);
+        int key = ((width * 17 + depth) << 8) | mask << 2
+                | (state.getValue(BoilerAttach.LIFTED) ? 2 : 0) | (state.getValue(SmokestackBlock.RAISED) ? 1 : 0);
+        return SHAPES.computeIfAbsent(key, k -> buildShape(state));
+    }
+
+    public static int connections(BlockState state) {
         int mask = 0;
         for (Direction dir : Direction.values()) {
             if (state.getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(dir))) {
                 mask |= 1 << dir.ordinal();
             }
         }
-        int key = ((width * 17 + depth) << 8) | mask << 2
-                | (state.getValue(BoilerAttach.LIFTED) ? 2 : 0) | (state.getValue(SmokestackBlock.RAISED) ? 1 : 0);
-        return SHAPES.computeIfAbsent(key, k -> buildShape(state));
+        return mask;
     }
 
     private VoxelShape buildShape(BlockState state) {
