@@ -61,6 +61,7 @@ import com.lycoris.loconautics.client.BoilerStatsTooltip;
 import com.lycoris.loconautics.client.VariableStressTooltip;
 import com.lycoris.loconautics.client.connected.ConnectedModelLoader;
 import com.lycoris.loconautics.client.connected.ConnectedVariantModelLoader;
+import com.lycoris.loconautics.client.smokestack.SegmentModelLoader;
 import com.lycoris.loconautics.client.copycat.CopycatBedLoader;
 import com.lycoris.loconautics.client.copycat.CopycatBoxesLoader;
 import com.lycoris.loconautics.client.gui.CreateConfigRedirect;
@@ -315,6 +316,8 @@ public final class LoconauticsClient {
                 new ConnectedModelLoader());
         event.register(LoconauticsConstants.id("connected_variants"),
                 new ConnectedVariantModelLoader());
+        event.register(LoconauticsConstants.id("smokestack_segment"),
+                new SegmentModelLoader());
         event.register(LoconauticsConstants.id("copycat_bed"),
                 new CopycatBedLoader());
         event.register(LoconauticsConstants.id("copycat_boxes"),
