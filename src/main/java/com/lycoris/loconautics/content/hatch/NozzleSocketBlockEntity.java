@@ -15,26 +15,31 @@ import net.createmod.catnip.animation.LerpedFloat.Chaser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Quaterniond;
 
 import java.util.List;
 
 public class NozzleSocketBlockEntity extends SmartBlockEntity implements IDockable, BoilerWaterSource {
-
     private static final int CLOSE_AFTER_UNDOCK_TICKS = 10;
 
     private long closeAt = -1;
 
     private boolean docked;
 
-    @org.jetbrains.annotations.Nullable private HoseNozzleBlockEntity dockedNozzle;
+    private boolean open;
+
+    private boolean powered;
+
+    private boolean lidSynced;
+
+    @Nullable private HoseNozzleBlockEntity dockedNozzle;
 
     private final FluidTank tank;
 
@@ -44,7 +49,6 @@ public class NozzleSocketBlockEntity extends SmartBlockEntity implements IDockab
 
     public NozzleSocketBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
-        lid.startWithValue(state.getValue(NozzleSocketBlock.OPEN) ? 1 : 0);
         this.tank = new FluidTank(LoconauticsConfig.INJECTOR_TANK_CAPACITY.get(),
                 stack -> stack.getFluid() == Fluids.WATER) {
             @Override
@@ -63,7 +67,18 @@ public class NozzleSocketBlockEntity extends SmartBlockEntity implements IDockab
     }
 
     public boolean isOpen() {
-        return getBlockState().getValue(NozzleSocketBlock.OPEN);
+        return open;
+    }
+
+    public boolean isPowered() {
+        return powered;
+    }
+
+    public void setOpen(boolean open) {
+        if (this.open != open) {
+            this.open = open;
+            notifyUpdate();
+        }
     }
 
     public boolean isDocked() {
@@ -80,9 +95,9 @@ public class NozzleSocketBlockEntity extends SmartBlockEntity implements IDockab
         }
         DockPolling.maybeUndock(docked, dockedNozzle, n -> !n.isRemoved() && n.isDocked(), this::onUndocked);
         boolean powered = level.hasNeighborSignal(worldPosition);
-        if (powered != getBlockState().getValue(NozzleSocketBlock.POWERED)) {
-            level.setBlock(worldPosition, getBlockState().setValue(NozzleSocketBlock.POWERED, powered),
-                    Block.UPDATE_CLIENTS);
+        if (powered != this.powered) {
+            this.powered = powered;
+            notifyUpdate();
         }
         if (powered) {
             shutOnSignal(level.getGameTime());
@@ -90,7 +105,7 @@ public class NozzleSocketBlockEntity extends SmartBlockEntity implements IDockab
         if (closeAt >= 0 && level.getGameTime() >= closeAt) {
             closeAt = -1;
             if (isOpen()) {
-                NozzleSocketBlock.setOpen(level, worldPosition, getBlockState(), false, null);
+                NozzleSocketBlock.setOpen(level, this, false, null);
             }
         }
         SubLevel hatchSub = Sable.HELPER.getContaining(this);
@@ -105,7 +120,6 @@ public class NozzleSocketBlockEntity extends SmartBlockEntity implements IDockab
                     onDocked();
                 });
     }
-
 
     private void shutOnSignal(long now) {
         if (closeAt >= 0) {
@@ -164,7 +178,7 @@ public class NozzleSocketBlockEntity extends SmartBlockEntity implements IDockab
     }
 
     @Override
-    @org.jetbrains.annotations.Nullable
+    @Nullable
     public IFluidHandler getDockedFluidHandler() {
         return socket.getDockedFluidHandler();
     }
@@ -193,6 +207,8 @@ public class NozzleSocketBlockEntity extends SmartBlockEntity implements IDockab
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
         tag.putBoolean("Docked", docked);
+        tag.putBoolean("Open", open);
+        tag.putBoolean("Powered", powered);
         tag.put("Tank", tank.writeToNBT(registries, new CompoundTag()));
     }
 
@@ -200,6 +216,12 @@ public class NozzleSocketBlockEntity extends SmartBlockEntity implements IDockab
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
         docked = tag.getBoolean("Docked");
+        open = tag.getBoolean("Open");
+        powered = tag.getBoolean("Powered");
+        if (!lidSynced) {
+            lid.startWithValue(open ? 1 : 0);
+            lidSynced = true;
+        }
         tank.readFromNBT(registries, tag.getCompound("Tank"));
     }
 }

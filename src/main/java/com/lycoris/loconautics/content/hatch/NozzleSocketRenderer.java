@@ -15,15 +15,13 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 
 public class NozzleSocketRenderer extends SafeBlockEntityRenderer<NozzleSocketBlockEntity> {
-
     private static final float OPEN_DEGREES = 105.0f;
 
     public NozzleSocketRenderer(BlockEntityRendererProvider.Context context) {
     }
 
     private static PartialModel baseModel(NozzleSocketBlockEntity be, String color) {
-        boolean powered = be.getBlockState().getValue(NozzleSocketBlock.POWERED);
-        return (powered ? LoconauticsPartialModels.SOCKET_BASES_POWERED : LoconauticsPartialModels.SOCKET_BASES)
+        return (be.isPowered() ? LoconauticsPartialModels.SOCKET_BASES_POWERED : LoconauticsPartialModels.SOCKET_BASES)
                 .get(color);
     }
 

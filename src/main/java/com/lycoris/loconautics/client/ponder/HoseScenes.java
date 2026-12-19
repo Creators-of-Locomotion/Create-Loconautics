@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.client.ponder;
 
+import com.lycoris.loconautics.content.hatch.NozzleSocketBlockEntity;
 import com.lycoris.loconautics.content.hose.winch.HoseWinchBlock;
 import com.lycoris.loconautics.content.hose.winch.HoseWinchBlockEntity;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
@@ -7,6 +8,8 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
+import java.util.ArrayList;
+import java.util.List;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.element.ElementLink;
@@ -27,7 +30,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 public class HoseScenes {
-
     private static final BlockPos STAND_MOUNT = new BlockPos(2, 1, 2);
     private static final BlockPos STAND = new BlockPos(2, 2, 2);
     private static final BlockPos STAND_REEL_NEAR = new BlockPos(3, 2, 2);
@@ -368,7 +370,7 @@ public class HoseScenes {
         hosed(scene, WINCH);
         scene.world().showSection(util.select().position(WINCH), Direction.DOWN);
         scene.idle(5);
-        scene.world().modifyBlock(SOCKET, state -> state.setValue(BlockStateProperties.OPEN, true), false);
+        scene.world().modifyBlockEntity(SOCKET, NozzleSocketBlockEntity.class, be -> be.setOpen(true));
         scene.world().showSection(util.select().fromTo(TOWER_TANK, SOCKET), Direction.DOWN);
         scene.idle(8);
         ElementLink<WorldSectionElement> nozzle =
@@ -805,7 +807,7 @@ public class HoseScenes {
         scene.overlay().showControls(util.vector().topOf(SOCKET_ALONE), Pointing.DOWN, 30)
                 .rightClick();
         scene.idle(10);
-        scene.world().modifyBlock(SOCKET_ALONE, state -> state.setValue(BlockStateProperties.OPEN, true), false);
+        scene.world().modifyBlockEntity(SOCKET_ALONE, NozzleSocketBlockEntity.class, be -> be.setOpen(true));
         scene.overlay().showText(50)
                 .text("Right click the lid to open it")
                 .attachKeyFrame()
@@ -870,7 +872,7 @@ public class HoseScenes {
         scene.idle(10);
         scene.world().showSection(util.select().position(BOILER_SOCKET), Direction.DOWN);
         scene.idle(10);
-        scene.world().modifyBlock(BOILER_SOCKET, state -> state.setValue(BlockStateProperties.OPEN, true), false);
+        scene.world().modifyBlockEntity(BOILER_SOCKET, NozzleSocketBlockEntity.class, be -> be.setOpen(true));
         scene.overlay().showText(60)
                 .text("A Nozzle Socket touching a Boiler Body is a water inlet")
                 .attachKeyFrame()
@@ -1001,10 +1003,10 @@ public class HoseScenes {
     }
 
     // the hose between two connectors has no winch to draw it, so the far connector draws these points
-    private static java.util.List<Vec3> sagging(Vec3 from, Vec3 to) {
+    private static List<Vec3> sagging(Vec3 from, Vec3 to) {
         Vec3 span = to.subtract(from);
         int segments = Math.max(2, (int) Math.ceil(span.length()));
-        java.util.List<Vec3> points = new java.util.ArrayList<>();
+        List<Vec3> points = new ArrayList<>();
         for (int i = 0; i <= segments; i++) {
             double t = (double) i / segments;
             double sag = -0.4 * Math.sin(Math.PI * t) * Math.min(1.0, span.length() / 3.0);
