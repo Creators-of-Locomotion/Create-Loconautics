@@ -1,6 +1,5 @@
 package com.lycoris.loconautics.content.boiler.safetyvalve;
 
-import com.lycoris.loconautics.content.boiler.BoilerShapes;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.boiler.BoilerAttach;
 import com.lycoris.loconautics.content.boiler.slant.SlantShapes;
@@ -28,7 +27,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class SmartSafetyValveBlock extends SafetyValveBlock implements OversizeShape {
-
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
     public static final BooleanProperty RAISED = BooleanProperty.create("raised");
@@ -47,6 +45,7 @@ public class SmartSafetyValveBlock extends SafetyValveBlock implements OversizeS
     private static final VoxelShape[] SHAPES_RAISED = new VoxelShape[6];
     private static final VoxelShape[] CAPS = new VoxelShape[6];
     private static final VoxelShape[] CAPS_RAISED = new VoxelShape[6];
+    private static final VoxelShape[][][][] TILTED;
 
     static {
         for (Direction dir : Direction.values()) {
@@ -55,6 +54,7 @@ public class SmartSafetyValveBlock extends SafetyValveBlock implements OversizeS
             CAPS[dir.get3DDataValue()] = buildCap(dir, 0.0);
             CAPS_RAISED[dir.get3DDataValue()] = buildCap(dir, BARREL_BULGE);
         }
+        TILTED = SlantShapes.table(SHAPES, SHAPES_RAISED);
     }
 
     public SmartSafetyValveBlock(Properties properties) {
@@ -126,9 +126,8 @@ public class SmartSafetyValveBlock extends SafetyValveBlock implements OversizeS
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        int face = state.getValue(FACING).get3DDataValue();
-        return SlantShapes.tilt(BoilerShapes.raisedIf(state.getValue(RAISED) ? SHAPES_RAISED[face] : SHAPES[face],
-                state.getValue(BoilerAttach.LIFTED)), state.getValue(SlantSide.SLANT));
+        return SlantShapes.pick(TILTED, state.getValue(FACING), state.getValue(RAISED),
+                state.getValue(BoilerAttach.LIFTED), state.getValue(SlantSide.SLANT));
     }
 
     @Override

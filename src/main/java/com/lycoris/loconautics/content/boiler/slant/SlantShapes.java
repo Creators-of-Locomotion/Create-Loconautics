@@ -1,6 +1,8 @@
 package com.lycoris.loconautics.content.boiler.slant;
 
+import com.lycoris.loconautics.content.boiler.BoilerShapes;
 import com.lycoris.loconautics.foundation.math.TiltedShape;
+import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -8,8 +10,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 public final class SlantShapes {
     private SlantShapes() {
@@ -22,17 +22,24 @@ public final class SlantShapes {
     public static final double FIRST_REACH = Math.sqrt(2.0) * 1.5 - 0.5 - FIRST_BASE;
     public static final double NEXT_REACH = Math.sqrt(2.0);
 
-    private static final Map<VoxelShape, VoxelShape[]> TILTED = new ConcurrentHashMap<>();
-
-    public static VoxelShape tilt(VoxelShape flat, SlantSide side) {
-        if (!side.isSlanted()) return flat;
-        VoxelShape[] bySide = TILTED.computeIfAbsent(flat, k -> new VoxelShape[SlantSide.values().length]);
-        VoxelShape tilted = bySide[side.ordinal()];
-        if (tilted == null) {
-            tilted = tilt(flat, side, FIRST_BASE, 1.0);
-            bySide[side.ordinal()] = tilted;
+    public static VoxelShape[][][][] table(VoxelShape[] plain, VoxelShape[] raised) {
+        VoxelShape[][][][] out = new VoxelShape[plain.length][2][2][SlantSide.values().length];
+        for (int face = 0; face < plain.length; face++) {
+            for (int up = 0; up < 2; up++) {
+                for (int lift = 0; lift < 2; lift++) {
+                    VoxelShape flat = BoilerShapes.raisedIf(up == 1 ? raised[face] : plain[face], lift == 1);
+                    for (SlantSide side : SlantSide.values()) {
+                        out[face][up][lift][side.ordinal()] = tilt(flat, side, FIRST_BASE, 1.0);
+                    }
+                }
+            }
         }
-        return tilted;
+        return out;
+    }
+
+    public static VoxelShape pick(VoxelShape[][][][] table, Direction facing, boolean raised, boolean lifted,
+                                  SlantSide side) {
+        return table[facing.get3DDataValue()][raised ? 1 : 0][lifted ? 1 : 0][side.ordinal()];
     }
 
     public static VoxelShape tilt(VoxelShape flat, SlantSide side, double base, double reach) {

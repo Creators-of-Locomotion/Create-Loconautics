@@ -2,7 +2,6 @@ package com.lycoris.loconautics.content.hatch;
 
 import net.minecraft.world.level.block.RenderShape;
 import com.lycoris.loconautics.common.DyedBlock;
-import com.lycoris.loconautics.content.boiler.BoilerShapes;
 import com.lycoris.loconautics.content.boiler.BoilerAttach;
 import com.lycoris.loconautics.content.boiler.slant.SlantShapes;
 import com.lycoris.loconautics.content.boiler.slant.SlantSide;
@@ -51,7 +50,6 @@ import org.jetbrains.annotations.Nullable;
 
 public class NozzleSocketBlock extends Block implements IBE<NozzleSocketBlockEntity>, DyedBlock, IWrenchable, SimpleWaterloggedBlock,
         OversizeShape {
-
     public static final EnumProperty<Direction> FACING =
             EnumProperty.create("facing", Direction.class, d -> true);
 
@@ -69,6 +67,7 @@ public class NozzleSocketBlock extends Block implements IBE<NozzleSocketBlockEnt
 
     private static final VoxelShape[] SHAPES = new VoxelShape[6];
     private static final VoxelShape[] SHAPES_RAISED = new VoxelShape[6];
+    private static final VoxelShape[][][][] TILTED;
 
     static {
         SHAPES[Direction.DOWN.get3DDataValue()] = Shapes.box(0.125, 0.0, 0.125, 0.875, 0.25, 0.875);
@@ -83,6 +82,7 @@ public class NozzleSocketBlock extends Block implements IBE<NozzleSocketBlockEnt
                     .move(dome.getStepX() * BARREL_BULGE, dome.getStepY() * BARREL_BULGE,
                             dome.getStepZ() * BARREL_BULGE);
         }
+        TILTED = SlantShapes.table(SHAPES, SHAPES_RAISED);
     }
 
     private final String colorName;
@@ -259,9 +259,8 @@ public class NozzleSocketBlock extends Block implements IBE<NozzleSocketBlockEnt
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        int face = state.getValue(FACING).get3DDataValue();
-        return SlantShapes.tilt(BoilerShapes.raisedIf(state.getValue(RAISED) ? SHAPES_RAISED[face] : SHAPES[face],
-                state.getValue(BoilerAttach.LIFTED)), state.getValue(SlantSide.SLANT));
+        return SlantShapes.pick(TILTED, state.getValue(FACING), state.getValue(RAISED),
+                state.getValue(BoilerAttach.LIFTED), state.getValue(SlantSide.SLANT));
     }
 
     @Override
