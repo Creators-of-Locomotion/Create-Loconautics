@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.trainphysics.teleport;
 
+import com.lycoris.loconautics.common.strand.StrandPackets;
 import com.lycoris.loconautics.content.hose.HoseStrand;
 import com.lycoris.loconautics.content.hose.HoseStrandManager;
 import com.lycoris.loconautics.content.hose.rope.HoseRopeManager;
@@ -113,7 +114,17 @@ public final class TeleportStrands {
         captureRopes(level, moving, carry);
         captureCables(level, moving, carry);
         captureScrews(level, moving, carry);
-        captureHoses(level, moving, carry);
+        captureHoses(level, moving, carry, false);
+        return carry;
+    }
+
+    // for bodies another mod moves through its portals: it carries simulated's ropes itself, and a hose whose nozzle
+    // stays in the world is on the other side of the portal from its winch, so it is cut as a cable would be
+    public static Carry captureForExternalMove(ServerLevel level, Set<UUID> moving) {
+        Carry carry = new Carry();
+        captureCables(level, moving, carry);
+        captureScrews(level, moving, carry);
+        captureHoses(level, moving, carry, true);
         return carry;
     }
 
@@ -198,7 +209,7 @@ public final class TeleportStrands {
             }
             if (aMoves && bMoves) {
                 ropes.remove(system, strand.id);
-                PacketDistributor.sendToPlayersInDimension(level,
+                StrandPackets.sendRemoval(level,
                         StrandPointsPacket.removal(strand.type.kind(), strand.id));
                 carry.cables.add(strand);
             } else {
@@ -222,7 +233,7 @@ public final class TeleportStrands {
                 continue;
             }
             ropes.remove(system, strand.id);
-            PacketDistributor.sendToPlayersInDimension(level,
+            StrandPackets.sendRemoval(level,
                     StrandPointsPacket.removal(StrandKind.SCREW_LINK, strand.id));
             if (strand.isCoupled() && aMoves != bMoves) {
                 strand.subB = null;
@@ -238,7 +249,7 @@ public final class TeleportStrands {
         }
     }
 
-    private static void captureHoses(ServerLevel level, Set<UUID> moving, Carry carry) {
+    private static void captureHoses(ServerLevel level, Set<UUID> moving, Carry carry, boolean cutWorldNozzles) {
         HoseStrandManager strands = HoseStrandManager.get(level);
         HoseRopeManager ropes = HoseRopeManager.get(level);
         SubLevelPhysicsSystem system = SubLevelPhysicsSystem.get(level);
@@ -254,7 +265,7 @@ public final class TeleportStrands {
             if (!winchMoves && !nozzleMoves) {
                 continue;
             }
-            if (!winchMoves || strand.nozzleLocalPos != null && !nozzleMoves) {
+            if (!winchMoves || (strand.nozzleLocalPos != null || cutWorldNozzles) && !nozzleMoves) {
                 if (StrandEndpoints.blockEntity(level, container, winchId, strand.winchPos) instanceof HoseWinchBlockEntity winch) {
                     winch.onWinchBroken();
                 }
@@ -262,7 +273,7 @@ public final class TeleportStrands {
                 continue;
             }
             ropes.remove(system, strand.id);
-            PacketDistributor.sendToPlayersInDimension(level, StrandPointsPacket.removal(StrandKind.HOSE_LINK, strand.id));
+            StrandPackets.sendRemoval(level, StrandPointsPacket.removal(StrandKind.HOSE_LINK, strand.id));
             carry.hoses.add(new HoseJoint(strand, winchId));
         }
     }
@@ -295,6 +306,8 @@ public final class TeleportStrands {
             strand.nozzleLocalPos = shifted(shifts, strand.nozzleSubLevelId, strand.nozzleLocalPos);
         }
         strand.points = null;
+        // the saved dimension follows the winch, as the assembly remap does
+        strand.dimension = level.dimension();
         strands.touch();
         LoconauticsConstants.LOGGER.info("[strandcross] hose {} rebuilt in {} nozzle={}", strand.id,
                 level.dimension().location(), strand.nozzleLocalPos != null);
@@ -406,6 +419,8 @@ public final class TeleportStrands {
         strand.restLength = length;
         strand.points = null;
         strand.extensionGoal = 1.0;
+        // players are sent the cable by its dimension (StrandResync), as the assembly remap keeps it
+        strand.dimension = level.dimension();
         strands.touch();
     }
 
