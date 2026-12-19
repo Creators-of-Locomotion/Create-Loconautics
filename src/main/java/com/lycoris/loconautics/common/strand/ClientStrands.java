@@ -37,6 +37,7 @@ public final class ClientStrands {
 
         private final List<Point> points = new ArrayList<>();
         private boolean stopped;
+        private double newestTick = Double.NEGATIVE_INFINITY;
         @Nullable private StrandEnd start;
         @Nullable private StrandEnd end;
 
@@ -58,7 +59,13 @@ public final class ClientStrands {
             return points.size();
         }
 
+        // an older tick means time went back, a flashback seek or a resync. the old snapshots stay in front
+        // of the new ones and pin the points there, so the strand starts over at the new points
         private void accept(double tick, List<Vector3d> incoming) {
+            if (tick < newestTick) {
+                points.clear();
+            }
+            newestTick = tick;
             while (points.size() < incoming.size()) {
                 points.add(0, new Point(incoming.get(incoming.size() - points.size() - 1)));
             }

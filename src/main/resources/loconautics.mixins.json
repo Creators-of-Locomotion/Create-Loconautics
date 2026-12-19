@@ -132,6 +132,7 @@
     "client.rope.RopeConnectorKnotMixin",
     "client.portal.PortalCutBlockEntityRenderMixin",
     "client.rope.RopeWinchCoilMixin",
+    "client.rope.RopeStrandSeekMixin",
     "client.bogey.BogeyYawVisualMixin",
     "client.bogey.BogeyShaftVisualMixin",
     "client.bogey.BogeyShaftRenderMixin",
