@@ -65,19 +65,21 @@ public class FireboxBlock extends BaseEntityBlock
     public static final BooleanProperty EXTENSION = BooleanProperty.create("extension");
 
     // sticky, so a cut seam between two fireboxes survives block updates
-    public static final BooleanProperty SEVERED_NORTH = BooleanProperty.create("severed_north");
-    public static final BooleanProperty SEVERED_SOUTH = BooleanProperty.create("severed_south");
-    public static final BooleanProperty SEVERED_EAST = BooleanProperty.create("severed_east");
-    public static final BooleanProperty SEVERED_WEST = BooleanProperty.create("severed_west");
+    public static final BooleanProperty SEVERED_FRONT = BooleanProperty.create("severed_front");
+    public static final BooleanProperty SEVERED_BACK = BooleanProperty.create("severed_back");
 
-    public static BooleanProperty severedFor(Direction side) {
-        return switch (side) {
-            case NORTH -> SEVERED_NORTH;
-            case SOUTH -> SEVERED_SOUTH;
-            case EAST -> SEVERED_EAST;
-            case WEST -> SEVERED_WEST;
-            default -> throw new IllegalArgumentException("a firebox seam is never " + side);
-        };
+    @Nullable
+    public static BooleanProperty severedFor(BlockState state, Direction side) {
+        Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+        if (side == facing) {
+            return SEVERED_FRONT;
+        }
+        return side == facing.getOpposite() ? SEVERED_BACK : null;
+    }
+
+    public static boolean isSevered(BlockState state, Direction side) {
+        BooleanProperty property = severedFor(state, side);
+        return property != null && state.getValue(property);
     }
 
     public FireboxBlock(BlockBehaviour.Properties properties) {
@@ -86,8 +88,7 @@ public class FireboxBlock extends BaseEntityBlock
                 .setValue(BlockStateProperties.LIT, false)
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
                 .setValue(EXTENSION, false)
-                .setValue(SEVERED_NORTH, false).setValue(SEVERED_SOUTH, false)
-                .setValue(SEVERED_EAST, false).setValue(SEVERED_WEST, false)
+                .setValue(SEVERED_FRONT, false).setValue(SEVERED_BACK, false)
                 .setValue(BoilerAttach.RAISED, false));
     }
 
@@ -99,7 +100,7 @@ public class FireboxBlock extends BaseEntityBlock
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(BlockStateProperties.LIT, BlockStateProperties.HORIZONTAL_FACING, EXTENSION, BoilerAttach.RAISED,
-                SEVERED_NORTH, SEVERED_SOUTH, SEVERED_EAST, SEVERED_WEST);
+                SEVERED_FRONT, SEVERED_BACK);
     }
 
     @Override
@@ -112,20 +113,15 @@ public class FireboxBlock extends BaseEntityBlock
 
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
-        BlockState turned = state.setValue(BlockStateProperties.HORIZONTAL_FACING,
+        return state.setValue(BlockStateProperties.HORIZONTAL_FACING,
                 rotation.rotate(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            turned = turned.setValue(severedFor(rotation.rotate(side)), state.getValue(severedFor(side)));
-        }
-        return turned;
     }
 
     @Override
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
                                      LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        if (direction.getAxis().isHorizontal() && state.getValue(severedFor(direction))
-                && !neighborState.is(BoilerTags.BOILER_FIREBOX)) {
-            return state.setValue(severedFor(direction), false);
+        if (isSevered(state, direction) && !neighborState.is(BoilerTags.BOILER_FIREBOX)) {
+            return state.setValue(severedFor(state, direction), false);
         }
         return state;
     }
@@ -136,8 +132,8 @@ public class FireboxBlock extends BaseEntityBlock
         if (side == null || !side.getAxis().isHorizontal()) return true;
         BlockState here = level.getBlockState(from);
         BlockState there = level.getBlockState(to);
-        boolean cutHere = here.getBlock() instanceof FireboxBlock && here.getValue(severedFor(side));
-        boolean cutThere = there.getBlock() instanceof FireboxBlock && there.getValue(severedFor(side.getOpposite()));
+        boolean cutHere = here.getBlock() instanceof FireboxBlock && isSevered(here, side);
+        boolean cutThere = there.getBlock() instanceof FireboxBlock && isSevered(there, side.getOpposite());
         return !cutHere && !cutThere;
     }
 

@@ -9,6 +9,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -51,7 +52,7 @@ public final class FireboxSeams {
         if (other.getBlock() instanceof BoilerBarrelBlock) {
             return BoilerBarrelBlock.joinsToward(other, end.getOpposite());
         }
-        return !state.getValue(FireboxBlock.severedFor(end));
+        return !FireboxBlock.isSevered(state, end);
     }
 
     public static Direction aimedEnd(BlockState state, BlockPos pos, Vec3 click) {
@@ -73,9 +74,11 @@ public final class FireboxSeams {
             return;
         }
         BlockState here = level.getBlockState(pos);
-        boolean sever = !here.getValue(FireboxBlock.severedFor(end));
-        level.setBlock(pos, here.setValue(FireboxBlock.severedFor(end), sever), Block.UPDATE_CLIENTS);
-        level.setBlock(otherPos, other.setValue(FireboxBlock.severedFor(end.getOpposite()), sever),
-                Block.UPDATE_CLIENTS);
+        boolean sever = !FireboxBlock.isSevered(here, end);
+        level.setBlock(pos, here.setValue(FireboxBlock.severedFor(here, end), sever), Block.UPDATE_CLIENTS);
+        BooleanProperty theirs = FireboxBlock.severedFor(other, end.getOpposite());
+        if (theirs != null) {
+            level.setBlock(otherPos, other.setValue(theirs, sever), Block.UPDATE_CLIENTS);
+        }
     }
 }
