@@ -49,22 +49,37 @@ public final class ScrollPickerHandler {
         if (ScrollMenuHandler.isOpen()) return false;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return false;
-        if (mc.player.getMainHandItem().getItem() instanceof ConductorsHatItem hat) {
-            return openColors(hat.getColor(), color -> ConductorsHats.HATS.get(color).get());
+        InteractionHand hand = pickHand(mc);
+        ItemStack held = mc.player.getItemInHand(hand);
+        if (held.getItem() instanceof ConductorsHatItem hat) {
+            return openColors(hand, hat.getColor(), color -> ConductorsHats.HATS.get(color).get());
         }
-        if (mc.player.getMainHandItem().getItem() instanceof ConductorsGogglesItem goggles) {
-            return openColors(goggles.getColor(), color -> ConductorsGoggles.GOGGLES.get(color).get());
+        if (held.getItem() instanceof ConductorsGogglesItem goggles) {
+            return openColors(hand, goggles.getColor(), color -> ConductorsGoggles.GOGGLES.get(color).get());
         }
-        if (mc.player.getMainHandItem().getItem() instanceof BogeyPieceItem piece) {
-            return openPieceColors(piece);
+        if (held.getItem() instanceof BogeyPieceItem piece) {
+            return openPieceColors(hand, piece);
         }
-        BlockVariantRegistry.Location loc = BlockVariantRegistry.locate(mc.player.getMainHandItem());
+        BlockVariantRegistry.Location loc = BlockVariantRegistry.locate(held);
         if (loc == null) return false;
         List<BlockVariantRegistry.VariantType> types = BlockVariantRegistry.family(loc.family());
         List<Block> blocks = new ArrayList<>();
         int selected = choices(loc, types, blocks);
         if (blocks.size() < 2) return false;
-        return openBlocks(blocks, selected, types);
+        return openBlocks(hand, blocks, selected, types);
+    }
+
+    private static InteractionHand pickHand(Minecraft mc) {
+        if (!pickable(mc.player.getMainHandItem()) && pickable(mc.player.getOffhandItem())) {
+            return InteractionHand.OFF_HAND;
+        }
+        return InteractionHand.MAIN_HAND;
+    }
+
+    private static boolean pickable(ItemStack stack) {
+        Item item = stack.getItem();
+        return item instanceof ConductorsHatItem || item instanceof ConductorsGogglesItem
+                || item instanceof BogeyPieceItem || BlockVariantRegistry.locate(stack) != null;
     }
 
     public static Component pickerHint(ItemStack stack) {
@@ -106,7 +121,7 @@ public final class ScrollPickerHandler {
         return loc.type();
     }
 
-    private static boolean openBlocks(List<Block> blocks, int selected,
+    private static boolean openBlocks(InteractionHand hand, List<Block> blocks, int selected,
                                       List<BlockVariantRegistry.VariantType> types) {
         List<ScrollMenu.Entry> entries = new ArrayList<>();
         for (int i = 0; i < blocks.size(); i++) {
@@ -119,7 +134,7 @@ public final class ScrollPickerHandler {
             Block chosen = blocks.get(idx);
             if (chosen != null) {
                 CatnipServices.NETWORK.sendToServer(new BlockVariantApplyPacket(
-                        InteractionHand.MAIN_HAND, BuiltInRegistries.BLOCK.getKey(chosen), 0));
+                        hand, BuiltInRegistries.BLOCK.getKey(chosen), 0));
             }
         }, false, OPEN_KEY.getKey().getValue());
         return ScrollMenuHandler.open(menu);
@@ -130,27 +145,28 @@ public final class ScrollPickerHandler {
         if (mc.screen != null || mc.player == null) return false;
         long win = mc.getWindow().getWindow();
         if (!InputConstants.isKeyDown(win, OPEN_KEY.getKey().getValue())) return false;
-        ItemStack held = mc.player.getMainHandItem();
+        InteractionHand hand = pickHand(mc);
+        ItemStack held = mc.player.getItemInHand(hand);
         BlockVariantRegistry.Location loc = BlockVariantRegistry.locate(held);
         if (loc == null || !BlockVariantRegistry.hasColorChoice(loc.family())) return false;
         ScrollMenuHandler.forceClose();
-        mc.setScreen(new BlockVariantPickerScreen(held, InteractionHand.MAIN_HAND, loc));
+        mc.setScreen(new BlockVariantPickerScreen(held, hand, loc));
         return true;
     }
 
-    private static boolean openColors(DyeColor current, Function<DyeColor, Item> itemFor) {
+    private static boolean openColors(InteractionHand hand, DyeColor current, Function<DyeColor, Item> itemFor) {
         List<ScrollMenu.Entry> entries = new ArrayList<>();
         for (DyeColor color : ColorOrder.ORDER) {
             Item item = itemFor.apply(color);
             entries.add(new ScrollMenu.Entry(new ItemStack(item), item.getDescription()));
         }
         ScrollMenu menu = new ScrollMenu(entries, ColorOrder.indexOf(current), idx ->
-                CatnipServices.NETWORK.sendToServer(new HatColorApplyPacket(InteractionHand.MAIN_HAND, ColorOrder.at(idx).getId())),
+                CatnipServices.NETWORK.sendToServer(new HatColorApplyPacket(hand, ColorOrder.at(idx).getId())),
                 false, OPEN_KEY.getKey().getValue());
         return ScrollMenuHandler.open(menu);
     }
 
-    private static boolean openPieceColors(BogeyPieceItem current) {
+    private static boolean openPieceColors(InteractionHand hand, BogeyPieceItem current) {
         List<ScrollMenu.Entry> entries = new ArrayList<>();
         for (String color : BogeyPieces.COLORS) {
             Item item = BogeyPieces.item(current.piece(), color);
@@ -158,7 +174,7 @@ public final class ScrollPickerHandler {
         }
         ScrollMenu menu = new ScrollMenu(entries, BogeyPieces.COLORS.indexOf(current.color()), idx ->
                 CatnipServices.NETWORK.sendToServer(new BogeyPieceColorApplyPacket(
-                        InteractionHand.MAIN_HAND, BogeyPieces.COLORS.get(idx))),
+                        hand, BogeyPieces.COLORS.get(idx))),
                 false, OPEN_KEY.getKey().getValue());
         return ScrollMenuHandler.open(menu);
     }
