@@ -1,96 +1,58 @@
 {
-  "variants": {
-    "connected_neg=false,connected_pos=false,facing=north": {
-      "model": "loconautics:block/boiler/barrel/red/framed/single"
-    },
-    "connected_neg=false,connected_pos=true,facing=north": {
-      "model": "loconautics:block/boiler/barrel/red/framed/back"
-    },
-    "connected_neg=true,connected_pos=false,facing=north": {
-      "model": "loconautics:block/boiler/barrel/red/framed/front"
-    },
-    "connected_neg=true,connected_pos=true,facing=north": {
-      "model": "loconautics:block/boiler/barrel/red/framed/middle"
-    },
-    "connected_neg=false,connected_pos=false,facing=east": {
-      "model": "loconautics:block/boiler/barrel/red/framed/single",
-      "y": 90
-    },
-    "connected_neg=false,connected_pos=true,facing=east": {
-      "model": "loconautics:block/boiler/barrel/red/framed/front",
-      "y": 90
-    },
-    "connected_neg=true,connected_pos=false,facing=east": {
-      "model": "loconautics:block/boiler/barrel/red/framed/back",
-      "y": 90
-    },
-    "connected_neg=true,connected_pos=true,facing=east": {
-      "model": "loconautics:block/boiler/barrel/red/framed/middle",
-      "y": 90
-    },
-    "connected_neg=false,connected_pos=false,facing=south": {
-      "model": "loconautics:block/boiler/barrel/red/framed/single",
-      "y": 180
-    },
-    "connected_neg=false,connected_pos=true,facing=south": {
-      "model": "loconautics:block/boiler/barrel/red/framed/front",
-      "y": 180
-    },
-    "connected_neg=true,connected_pos=false,facing=south": {
-      "model": "loconautics:block/boiler/barrel/red/framed/back",
-      "y": 180
-    },
-    "connected_neg=true,connected_pos=true,facing=south": {
-      "model": "loconautics:block/boiler/barrel/red/framed/middle",
-      "y": 180
-    },
-    "connected_neg=false,connected_pos=false,facing=west": {
-      "model": "loconautics:block/boiler/barrel/red/framed/single",
-      "y": 270
-    },
-    "connected_neg=false,connected_pos=true,facing=west": {
-      "model": "loconautics:block/boiler/barrel/red/framed/back",
-      "y": 270
-    },
-    "connected_neg=true,connected_pos=false,facing=west": {
-      "model": "loconautics:block/boiler/barrel/red/framed/front",
-      "y": 270
-    },
-    "connected_neg=true,connected_pos=true,facing=west": {
-      "model": "loconautics:block/boiler/barrel/red/framed/middle",
-      "y": 270
-    },
-    "connected_neg=false,connected_pos=false,facing=up": {
-      "model": "loconautics:block/boiler/barrel/red/framed/single",
-      "x": 270
-    },
-    "connected_neg=false,connected_pos=true,facing=up": {
-      "model": "loconautics:block/boiler/barrel/red/framed/front",
-      "x": 270
-    },
-    "connected_neg=true,connected_pos=false,facing=up": {
-      "model": "loconautics:block/boiler/barrel/red/framed/back",
-      "x": 270
-    },
-    "connected_neg=true,connected_pos=true,facing=up": {
-      "model": "loconautics:block/boiler/barrel/red/framed/middle",
-      "x": 270
-    },
-    "connected_neg=false,connected_pos=false,facing=down": {
-      "model": "loconautics:block/boiler/barrel/red/framed/single",
-      "x": 90
-    },
-    "connected_neg=false,connected_pos=true,facing=down": {
-      "model": "loconautics:block/boiler/barrel/red/framed/back",
-      "x": 90
-    },
-    "connected_neg=true,connected_pos=false,facing=down": {
-      "model": "loconautics:block/boiler/barrel/red/framed/front",
-      "x": 90
-    },
-    "connected_neg=true,connected_pos=true,facing=down": {
-      "model": "loconautics:block/boiler/barrel/red/framed/middle",
-      "x": 90
+    "variants": {
+        "facing=down,join_neg=cut,join_pos=cut": {"model": "loconautics:block/boiler/barrel/red/framed/single", "x": 90},
+        "facing=down,join_neg=cut,join_pos=joined": {"model": "loconautics:block/boiler/barrel/red/framed/back", "x": 90},
+        "facing=down,join_neg=cut,join_pos=none": {"model": "loconautics:block/boiler/barrel/red/framed/single", "x": 90},
+        "facing=down,join_neg=joined,join_pos=cut": {"model": "loconautics:block/boiler/barrel/red/framed/front", "x": 90},
+        "facing=down,join_neg=joined,join_pos=joined": {"model": "loconautics:block/boiler/barrel/red/framed/middle", "x": 90},
+        "facing=down,join_neg=joined,join_pos=none": {"model": "loconautics:block/boiler/barrel/red/framed/front", "x": 90},
+        "facing=down,join_neg=none,join_pos=cut": {"model": "loconautics:block/boiler/barrel/red/framed/single", "x": 90},
+        "facing=down,join_neg=none,join_pos=joined": {"model": "loconautics:block/boiler/barrel/red/framed/back", "x": 90},
+        "facing=down,join_neg=none,join_pos=none": {"model": "loconautics:block/boiler/barrel/red/framed/single", "x": 90},
+        "facing=east,join_neg=cut,join_pos=cut": {"model": "loconautics:block/boiler/barrel/red/framed/single", "y": 90},
+        "facing=east,join_neg=cut,join_pos=joined": {"model": "loconautics:block/boiler/barrel/red/framed/front", "y": 90},
+        "facing=east,join_neg=cut,join_pos=none": {"model": "loconautics:block/boiler/barrel/red/framed/single", "y": 90},
+        "facing=east,join_neg=joined,join_pos=cut": {"model": "loconautics:block/boiler/barrel/red/framed/back", "y": 90},
+        "facing=east,join_neg=joined,join_pos=joined": {"model": "loconautics:block/boiler/barrel/red/framed/middle", "y": 90},
+        "facing=east,join_neg=joined,join_pos=none": {"model": "loconautics:block/boiler/barrel/red/framed/back", "y": 90},
+        "facing=east,join_neg=none,join_pos=cut": {"model": "loconautics:block/boiler/barrel/red/framed/single", "y": 90},
+        "facing=east,join_neg=none,join_pos=joined": {"model": "loconautics:block/boiler/barrel/red/framed/front", "y": 90},
+        "facing=east,join_neg=none,join_pos=none": {"model": "loconautics:block/boiler/barrel/red/framed/single", "y": 90},
+        "facing=north,join_neg=cut,join_pos=cut": {"model": "loconautics:block/boiler/barrel/red/framed/single"},
+        "facing=north,join_neg=cut,join_pos=joined": {"model": "loconautics:block/boiler/barrel/red/framed/back"},
+        "facing=north,join_neg=cut,join_pos=none": {"model": "loconautics:block/boiler/barrel/red/framed/single"},
+        "facing=north,join_neg=joined,join_pos=cut": {"model": "loconautics:block/boiler/barrel/red/framed/front"},
+        "facing=north,join_neg=joined,join_pos=joined": {"model": "loconautics:block/boiler/barrel/red/framed/middle"},
+        "facing=north,join_neg=joined,join_pos=none": {"model": "loconautics:block/boiler/barrel/red/framed/front"},
+        "facing=north,join_neg=none,join_pos=cut": {"model": "loconautics:block/boiler/barrel/red/framed/single"},
+        "facing=north,join_neg=none,join_pos=joined": {"model": "loconautics:block/boiler/barrel/red/framed/back"},
+        "facing=north,join_neg=none,join_pos=none": {"model": "loconautics:block/boiler/barrel/red/framed/single"},
+        "facing=south,join_neg=cut,join_pos=cut": {"model": "loconautics:block/boiler/barrel/red/framed/single", "y": 180},
+        "facing=south,join_neg=cut,join_pos=joined": {"model": "loconautics:block/boiler/barrel/red/framed/front", "y": 180},
+        "facing=south,join_neg=cut,join_pos=none": {"model": "loconautics:block/boiler/barrel/red/framed/single", "y": 180},
+        "facing=south,join_neg=joined,join_pos=cut": {"model": "loconautics:block/boiler/barrel/red/framed/back", "y": 180},
+        "facing=south,join_neg=joined,join_pos=joined": {"model": "loconautics:block/boiler/barrel/red/framed/middle", "y": 180},
+        "facing=south,join_neg=joined,join_pos=none": {"model": "loconautics:block/boiler/barrel/red/framed/back", "y": 180},
+        "facing=south,join_neg=none,join_pos=cut": {"model": "loconautics:block/boiler/barrel/red/framed/single", "y": 180},
+        "facing=south,join_neg=none,join_pos=joined": {"model": "loconautics:block/boiler/barrel/red/framed/front", "y": 180},
+        "facing=south,join_neg=none,join_pos=none": {"model": "loconautics:block/boiler/barrel/red/framed/single", "y": 180},
+        "facing=up,join_neg=cut,join_pos=cut": {"model": "loconautics:block/boiler/barrel/red/framed/single", "x": 270},
+        "facing=up,join_neg=cut,join_pos=joined": {"model": "loconautics:block/boiler/barrel/red/framed/front", "x": 270},
+        "facing=up,join_neg=cut,join_pos=none": {"model": "loconautics:block/boiler/barrel/red/framed/single", "x": 270},
+        "facing=up,join_neg=joined,join_pos=cut": {"model": "loconautics:block/boiler/barrel/red/framed/back", "x": 270},
+        "facing=up,join_neg=joined,join_pos=joined": {"model": "loconautics:block/boiler/barrel/red/framed/middle", "x": 270},
+        "facing=up,join_neg=joined,join_pos=none": {"model": "loconautics:block/boiler/barrel/red/framed/back", "x": 270},
+        "facing=up,join_neg=none,join_pos=cut": {"model": "loconautics:block/boiler/barrel/red/framed/single", "x": 270},
+        "facing=up,join_neg=none,join_pos=joined": {"model": "loconautics:block/boiler/barrel/red/framed/front", "x": 270},
+        "facing=up,join_neg=none,join_pos=none": {"model": "loconautics:block/boiler/barrel/red/framed/single", "x": 270},
+        "facing=west,join_neg=cut,join_pos=cut": {"model": "loconautics:block/boiler/barrel/red/framed/single", "y": 270},
+        "facing=west,join_neg=cut,join_pos=joined": {"model": "loconautics:block/boiler/barrel/red/framed/back", "y": 270},
+        "facing=west,join_neg=cut,join_pos=none": {"model": "loconautics:block/boiler/barrel/red/framed/single", "y": 270},
+        "facing=west,join_neg=joined,join_pos=cut": {"model": "loconautics:block/boiler/barrel/red/framed/front", "y": 270},
+        "facing=west,join_neg=joined,join_pos=joined": {"model": "loconautics:block/boiler/barrel/red/framed/middle", "y": 270},
+        "facing=west,join_neg=joined,join_pos=none": {"model": "loconautics:block/boiler/barrel/red/framed/front", "y": 270},
+        "facing=west,join_neg=none,join_pos=cut": {"model": "loconautics:block/boiler/barrel/red/framed/single", "y": 270},
+        "facing=west,join_neg=none,join_pos=joined": {"model": "loconautics:block/boiler/barrel/red/framed/back", "y": 270},
+        "facing=west,join_neg=none,join_pos=none": {"model": "loconautics:block/boiler/barrel/red/framed/single", "y": 270}
     }
-  }
 }

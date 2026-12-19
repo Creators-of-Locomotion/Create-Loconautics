@@ -33,8 +33,8 @@ public class BarrelCTBehaviour extends ConnectedTextureBehaviour.Base {
         Direction facing = state.getValue(BoilerBarrelBlock.FACING);
         Direction.Axis axis = facing.getAxis();
         Direction pos_ = BoilerBarrelBlock.positiveOf(axis);
-        boolean cPos = state.getValue(BoilerBarrelBlock.connectedFor(axis, pos_));
-        boolean cNeg = state.getValue(BoilerBarrelBlock.connectedFor(axis, pos_.getOpposite()));
+        boolean cPos = BoilerBarrelBlock.joined(state, axis, pos_);
+        boolean cNeg = BoilerBarrelBlock.joined(state, axis, pos_.getOpposite());
         boolean flip = facing.getAxisDirection() == Direction.AxisDirection.NEGATIVE;
         context.right = flip ? cNeg : cPos;
         context.left = flip ? cPos : cNeg;

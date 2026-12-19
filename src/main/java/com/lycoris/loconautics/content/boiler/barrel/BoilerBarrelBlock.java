@@ -38,6 +38,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -49,10 +50,8 @@ import java.util.function.UnaryOperator;
 public class BoilerBarrelBlock extends DirectionalBlock
         implements IWrenchable, EntityBlock, BlockSubLevelCollisionShape, OversizeShape {
 
-    public static final BooleanProperty CONNECTED_POS = BooleanProperty.create("connected_pos");
-    public static final BooleanProperty CONNECTED_NEG = BooleanProperty.create("connected_neg");
-    public static final BooleanProperty WRENCHED_POS = BooleanProperty.create("wrenched_pos");
-    public static final BooleanProperty WRENCHED_NEG = BooleanProperty.create("wrenched_neg");
+    public static final EnumProperty<BarrelJoin> JOIN_POS = EnumProperty.create("join_pos", BarrelJoin.class);
+    public static final EnumProperty<BarrelJoin> JOIN_NEG = EnumProperty.create("join_neg", BarrelJoin.class);
     public static final BooleanProperty SMOKE_POS = BooleanProperty.create("smoke_pos");
     public static final BooleanProperty SMOKE_NEG = BooleanProperty.create("smoke_neg");
 
@@ -82,15 +81,14 @@ public class BoilerBarrelBlock extends DirectionalBlock
         this.big = big;
         registerDefaultState(stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
-                .setValue(CONNECTED_POS, false).setValue(CONNECTED_NEG, false)
-                .setValue(WRENCHED_POS, false).setValue(WRENCHED_NEG, false)
+                .setValue(JOIN_POS, BarrelJoin.NONE).setValue(JOIN_NEG, BarrelJoin.NONE)
                 .setValue(SMOKE_POS, false).setValue(SMOKE_NEG, false)
                 .setValue(BoilerAttach.RAISED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, CONNECTED_POS, CONNECTED_NEG, WRENCHED_POS, WRENCHED_NEG, SMOKE_POS, SMOKE_NEG,
+        builder.add(FACING, JOIN_POS, JOIN_NEG, SMOKE_POS, SMOKE_NEG,
                 BoilerAttach.RAISED);
     }
 
@@ -144,7 +142,7 @@ public class BoilerBarrelBlock extends DirectionalBlock
         BlockState s = level.getBlockState(neighborPos);
         return fireboxBack(level, neighborPos, s, end)
                 || s.getBlock() instanceof BoilerBarrelBlock other && !other.big
-                && s.getValue(FACING) == end && s.getValue(connectedFor(end.getAxis(), end));
+                && s.getValue(FACING) == end && joined(s, end.getAxis(), end);
     }
 
     private boolean autoJoins(LevelAccessor level, BlockPos pos, Direction.Axis axis, Direction end) {
@@ -157,12 +155,12 @@ public class BoilerBarrelBlock extends DirectionalBlock
         return Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);
     }
 
-    static BooleanProperty connectedFor(Direction.Axis axis, Direction toNeighbor) {
-        return toNeighbor == positiveOf(axis) ? CONNECTED_POS : CONNECTED_NEG;
+    static EnumProperty<BarrelJoin> joinFor(Direction.Axis axis, Direction toNeighbor) {
+        return toNeighbor == positiveOf(axis) ? JOIN_POS : JOIN_NEG;
     }
 
-    static BooleanProperty wrenchedFor(Direction.Axis axis, Direction toNeighbor) {
-        return toNeighbor == positiveOf(axis) ? WRENCHED_POS : WRENCHED_NEG;
+    static boolean joined(BlockState state, Direction.Axis axis, Direction toNeighbor) {
+        return state.getValue(joinFor(axis, toNeighbor)) == BarrelJoin.JOINED;
     }
 
     static BooleanProperty smokeEndFor(Direction.Axis axis, Direction toEnd) {
@@ -185,10 +183,8 @@ public class BoilerBarrelBlock extends DirectionalBlock
         Direction facing = state.getValue(FACING);
         boolean swapped = turn.apply(positiveOf(facing.getAxis())).getAxisDirection() != Direction.AxisDirection.POSITIVE;
         return state.setValue(FACING, turn.apply(facing))
-                .setValue(CONNECTED_POS, state.getValue(swapped ? CONNECTED_NEG : CONNECTED_POS))
-                .setValue(CONNECTED_NEG, state.getValue(swapped ? CONNECTED_POS : CONNECTED_NEG))
-                .setValue(WRENCHED_POS, state.getValue(swapped ? WRENCHED_NEG : WRENCHED_POS))
-                .setValue(WRENCHED_NEG, state.getValue(swapped ? WRENCHED_POS : WRENCHED_NEG))
+                .setValue(JOIN_POS, state.getValue(swapped ? JOIN_NEG : JOIN_POS))
+                .setValue(JOIN_NEG, state.getValue(swapped ? JOIN_POS : JOIN_NEG))
                 .setValue(SMOKE_POS, state.getValue(swapped ? SMOKE_NEG : SMOKE_POS))
                 .setValue(SMOKE_NEG, state.getValue(swapped ? SMOKE_POS : SMOKE_NEG));
     }
@@ -203,7 +199,7 @@ public class BoilerBarrelBlock extends DirectionalBlock
                 .setValue(BoilerAttach.RAISED, context.isSecondaryUseActive());
         for (Direction end : new Direction[]{positiveOf(axis), positiveOf(axis).getOpposite()}) {
             boolean join = autoJoins(context.getLevel(), context.getClickedPos().relative(end), axis, end);
-            state = state.setValue(connectedFor(axis, end), join);
+            state = state.setValue(joinFor(axis, end), BarrelJoin.of(join, join));
             if (join && towardFirebox(context.getLevel(), context.getClickedPos().relative(end), end)) {
                 state = state.setValue(FACING, end);
             }
@@ -218,13 +214,13 @@ public class BoilerBarrelBlock extends DirectionalBlock
         if (direction.getAxis() != axis) {
             return state;
         }
-        BooleanProperty connected = connectedFor(axis, direction);
-        BooleanProperty wrenched = wrenchedFor(axis, direction);
+        EnumProperty<BarrelJoin> property = joinFor(axis, direction);
         if (!sameFamily(level, neighborPos, axis, direction)) {
-            return state.setValue(connected, false).setValue(wrenched, false);
+            return state.setValue(property, BarrelJoin.NONE);
         }
-        boolean join = autoJoins(level, neighborPos, axis, direction) != state.getValue(wrenched);
-        state = state.setValue(connected, join);
+        boolean auto = autoJoins(level, neighborPos, axis, direction);
+        boolean join = auto != (state.getValue(property) == BarrelJoin.CUT);
+        state = state.setValue(property, BarrelJoin.of(join, auto));
         if (join && towardFirebox(level, neighborPos, direction)) {
             state = state.setValue(FACING, direction);
         }
@@ -295,13 +291,13 @@ public class BoilerBarrelBlock extends DirectionalBlock
 
     public static boolean joinsToward(BlockState state, Direction toNeighbor) {
         Direction.Axis axis = state.getValue(FACING).getAxis();
-        return toNeighbor.getAxis() == axis && state.getValue(connectedFor(axis, toNeighbor));
+        return toNeighbor.getAxis() == axis && joined(state, axis, toNeighbor);
     }
 
     public void toggleEnd(Level level, BlockPos pos, Direction end) {
         BlockState state = level.getBlockState(pos);
         Direction.Axis axis = state.getValue(FACING).getAxis();
-        toggleSeam(level, pos, pos.relative(end), axis, end, !state.getValue(connectedFor(axis, end)));
+        toggleSeam(level, pos, pos.relative(end), axis, end, !joined(state, axis, end));
     }
 
     private Direction aimedEnd(BlockState state, UseOnContext context) {
@@ -313,17 +309,15 @@ public class BoilerBarrelBlock extends DirectionalBlock
     }
 
     private void toggleSeam(Level level, BlockPos pos, BlockPos neighborPos, Direction.Axis axis, Direction end, boolean connect) {
-        boolean wrenched = connect != autoJoins(level, neighborPos, axis, end);
+        BarrelJoin join = BarrelJoin.of(connect, autoJoins(level, neighborPos, axis, end));
         BlockState here = level.getBlockState(pos);
         BlockState there = level.getBlockState(neighborPos);
         Direction back = end.getOpposite();
 
         level.setBlock(pos, here
-                .setValue(connectedFor(axis, end), connect)
-                .setValue(wrenchedFor(axis, end), wrenched), Block.UPDATE_CLIENTS);
+                .setValue(joinFor(axis, end), join), Block.UPDATE_CLIENTS);
         if (!(there.getBlock() instanceof BoilerBarrelBlock)) return;
         level.setBlock(neighborPos, there
-                .setValue(connectedFor(axis, back), connect)
-                .setValue(wrenchedFor(axis, back), wrenched), Block.UPDATE_CLIENTS);
+                .setValue(joinFor(axis, back), join), Block.UPDATE_CLIENTS);
     }
 }

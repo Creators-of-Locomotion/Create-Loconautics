@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.client.ponder;
 
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
+import com.lycoris.loconautics.content.boiler.barrel.BarrelJoin;
 import com.lycoris.loconautics.content.boiler.barrel.BoilerBarrelBlock;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
@@ -76,7 +77,7 @@ public class BoilerSetupScenes {
 
     private static void barrelEnd(CreateSceneBuilder scene, boolean midIsEnd) {
         scene.world().modifyBlock(BODY_MID, state -> state
-                .setValue(BoilerBarrelBlock.CONNECTED_POS, !midIsEnd)
+                .setValue(BoilerBarrelBlock.JOIN_POS, midIsEnd ? BarrelJoin.NONE : BarrelJoin.JOINED)
                 .setValue(BoilerBarrelBlock.SMOKE_POS, midIsEnd), false);
     }
 
