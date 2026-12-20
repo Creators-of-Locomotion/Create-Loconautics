@@ -259,7 +259,7 @@ public final class SableTrainSpawner {
         if (track == null) {
             return null;
         }
-        double spacing = Math.max(1.0, Math.max(bounds.maxX() - bounds.minX(), bounds.maxZ() - bounds.minZ()));
+        double spacing = Math.max(bounds.maxX() - bounds.minX(), bounds.maxZ() - bounds.minZ()) + 1.0;
         return RailCarriage.at(track.location(), track.upNormal(), spacing, 0.0);
     }
 
