@@ -59,6 +59,7 @@
 - Copycat headstocks and knuckles with glass no longer draw faces on the inside.
 - A bearing axle drives a boiler bogey with no steam, untested.
 - The relocator moves trains that were assembled with no rail under them.
+- A stored train that fails to place keeps its item and leaves no blocks behind.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.

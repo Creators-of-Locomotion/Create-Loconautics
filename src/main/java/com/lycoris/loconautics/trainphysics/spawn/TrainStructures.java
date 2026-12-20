@@ -11,12 +11,12 @@ import com.lycoris.loconautics.trainphysics.SableTrain;
 import com.lycoris.loconautics.common.sable.SubLevelData;
 import com.lycoris.loconautics.trainphysics.TrainLength;
 import com.lycoris.loconautics.trainphysics.drive.SableTrainDriver;
+import com.lycoris.loconautics.trainphysics.rail.RailFollower;
 import com.lycoris.loconautics.trainphysics.rail.RailPick;
 import com.lycoris.loconautics.trainphysics.state.SableTrainPersistence;
 import com.lycoris.loconautics.trainphysics.state.SableTrainRegistry;
 import com.lycoris.loconautics.trainphysics.state.CartEvent;
 import com.lycoris.loconautics.trainphysics.state.CartLifecycle;
-import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.trains.graph.TrackGraphLocation;
 import com.simibubi.create.content.trains.track.ITrackBlock;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
@@ -24,15 +24,24 @@ import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -42,14 +51,20 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 
 public final class TrainStructures {
-
     public static final ResourceLocation DEFAULT_CART = LoconauticsConstants.id("default_cart");
+
+    public static final int MAX_CARS = 32;
+    public static final int MAX_CART_SIDE = 64;
+    public static final int MAX_CART_VOLUME = 65536;
+
+    private static final TagKey<Block> BOGEYS = TagKey.create(Registries.BLOCK, LoconauticsConstants.id("bogeys"));
 
     private TrainStructures() {
     }
@@ -112,8 +127,8 @@ public final class TrainStructures {
                 for (int z = box.minZ(); z <= box.maxZ(); z++) {
                     pos.set(x, y, z);
                     if (!level.getBlockState(pos).isAir()) {
-                        level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
-                                Block.UPDATE_CLIENTS);
+                        Clearable.tryClear(level.getBlockEntity(pos));
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                     }
                 }
             }
@@ -121,7 +136,6 @@ public final class TrainStructures {
     }
 
     public record Placement(boolean success, String failure, UUID trainId) {
-
         static Placement failed(String reason) {
             return new Placement(false, reason, null);
         }
@@ -156,7 +170,8 @@ public final class TrainStructures {
 
         SableTrain train = SableTrainSpawner.assembleAt(level, seat, look, owner, name);
         if (train == null) {
-            return Placement.failed("the cart was placed but would not assemble, check it is on the rail");
+            clearPlaced(level, template, settings, origin);
+            return Placement.failed("the cart would not assemble, check it is on the rail");
         }
         // the assembled reference forward follows the rail edge, not the cart, so the nose picks which way the cart lies
         Vec3 carLook = SableTrainSpawner.facesAgainst(level, train, SableTrainDriver.axleNose(train))
@@ -200,10 +215,7 @@ public final class TrainStructures {
     private static boolean anyCartBlocked(ServerLevel level, List<double[]> spans, RailHead head, Vec3 look) {
         for (double[] cart : spans) {
             PlacementClearance.Span span = PlacementClearance.between(
-                    railPoint(SableTrainSpawner.locationBack(head.location(), head.upNormal(), look,
-                            cart[0] - cart[1], true)),
-                    railPoint(SableTrainSpawner.locationBack(head.location(), head.upNormal(), look,
-                            cart[0] + cart[1], true)));
+                    railPointBack(head, look, cart[0] - cart[1]), railPointBack(head, look, cart[0] + cart[1]));
             if (span != null && PlacementClearance.blocker(level, span, Set.of()) != null) {
                 return true;
             }
@@ -216,8 +228,41 @@ public final class TrainStructures {
         return head != null && anyCartBlocked(level, cartSpans(level, structures), head, look);
     }
 
-    public static Placement placeAll(ServerLevel level, List<CompoundTag> structures, RailPick pick, Vec3 look,
-                                     UUID owner, @Nullable String name) {
+    private record CartSeat(TrackGraphLocation location, Vec3 rear, Vec3 center, Vec3 front) {
+    }
+
+    @Nullable
+    private static Vec3 railPointBack(RailHead head, Vec3 look, double dist) {
+        return railPoint(SableTrainSpawner.locationBack(head.location(), head.upNormal(), look, dist, true));
+    }
+
+    @Nullable
+    private static List<CartSeat> seatsFor(List<double[]> spans, RailHead head, Vec3 look) {
+        List<CartSeat> seats = new ArrayList<>(spans.size());
+        for (double[] cart : spans) {
+            TrackGraphLocation location = SableTrainSpawner.locationBack(head.location(), head.upNormal(), look,
+                    cart[0], true);
+            Vec3 center = railPoint(location);
+            Vec3 rear = railPointBack(head, look, cart[0] - cart[1]);
+            Vec3 front = railPointBack(head, look, cart[0] + cart[1]);
+            if (center == null || rear == null || front == null) {
+                return null;
+            }
+            seats.add(new CartSeat(location, rear, center, front));
+        }
+        return seats;
+    }
+
+    public static Placement placeAll(ServerPlayer player, List<CompoundTag> structures, RailPick pick, Vec3 look,
+                                     @Nullable String name) {
+        ServerLevel level = player.serverLevel();
+        if (structures.isEmpty()) {
+            return Placement.failed("nothing stored in that relocator");
+        }
+        String forged = refuseForged(structures);
+        if (forged != null) {
+            return Placement.failed(forged);
+        }
         if (!(level.getBlockState(pick.pos()).getBlock() instanceof ITrackBlock)) {
             return Placement.failed("that is not a track block");
         }
@@ -229,24 +274,106 @@ public final class TrainStructures {
         if (anyCartBlocked(level, spans, head, look)) {
             return Placement.failed(TRAIN_IN_THE_WAY);
         }
-
-        Placement first = null;
-        for (int i = 0; i < structures.size(); i++) {
-            TrackGraphLocation back = SableTrainSpawner.locationBack(head.location(), head.upNormal(), look,
-                    spans.get(i)[0], true);
-            Vec3 point = back == null ? null : railPoint(back);
-            if (point == null) {
-                return first != null ? first : Placement.failed("not enough track to place the whole train");
-            }
-            Placement placed = place(level, structures.get(i), back, point, head.upNormal(), look, owner, name);
-            if (!placed.success()) {
-                return first != null ? first : placed;
-            }
-            if (first == null) {
-                first = placed;
+        List<CartSeat> seats = seatsFor(spans, head, look);
+        if (seats == null) {
+            return Placement.failed("not enough track to place the whole train");
+        }
+        for (CartSeat seat : seats) {
+            for (Vec3 end : List.of(seat.rear(), seat.center(), seat.front())) {
+                if (!level.mayInteract(player, BlockPos.containing(end))) {
+                    return Placement.failed("you cannot build there");
+                }
             }
         }
-        return first == null ? Placement.failed("nothing stored in that relocator") : first;
+
+        List<UUID> placedIds = new ArrayList<>(seats.size());
+        for (int i = 0; i < seats.size(); i++) {
+            CartSeat seat = seats.get(i);
+            Placement placed = place(level, structures.get(i), seat.location(), seat.center(), head.upNormal(), look,
+                    player.getUUID(), name);
+            if (!placed.success()) {
+                removeBodies(level, placedIds);
+                return placed;
+            }
+            placedIds.add(placed.trainId());
+        }
+        return new Placement(true, null, placedIds.get(0));
+    }
+
+    private static void removeBodies(ServerLevel level, List<UUID> trainIds) {
+        for (UUID trainId : trainIds) {
+            SableTrain train = SableTrainRegistry.get(trainId);
+            if (train != null) {
+                removeBody(level, train);
+            }
+        }
+    }
+
+    @Nullable
+    public static String refuseForged(List<CompoundTag> structures) {
+        if (structures.size() > MAX_CARS) {
+            return "that stored train has too many carts";
+        }
+        for (CompoundTag structure : structures) {
+            String refused = refuseForgedCart(structure);
+            if (refused != null) {
+                return refused;
+            }
+        }
+        return null;
+    }
+
+    @Nullable
+    private static String refuseForgedCart(CompoundTag structure) {
+        ListTag size = structure.getList("size", Tag.TAG_INT);
+        if (size.size() != 3 || structure.contains("palettes")) {
+            return "that stored cart is not a valid structure";
+        }
+        int sizeX = size.getInt(0);
+        int sizeY = size.getInt(1);
+        int sizeZ = size.getInt(2);
+        long volume = (long) sizeX * sizeY * sizeZ;
+        boolean inside = Math.min(sizeX, Math.min(sizeY, sizeZ)) >= 1
+                && Math.max(sizeX, Math.max(sizeY, sizeZ)) <= MAX_CART_SIDE;
+        if (!inside || volume > MAX_CART_VOLUME) {
+            return "that stored cart is too big";
+        }
+        ListTag palette = structure.getList("palette", Tag.TAG_COMPOUND);
+        ListTag blocks = structure.getList("blocks", Tag.TAG_COMPOUND);
+        if (palette.size() > volume || blocks.size() > volume) {
+            return "that stored cart is too big";
+        }
+        for (int i = 0; i < blocks.size(); i++) {
+            CompoundTag block = blocks.getCompound(i);
+            ListTag pos = block.getList("pos", Tag.TAG_INT);
+            int state = block.getInt("state");
+            boolean valid = pos.size() == 3 && pos.getInt(0) >= 0 && pos.getInt(0) < sizeX
+                    && pos.getInt(1) >= 0 && pos.getInt(1) < sizeY && pos.getInt(2) >= 0 && pos.getInt(2) < sizeZ
+                    && state >= 0 && state < palette.size();
+            if (!valid) {
+                return "that stored cart is not a valid structure";
+            }
+        }
+        Set<String> checked = new HashSet<>();
+        for (int i = 0; i < palette.size(); i++) {
+            String blockName = palette.getCompound(i).getString("Name");
+            ResourceLocation blockId = ResourceLocation.tryParse(blockName);
+            if (checked.add(blockName) && blockId != null
+                    && BuiltInRegistries.BLOCK.getOptional(blockId).filter(TrainStructures::onlyOpCanPlace).isPresent()) {
+                return "that stored cart holds a block only operators may place";
+            }
+        }
+        return null;
+    }
+
+    private static boolean onlyOpCanPlace(Block block) {
+        if (block instanceof GameMasterBlock) {
+            return true;
+        }
+        BlockState state = block.defaultBlockState();
+        return block instanceof EntityBlock entityBlock && state.hasBlockEntity()
+                && entityBlock.newBlockEntity(BlockPos.ZERO, state) instanceof BlockEntity entity
+                && entity.onlyOpCanSetNbt();
     }
 
     @Nullable
@@ -254,7 +381,7 @@ public final class TrainStructures {
         if (loc == null) {
             return null;
         }
-        var point = com.lycoris.loconautics.trainphysics.rail.RailFollower.pointAt(loc);
+        var point = RailFollower.pointAt(loc);
         return point == null ? null : point.getPosition(loc.graph);
     }
 
@@ -270,9 +397,7 @@ public final class TrainStructures {
         StructureTemplate template = new StructureTemplate();
         template.load(level.holderLookup(Registries.BLOCK), structureTag);
         Vec3i size = template.getSize();
-        List<StructureTemplate.StructureBlockInfo> bogeys = new ArrayList<>();
-        bogeys.addAll(template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), AllBlocks.SMALL_BOGEY.get()));
-        bogeys.addAll(template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), AllBlocks.LARGE_BOGEY.get()));
+        List<StructureTemplate.StructureBlockInfo> bogeys = bogeysIn(template, new StructurePlaceSettings());
         if (bogeys.isEmpty()) {
             return Math.max(size.getX(), size.getZ());
         }
@@ -316,11 +441,18 @@ public final class TrainStructures {
         return Direction.SOUTH;
     }
 
+    private static List<StructureTemplate.StructureBlockInfo> bogeysIn(StructureTemplate template,
+                                                                      StructurePlaceSettings settings) {
+        List<StructureTemplate.StructureBlockInfo> found = new ArrayList<>();
+        for (Holder<Block> bogey : BuiltInRegistries.BLOCK.getTagOrEmpty(BOGEYS)) {
+            found.addAll(template.filterBlocks(BlockPos.ZERO, settings, bogey.value()));
+        }
+        return found;
+    }
+
     @Nullable
     private static BlockPos bogeyAnchor(StructureTemplate template, StructurePlaceSettings settings) {
-        List<StructureTemplate.StructureBlockInfo> found = new ArrayList<>();
-        found.addAll(template.filterBlocks(BlockPos.ZERO, settings, AllBlocks.SMALL_BOGEY.get()));
-        found.addAll(template.filterBlocks(BlockPos.ZERO, settings, AllBlocks.LARGE_BOGEY.get()));
+        List<StructureTemplate.StructureBlockInfo> found = bogeysIn(template, settings);
         BlockPos best = null;
         for (StructureTemplate.StructureBlockInfo info : found) {
             if (best == null || info.pos().getY() < best.getY()) {
@@ -382,6 +514,17 @@ public final class TrainStructures {
         return BuiltInRegistries.ITEM.getRandom(level.getRandom())
                 .map(holder -> new ItemStack(holder))
                 .orElse(ItemStack.EMPTY);
+    }
+
+    private static void clearPlaced(ServerLevel level, StructureTemplate template, StructurePlaceSettings settings,
+                                    BlockPos origin) {
+        forEachPlacedCell(template, settings, origin, pos -> {
+            if (!level.getBlockState(pos).isAir()) {
+                Clearable.tryClear(level.getBlockEntity(pos));
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+            return true;
+        });
     }
 
     private static boolean roomToPlace(ServerLevel level, StructureTemplate template, StructurePlaceSettings settings,
