@@ -80,6 +80,7 @@ public final class LoconauticsConfig {
     public static ModConfigSpec.IntValue ANALOG_DECAY_TICKS;
     public static ModConfigSpec.DoubleValue TRANSMISSION_SU_IMPACT;
     public static ModConfigSpec.DoubleValue TURNTABLE_SU_IMPACT;
+    public static ModConfigSpec.DoubleValue INDUSTRIAL_PUMP_SU_IMPACT;
 
     public static ModConfigSpec.DoubleValue STEEL_CABLE_MAX_RANGE;
 
@@ -437,6 +438,15 @@ public final class LoconauticsConfig {
                 .comment("Stress the Turntable Bearing costs per RPM of plate speed.",
                         "A turntable driven above its input speed is billed for the speed it turns at, not the speed it is fed.")
                 .translation(TRANSLATION_PREFIX + "blocks.turntable_bearing.suImpact")
+                .defineInRange("suImpact", 4.0, 0.0, 100.0);
+
+        BUILDER.pop();
+
+        BUILDER.translation(TRANSLATION_PREFIX + "blocks.industrial_pump").push("industrial_pump");
+
+        INDUSTRIAL_PUMP_SU_IMPACT = BUILDER
+                .comment("Stress the Industrial Pump costs per RPM, the same as a Mechanical Pump by default.")
+                .translation(TRANSLATION_PREFIX + "blocks.industrial_pump.suImpact")
                 .defineInRange("suImpact", 4.0, 0.0, 100.0);
 
         BUILDER.pop();
