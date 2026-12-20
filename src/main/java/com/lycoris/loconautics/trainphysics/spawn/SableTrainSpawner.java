@@ -793,7 +793,7 @@ public final class SableTrainSpawner {
 
         List<SableTrain> cars = chainCars(trainLevel, subLevelId);
         if (cars.isEmpty()) {
-            refuseRelocation(speak, player, "no car of the train is on the rails", "that train has no car on the rails to relocate");
+            refuseRelocation(speak, player, "no car of the train has bogeys", "that train has no bogeys to relocate");
             return null;
         }
         int coupled = TrainConsist.orderedChain(trainLevel, subLevelId).size();
@@ -821,8 +821,8 @@ public final class SableTrainSpawner {
     public static boolean relocationBlockedByTrain(ServerPlayer player, UUID subLevelId, RailPick pick,
                                                    Vec3 lookAngle) {
         RelocationPlan plan = planRelocation(player, subLevelId, pick, lookAngle, false);
-        return plan != null
-                && PlacementClearance.blocker(player.serverLevel(), plan.cars(), plan.chain().spots(), plan.upNormal()) != null;
+        return plan == null
+                || PlacementClearance.blocker(player.serverLevel(), plan.cars(), plan.chain().spots(), plan.upNormal()) != null;
     }
 
     public static void relocate(ServerPlayer player, UUID subLevelId, RailPick pick, Vec3 lookAngle) {
@@ -922,14 +922,14 @@ public final class SableTrainSpawner {
         List<SableTrain> cars = new ArrayList<>();
         for (UUID carId : order) {
             SableTrain car = SableTrainRegistry.bySubLevel(carId);
-            if (car != null && car.level() == level && car.car() != null && car.car().carriage() != null) {
+            if (car != null && car.level() == level && car.car() != null && !car.car().bogeys().isEmpty()) {
                 cars.add(car);
                 continue;
             }
             LoconauticsConstants.LOGGER.info("[issue278] chainCars dropped {} of {}: registered={} sameLevel={} hasCar={} "
-                            + "hasCarriage={}", carId.toString().substring(0, 8), order.size(), car != null,
+                            + "hasBogeys={}", carId.toString().substring(0, 8), order.size(), car != null,
                     car != null && car.level() == level, car != null && car.car() != null,
-                    car != null && car.car() != null && car.car().carriage() != null);
+                    car != null && car.car() != null && !car.car().bogeys().isEmpty());
         }
         return cars;
     }
@@ -1115,6 +1115,13 @@ public final class SableTrainSpawner {
             return null;
         }
         carriage.adoptReferenceFrame(train.car().carriage());
+        if (train.isTrackless()) {
+            Vector3dc lead = train.car().localLead();
+            Vector3dc trail = train.car().localTrail();
+            if (lead != null && trail != null) {
+                carriage.adoptReferenceForward(lead.sub(trail, new Vector3d()));
+            }
+        }
 
         ServerSubLevel sub = SubLevelData.resolve(level, subLevelId);
 

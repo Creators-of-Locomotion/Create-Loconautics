@@ -49,7 +49,6 @@
 - Knuckles let go of cars destroyed while theirs was unloaded.
 - Turned or mirrored schematics keep the Transmission signal sides.
 - Steel cables forget their first end once its block is gone.
-- A bearing axle drives a boiler bogey with no steam, untested.
 - Ropes no longer tangle when you skim back and forth in a Flashback replay.
 - The scroll picker and variant picker now open from the off hand.
 - The Industrial Pump now uses stress like a Mechanical Pump.
@@ -58,6 +57,8 @@
 - Copycat headstocks and knuckles no longer join across a gap.
 - Copycat headstocks placed on the ground or ceiling now turn with your look.
 - Copycat headstocks and knuckles with glass no longer draw faces on the inside.
+- A bearing axle drives a boiler bogey with no steam, untested.
+- The relocator moves trains that were assembled with no rail under them.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.

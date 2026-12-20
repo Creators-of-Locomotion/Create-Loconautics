@@ -1127,6 +1127,15 @@ public final class RailCarriage {
         }
     }
 
+    public void adoptReferenceForward(Vector3d localForward) {
+        Vector3d flat = new Vector3d(localForward.x, 0.0, localForward.z);
+        if (!flat.isFinite() || flat.lengthSquared() < 1.0e-9) {
+            return;
+        }
+        this.forward0 = flat.normalize();
+        this.up0 = perpendicularUp(this.forward0);
+    }
+
     public boolean edgesValid() {
         return rebind();
     }
