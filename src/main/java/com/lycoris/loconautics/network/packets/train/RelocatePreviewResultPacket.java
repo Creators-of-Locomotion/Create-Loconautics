@@ -1,7 +1,7 @@
 package com.lycoris.loconautics.network.packets.train;
 
 import com.lycoris.loconautics.LoconauticsConstants;
-import com.lycoris.loconautics.content.relocator.SableTrainRelocator;
+import com.lycoris.loconautics.client.ClientAccess;
 import com.lycoris.loconautics.trainphysics.rail.RailPick;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -27,6 +27,6 @@ public record RelocatePreviewResultPacket(RailPick pick, boolean blocked) implem
     }
 
     public static void handle(RelocatePreviewResultPacket packet, IPayloadContext context) {
-        context.enqueueWork(() -> SableTrainRelocator.acceptPreview(packet.pick(), packet.blocked()));
+        context.enqueueWork(() -> ClientAccess.acceptRelocatePreview(packet.pick(), packet.blocked()));
     }
 }

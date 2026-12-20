@@ -7,6 +7,8 @@ import net.minecraft.world.phys.HitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
+import com.lycoris.loconautics.content.relocator.SableTrainRelocator;
+import com.lycoris.loconautics.trainphysics.rail.RailPick;
 
 @OnlyIn(Dist.CLIENT)
 public final class ClientAccess {
@@ -26,6 +28,10 @@ public final class ClientAccess {
 
     public static boolean hasScreen() {
         return Minecraft.getInstance().screen != null;
+    }
+
+    public static void acceptRelocatePreview(RailPick pick, boolean blocked) {
+        SableTrainRelocator.acceptPreview(pick, blocked);
     }
 
     @Nullable
