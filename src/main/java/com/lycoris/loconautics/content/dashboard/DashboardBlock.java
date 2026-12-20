@@ -56,7 +56,6 @@ import java.util.Map;
 
 public class DashboardBlock extends HorizontalDirectionalBlock
         implements ConnectedBlock, DyedBlock, IWrenchable, PanelHost, IBE<DashboardBlockEntity> {
-
     public static final int MAX_RUN = 5;
 
     public static final BooleanProperty JOIN_CW = BooleanProperty.create("join_cw");
@@ -244,8 +243,7 @@ public class DashboardBlock extends HorizontalDirectionalBlock
     @Override
     public boolean connectsTo(BlockGetter level, BlockState state, BlockPos anchor, BlockPos neighborPos) {
         BlockState neighbor = level.getBlockState(neighborPos);
-        if (!neighbor.is(this) || neighbor.getValue(FACING) != state.getValue(FACING)) return false;
-        return anchor.equals(runAnchor(level, neighbor, neighborPos));
+        return !(!neighbor.is(this) || neighbor.getValue(FACING) != state.getValue(FACING)) && anchor.equals(runAnchor(level, neighbor, neighborPos));
     }
 
     private BlockPos runAnchor(BlockGetter level, BlockState state, BlockPos pos) {
@@ -290,6 +288,9 @@ public class DashboardBlock extends HorizontalDirectionalBlock
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!player.mayBuild()) {
+            return ItemInteractionResult.FAIL;
+        }
         ItemInteractionResult painted = paint(stack, state, level, pos, player);
         if (painted != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) return painted;
 
@@ -307,9 +308,9 @@ public class DashboardBlock extends HorizontalDirectionalBlock
         if (stack.isEmpty() || !(level.getBlockEntity(pos) instanceof DashboardBlockEntity board)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        QuadrantSlot slot = targetedSlot(pos, state, hit.getLocation());
+        QuadrantSlot slot = board.occupant(targetedSlot(pos, state, hit.getLocation()));
         if (board.shownItem(slot) != null) {
-            if (!level.isClientSide) turnItem(board, slot, level, pos);
+            if (!level.isClientSide) useOrTurn(board, slot, level, pos, player);
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
         if (board.hasPart(slot) || stack.getItem() instanceof PanelBlockItem
@@ -330,16 +331,25 @@ public class DashboardBlock extends HorizontalDirectionalBlock
         if (result != InteractionResult.PASS || !(level.getBlockEntity(pos) instanceof DashboardBlockEntity board)) {
             return result;
         }
-        QuadrantSlot slot = targetedSlot(pos, state, hit.getLocation());
+        QuadrantSlot slot = board.occupant(targetedSlot(pos, state, hit.getLocation()));
         if (board.shownItem(slot) == null) return InteractionResult.PASS;
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (player.isShiftKeyDown()) {
             player.getInventory().placeItemBackInInventory(board.takeItem(slot));
             level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1f, 1f);
         } else {
-            turnItem(board, slot, level, pos);
+            useOrTurn(board, slot, level, pos, player);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    private static void useOrTurn(DashboardBlockEntity board, QuadrantSlot slot, Level level, BlockPos pos,
+                                  Player player) {
+        if (board.showsController(slot) && !player.isShiftKeyDown()) {
+            board.tryStartUsing(player, slot);
+        } else {
+            turnItem(board, slot, level, pos);
+        }
     }
 
     private static void turnItem(DashboardBlockEntity board, QuadrantSlot slot, Level level, BlockPos pos) {

@@ -68,7 +68,9 @@ public class BoilerPonderPlugin implements PonderPlugin {
                 .addStoryBoard("panel/panel_targets", PanelScenes::targets);
 
         helper.forComponents(DashboardBlocks.DASHBOARDS.values().stream().map(DeferredHolder::getId).toList())
-                .addStoryBoard("dashboard/dashboard", DashboardScenes::desk);
+                .addStoryBoard("dashboard/dashboard", DashboardScenes::desk)
+                .addStoryBoard("dashboard/dashboard", DashboardScenes::controller)
+                .addStoryBoard("dashboard/dashboard", DashboardScenes::items);
     }
 
     private static List<ResourceLocation> fireboxIds() {

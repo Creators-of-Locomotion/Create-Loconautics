@@ -89,6 +89,7 @@
 - Train wheels fit the wheel mount from Offroad.
 - Steering turns a derailed train slowly on the ground.
 - Grates come in eight types and every color, with gem wrapping.
+- Linked Controllers can now be placed on the Dashboard.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.
@@ -102,6 +103,7 @@
 - Boiler bogey tops are gray now.
 - Boiler goggles tell you to fill the Boiler Bogey frequencies.
 - The Industrial Pump now needs an Industrial Iron Sheet instead of a Fluid Pipe.
+- A Linked Controller on the Dashboard now works like on a Lectern.
 
 ### Removed
 - Hullsteel sockets no longer feed water to fireboxes or link to hose nozzles.
@@ -110,6 +112,8 @@
 ### Ponder
 #### Bolted Casing
 - Added scenes for encasing shafts and fluid pipes with Bolted Casing.
+- Added the Using Linked Controllers on Dashboards scene.
+- Added the Displaying Items on Dashboards scene.
 
 ## Ver 0.1.4BETA
 

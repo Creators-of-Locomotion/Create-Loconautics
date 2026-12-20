@@ -7,6 +7,7 @@
     "create.bogey.BogeyShaftedStateMixin",
     "create.bogey.BogeyShaftPropagatorMixin",
     "create.bogey.BogeyGroundShapeMixin",
+    "create.controller.LinkedControllerDashboardPacketMixin",
     "create.whistle.WhistleSurviveMixin",
     "create.whistle.WhistleRaiseMixin",
     "create.whistle.WhistleExtenderRaiseMixin",
@@ -109,6 +110,7 @@
     "create.kinetic.KineticPlacingMixin"
   ],
   "client": [
+    "client.controller.LinkedControllerDashboardClientMixin",
     "client.ct.BakedModelWrapperAccessor",
     "client.ct.CTModelAccessor",
     "client.ct.ConnectedTextureSeamMixin",
