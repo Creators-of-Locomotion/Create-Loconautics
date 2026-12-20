@@ -2,8 +2,10 @@ package com.lycoris.loconautics.network.packets.train;
 
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.trainphysics.SableTrain;
+import com.lycoris.loconautics.trainphysics.drive.TrainPropulsion;
 import com.lycoris.loconautics.trainphysics.drive.TrainSyncCache;
 import com.lycoris.loconautics.trainphysics.portal.PortalTwins;
+import com.lycoris.loconautics.trainphysics.spawn.SubLevelSplitWatcher;
 import com.lycoris.loconautics.trainphysics.state.SableTrainClientRegistry;
 import com.lycoris.loconautics.trainphysics.state.SableTrainRegistry;
 import net.minecraft.core.BlockPos;
@@ -113,14 +115,14 @@ public record SableTrainSyncPacket(UUID subLevelId, UUID trainId, boolean presen
         return new SableTrainSyncPacket(car.subLevelId(), train.id(), true, spacing, consist, train.isDerailed(),
                 train.brakeHard(), train.speed(), train.wheelDrive(), train.offTrackBogeyCount(), driven,
                 (float) train.slipFactor(), Set.copyOf(train.slippingBogeys()),
-                com.lycoris.loconautics.trainphysics.drive.TrainPropulsion.gearedTopBpt(train),
+                TrainPropulsion.gearedTopBpt(train),
                 rollingBogeys(train), train.derailedAtTrackEnd());
     }
 
     private static Set<BlockPos> rollingBogeys(SableTrain train) {
         Set<BlockPos> rolling = new HashSet<>();
         train.car().bogeys().forEach(b -> rolling.add(b.localPos()));
-        rolling.addAll(com.lycoris.loconautics.trainphysics.spawn.SubLevelSplitWatcher.idleBogeysOnRail(train));
+        rolling.addAll(SubLevelSplitWatcher.idleBogeysOnRail(train));
         return rolling;
     }
 

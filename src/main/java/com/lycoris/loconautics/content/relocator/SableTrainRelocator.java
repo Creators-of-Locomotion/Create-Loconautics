@@ -158,24 +158,7 @@ public final class SableTrainRelocator {
             return;
         }
 
-        CompoundTag itemData = RelocatorItemData.read(heldStack);
-        if (itemData != null) {
-            UUID subLevelId = itemTrainSubLevel(itemData);
-            SableTrainClientRegistry.TrainMarker marker = subLevelId == null ? null : SableTrainClientRegistry.get(subLevelId);
-            if (marker == null) {
-                return;
-            }
-            if (LoconauticsConfig.WRENCH_RELOCATION_DERAILED_ONLY.get() && !marker.derailed()) {
-                return;
-            }
-            relocatingSubLevel = subLevelId;
-            relocatingSpacing = marker.consistLength();
-            relocatingName = heldStack.getHoverName().copy();
-            lastHoveredPos = null;
-            lastHoveredResult = null;
-            toVisualise = null;
-            event.setCanceled(true);
-            event.setSwingHand(false);
+        if (RelocatorItemData.read(heldStack) != null) {
             return;
         }
 
@@ -261,15 +244,6 @@ public final class SableTrainRelocator {
             return true;
         }
         return false;
-    }
-
-    @Nullable
-    private static UUID itemTrainSubLevel(CompoundTag tag) {
-        if (RelocatorItemData.isConsist(tag)) {
-            List<UUID> order = RelocatorItemData.consistOrder(tag);
-            return order.isEmpty() ? null : order.get(0);
-        }
-        return RelocatorItemData.carriageId(tag);
     }
 
     public static void clientTick() {

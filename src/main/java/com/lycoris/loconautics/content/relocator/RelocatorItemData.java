@@ -7,12 +7,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemLore;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -21,37 +21,15 @@ import java.util.UUID;
 
 public final class RelocatorItemData {
 
-    public static final String TYPE_CONSIST = "CONSIST";
-    public static final String TYPE_CARRIAGE = "CARRIAGE";
     public static final String TYPE_STORED = "STORED";
 
     private static final String KEY_TYPE = "RelocatorType";
     private static final String KEY_TRAIN = "TrainId";
     private static final String KEY_NAME = "TrainName";
-    private static final String KEY_CONSIST = "ConsistOrder";
-    private static final String KEY_CARRIAGE = "CarriageId";
-    private static final String KEY_LABEL = "CarriageLabel";
     private static final String KEY_STRUCTURES = "Structures";
     private static final String KEY_SPAN = "Span";
 
     private RelocatorItemData() {
-    }
-
-    public static ItemStack forConsist(UUID trainId, @Nullable String trainName, List<UUID> order) {
-        CompoundTag tag = base(TYPE_CONSIST, trainId, trainName);
-        ListTag list = new ListTag();
-        for (UUID id : order) {
-            list.add(StringTag.valueOf(id.toString()));
-        }
-        tag.put(KEY_CONSIST, list);
-        return build(tag, trainName, order.size() + " carriage(s)");
-    }
-
-    public static ItemStack forCarriage(UUID trainId, @Nullable String trainName, UUID subLevelId, String label) {
-        CompoundTag tag = base(TYPE_CARRIAGE, trainId, trainName);
-        tag.putUUID(KEY_CARRIAGE, subLevelId);
-        tag.putString(KEY_LABEL, label);
-        return build(tag, trainName, "carriage " + label);
     }
 
     // the whole cart travels in the item, so it can be put down in a world that never saw the original body
@@ -82,7 +60,7 @@ public final class RelocatorItemData {
         stack.set(DataComponents.CUSTOM_NAME, Component.literal(
                         trainName != null && !trainName.isBlank() ? trainName : "Stored Train")
                 .withStyle(ChatFormatting.AQUA).withStyle(Style.EMPTY.withItalic(false)));
-        stack.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(
+        stack.set(DataComponents.LORE, new ItemLore(
                 List.of(Component.literal(subtitle).withStyle(ChatFormatting.GRAY))));
         return stack;
     }
@@ -140,38 +118,13 @@ public final class RelocatorItemData {
         return tag.getDouble(KEY_SPAN);
     }
 
-    public static boolean isConsist(CompoundTag tag) {
-        return TYPE_CONSIST.equals(tag.getString(KEY_TYPE));
-    }
-
     @Nullable
     public static UUID trainId(CompoundTag tag) {
         return tag.hasUUID(KEY_TRAIN) ? tag.getUUID(KEY_TRAIN) : null;
     }
 
     @Nullable
-    public static UUID carriageId(CompoundTag tag) {
-        return tag.hasUUID(KEY_CARRIAGE) ? tag.getUUID(KEY_CARRIAGE) : null;
-    }
-
-    @Nullable
     public static String name(CompoundTag tag) {
         return tag.contains(KEY_NAME) ? tag.getString(KEY_NAME) : null;
-    }
-
-    public static String label(CompoundTag tag) {
-        return tag.getString(KEY_LABEL);
-    }
-
-    public static List<UUID> consistOrder(CompoundTag tag) {
-        List<UUID> out = new ArrayList<>();
-        ListTag list = tag.getList(KEY_CONSIST, Tag.TAG_STRING);
-        for (int i = 0; i < list.size(); i++) {
-            try {
-                out.add(UUID.fromString(list.getString(i)));
-            } catch (IllegalArgumentException stale) {
-            }
-        }
-        return out;
     }
 }
