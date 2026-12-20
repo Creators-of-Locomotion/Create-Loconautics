@@ -2,6 +2,8 @@ package com.lycoris.loconautics.common.copycat;
 
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 public enum CopycatPlacement implements StringRepresentable {
@@ -12,6 +14,8 @@ public enum CopycatPlacement implements StringRepresentable {
 
     public static final EnumProperty<CopycatPlacement> PLACEMENT =
             EnumProperty.create("placement", CopycatPlacement.class);
+
+    public static final DirectionProperty SPIN = DirectionProperty.create("spin", Direction.Plane.HORIZONTAL);
 
     private final String name;
     private final int pixels;
@@ -35,6 +39,21 @@ public enum CopycatPlacement implements StringRepresentable {
             return TOP;
         }
         return height > 1.0 / 3.0 ? CENTER : BOTTOM;
+    }
+
+    // offset of a neighbor along the plate height, for plates lying flat that follows the spin
+    public static int heightOffset(Direction facing, Direction spin, int dx, int dy, int dz) {
+        int along = switch (spin) {
+            case EAST -> -dx;
+            case SOUTH -> -dz;
+            case WEST -> dx;
+            default -> dz;
+        };
+        return switch (facing) {
+            case UP -> along;
+            case DOWN -> -along;
+            default -> dy;
+        };
     }
 
     public CopycatPlacement next() {

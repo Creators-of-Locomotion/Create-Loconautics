@@ -1,25 +1,13 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "loconautics:experimental",
-      "feature": "industrialFluids"
-    }
-  ],
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
-  "pattern": [
-    "AB"
-  ],
-  "key": {
-    "A": {
-      "item": "create:cogwheel"
+    "neoforge:conditions": [
+        {"type": "loconautics:experimental", "feature": "industrialFluids"}
+    ],
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "pattern": ["AB"],
+    "key": {
+        "A": {"item": "create:cogwheel"},
+        "B": {"item": "loconautics:industrial_iron_sheet"}
     },
-    "B": {
-      "item": "create:fluid_pipe"
-    }
-  },
-  "result": {
-    "id": "loconautics:industrial_pump",
-    "count": 1
-  }
+    "result": {"id": "loconautics:industrial_pump", "count": 1}
 }

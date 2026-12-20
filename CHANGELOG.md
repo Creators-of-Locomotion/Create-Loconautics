@@ -53,6 +53,11 @@
 - Ropes no longer tangle when you skim back and forth in a Flashback replay.
 - The scroll picker and variant picker now open from the off hand.
 - The Industrial Pump now uses stress like a Mechanical Pump.
+- Smoke no longer leaks through the walls of a moving body.
+- Severed seams now survive Sable assembly and disassembly.
+- Copycat headstocks and knuckles no longer join across a gap.
+- Copycat headstocks placed on the ground or ceiling now turn with your look.
+- Copycat headstocks and knuckles with glass no longer draw faces on the inside.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.
@@ -96,6 +101,7 @@
 - Folded creative tab slots open as a bubble menu.
 - Boiler bogey tops are gray now.
 - Boiler goggles tell you to fill the Boiler Bogey frequencies.
+- The Industrial Pump now needs an Industrial Iron Sheet instead of a Fluid Pipe.
 
 ### Removed
 - Hullsteel sockets no longer feed water to fireboxes or link to hose nozzles.

@@ -50,10 +50,19 @@ public final class CopycatQuads {
             AABB at = piece.box();
             Vec3 move = new Vec3(at.minX - source.minX, at.minY - source.minY, at.minZ - source.minZ);
             for (BakedQuad quad : template) {
+                if (depthAxis != ALL_AXES && !onSource(quad.getDirection(), source)) continue;
                 out.add(BakedQuadHelper.cloneWithCustomGeometry(quad,
                         BakedModelHelper.cropAndMove(quad.getVertices(), quad.getSprite(), source, move)));
             }
         }
+    }
+
+    // a face whose plane lies outside the piece would be squashed onto its edge as an inner face
+    private static boolean onSource(Direction face, AABB source) {
+        double plane = face.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1.0 : 0.0;
+        double min = face.getAxis().choose(source.minX, source.minY, source.minZ);
+        double max = face.getAxis().choose(source.maxX, source.maxY, source.maxZ);
+        return plane >= min - 1.0E-6 && plane <= max + 1.0E-6;
     }
 
     private record Piece(AABB box, boolean[] high) {}

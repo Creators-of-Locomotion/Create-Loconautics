@@ -38,6 +38,7 @@
     "sable.collision.SubLevelFluidNotSolidMixin",
     "sable.assembly.SubLevelSplitKeepBogeyMixin",
     "sable.assembly.SubLevelAssemblyRotationPointMixin",
+    "sable.assembly.SubLevelAssemblySeamsMixin",
     "sable.assembly.SubLevelAssemblyTrainMixin",
     "sable.assembly.SubLevelAssemblyPanelTargetsMixin",
     "sable.assembly.SimMergeSableTrainMixin",

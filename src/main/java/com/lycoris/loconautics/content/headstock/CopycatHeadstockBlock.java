@@ -41,14 +41,21 @@ public class CopycatHeadstockBlock extends DirectionalBlock
 
     private static final Map<CopycatPlacement, Map<Direction, VoxelShape>> SHAPES = new EnumMap<>(CopycatPlacement.class);
 
+    private static final Map<CopycatPlacement, Map<Direction, Map<Direction, VoxelShape>>> FLAT_SHAPES =
+            new EnumMap<>(CopycatPlacement.class);
+
     static {
         for (CopycatPlacement placement : CopycatPlacement.values()) {
             VoxelShape north = Block.box(0, 4, 13, 16, 16, 16).move(0.0, placement.blocks(), 0.0);
             Map<Direction, VoxelShape> byFacing = new EnumMap<>(Direction.class);
             byFacing.putAll(VoxelShapes.byHorizontalFacing(north));
-            byFacing.put(Direction.DOWN, tiltedFromNorth(north, true));
-            byFacing.put(Direction.UP, tiltedFromNorth(north, false));
+            VoxelShape down = tiltedFromNorth(north, true);
+            VoxelShape up = tiltedFromNorth(north, false);
+            byFacing.put(Direction.DOWN, down);
+            byFacing.put(Direction.UP, up);
             SHAPES.put(placement, byFacing);
+            FLAT_SHAPES.put(placement, Map.of(Direction.DOWN, VoxelShapes.byHorizontalFacing(down),
+                    Direction.UP, VoxelShapes.byHorizontalFacing(up)));
         }
     }
 
@@ -66,7 +73,8 @@ public class CopycatHeadstockBlock extends DirectionalBlock
         super(properties);
         registerDefaultState(stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
-                .setValue(CopycatPlacement.PLACEMENT, CopycatPlacement.TOP));
+                .setValue(CopycatPlacement.PLACEMENT, CopycatPlacement.TOP)
+                .setValue(CopycatPlacement.SPIN, Direction.NORTH));
     }
 
     @Override
@@ -76,7 +84,7 @@ public class CopycatHeadstockBlock extends DirectionalBlock
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, CopycatPlacement.PLACEMENT);
+        builder.add(FACING, CopycatPlacement.PLACEMENT, CopycatPlacement.SPIN);
     }
 
     @Override
@@ -84,13 +92,21 @@ public class CopycatHeadstockBlock extends DirectionalBlock
         Direction facing = context.getClickedFace();
         return defaultBlockState()
                 .setValue(FACING, facing)
+                .setValue(CopycatPlacement.SPIN, context.getHorizontalDirection())
                 .setValue(CopycatPlacement.PLACEMENT, facing.getAxis() == Direction.Axis.Y
                         ? aimedAlongDepth(context, facing)
                         : CopycatPlacement.aimedAt(context));
     }
 
     private static CopycatPlacement aimedAlongDepth(BlockPlaceContext context, Direction facing) {
-        double depth = context.getClickLocation().z - context.getClickedPos().getZ();
+        double x = context.getClickLocation().x - context.getClickedPos().getX();
+        double z = context.getClickLocation().z - context.getClickedPos().getZ();
+        double depth = switch (context.getHorizontalDirection()) {
+            case EAST -> 1.0 - x;
+            case SOUTH -> 1.0 - z;
+            case WEST -> x;
+            default -> z;
+        };
         if (facing == Direction.DOWN) {
             depth = 1.0 - depth;
         }
@@ -102,7 +118,12 @@ public class CopycatHeadstockBlock extends DirectionalBlock
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPES.get(state.getValue(CopycatPlacement.PLACEMENT)).get(state.getValue(FACING));
+        CopycatPlacement placement = state.getValue(CopycatPlacement.PLACEMENT);
+        Direction facing = state.getValue(FACING);
+        if (facing.getAxis() == Direction.Axis.Y) {
+            return FLAT_SHAPES.get(placement).get(facing).get(state.getValue(CopycatPlacement.SPIN));
+        }
+        return SHAPES.get(placement).get(facing);
     }
 
     @Override

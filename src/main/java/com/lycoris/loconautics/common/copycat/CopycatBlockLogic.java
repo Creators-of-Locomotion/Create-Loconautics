@@ -187,20 +187,37 @@ public final class CopycatBlockLogic {
         return null;
     }
 
-    public static boolean connectsTo(BlockGetter level, BlockPos from, BlockPos to, BlockState state) {
+    public static boolean connectsTo(BlockGetter level, BlockPos from, BlockPos to) {
+        BlockState state = level.getBlockState(from);
         Direction facing = facingOf(state);
         BlockState other = level.getBlockState(to);
         if (facing == null || !(level.getBlockEntity(to) instanceof CopycatMaterialHolder)
                 || facingOf(other) != facing
-                || other.getValue(CopycatPlacement.PLACEMENT) != state.getValue(CopycatPlacement.PLACEMENT)) {
+                || !other.hasProperty(CopycatPlacement.PLACEMENT)
+                || facing.getAxis() == Direction.Axis.Y && !other.hasProperty(CopycatPlacement.SPIN)) {
             return false;
         }
         BlockPos diff = to.subtract(from);
-        return facing.getAxis().choose(diff.getX(), diff.getY(), diff.getZ()) == 0;
+        if (facing.getAxis().choose(diff.getX(), diff.getY(), diff.getZ()) != 0) {
+            return false;
+        }
+        Direction spin = facing.getAxis() == Direction.Axis.Y ? state.getValue(CopycatPlacement.SPIN) : Direction.NORTH;
+        if (facing.getAxis() == Direction.Axis.Y && other.getValue(CopycatPlacement.SPIN) != spin) {
+            return false;
+        }
+        int up = CopycatPlacement.heightOffset(facing, spin, diff.getX(), diff.getY(), diff.getZ());
+        int own = state.getValue(CopycatPlacement.PLACEMENT).pixels();
+        int theirs = other.getValue(CopycatPlacement.PLACEMENT).pixels();
+        if (up == 0) {
+            return own == theirs;
+        }
+        // plates are 12 pixels tall, stacked ones join only when they touch
+        return Math.abs(up) == 1 && Math.abs(diff.getX()) + Math.abs(diff.getY()) + Math.abs(diff.getZ()) == 1
+                && theirs == own - 4 * up;
     }
 
     public static BlockState appearance(BlockState state, BlockGetter level, BlockPos pos, @Nullable BlockPos queryPos) {
-        if (queryPos == null || !connectsTo(level, queryPos, pos, state)
+        if (queryPos == null || !connectsTo(level, queryPos, pos)
                 || !(level.getBlockEntity(pos) instanceof CopycatMaterialHolder holder)) {
             return state;
         }

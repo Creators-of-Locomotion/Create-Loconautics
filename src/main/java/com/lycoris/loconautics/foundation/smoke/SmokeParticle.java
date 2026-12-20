@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Quaternionf;
+import org.joml.Vector3d;
 import org.joml.Vector3f;
 
 public class SmokeParticle extends TextureSheetParticle {
@@ -148,7 +149,9 @@ public class SmokeParticle extends TextureSheetParticle {
         if (solidAt(nx, ny, nz)) {
             nz = this.z;
         }
-        this.setPos(nx, ny, nz);
+        Vector3d hull = new Vector3d(nx, ny, nz);
+        SmokeHull.resolve(this.level, new Vector3d(this.x, this.y, this.z), hull);
+        this.setPos(hull.x, hull.y, hull.z);
     }
 
     private boolean solidAt(double x, double y, double z) {

@@ -30,12 +30,24 @@ public class CopycatBoxesModel extends CopycatModel {
     private final List<AABB> boxes;
     private final int depthAxis;
     private final AABB shape;
+    private final Direction mount;
 
     public CopycatBoxesModel(BakedModel originalModel, List<AABB> boxes, ModelState modelState) {
         super(originalModel);
         this.boxes = boxes.stream().map(box -> rotate(box, modelState.getRotation().getMatrix())).toList();
         this.depthAxis = thinnestAxis(this.boxes);
         this.shape = bounds(this.boxes);
+        this.mount = mountSide(this.shape, this.depthAxis);
+    }
+
+    // the face on the block edge sits against its support, a see through material would show it from above
+    private static Direction mountSide(AABB shape, int axis) {
+        double min = axis == 0 ? shape.minX : axis == 1 ? shape.minY : shape.minZ;
+        double max = axis == 0 ? shape.maxX : axis == 1 ? shape.maxY : shape.maxZ;
+        Direction.Axis a = Direction.Axis.values()[axis];
+        if (max >= 1.0 - 1.0E-6 && min > 1.0E-6) return Direction.fromAxisAndDirection(a, Direction.AxisDirection.POSITIVE);
+        if (min <= 1.0E-6 && max < 1.0 - 1.0E-6) return Direction.fromAxisAndDirection(a, Direction.AxisDirection.NEGATIVE);
+        return null;
     }
 
     private static AABB bounds(List<AABB> boxes) {
@@ -81,7 +93,7 @@ public class CopycatBoxesModel extends CopycatModel {
         super.gatherModelData(builder, world, pos, state, blockEntityData);
         BlockState material = getMaterial(blockEntityData);
         FilteredBlockAndTintGetter neighbors = new FilteredBlockAndTintGetter(world,
-                target -> CopycatBlockLogic.connectsTo(world, pos, target, state));
+                target -> CopycatBlockLogic.connectsTo(world, pos, target));
         return builder.with(DONOR_DATA, getModelOf(material).getModelData(neighbors, pos, material, ModelData.EMPTY));
     }
 
@@ -94,7 +106,8 @@ public class CopycatBoxesModel extends CopycatModel {
             return super.getQuads(state, side, rand, data, renderType);
         }
         if (renderType != null && !getModelOf(material).getRenderTypes(material, rand, donorData).contains(renderType)) {
-            return originalModel.getQuads(state, side, rand, data, renderType);
+            return AllBlocks.COPYCAT_BASE.has(material)
+                    ? originalModel.getQuads(state, side, rand, data, renderType) : List.of();
         }
         return getCroppedQuads(state, side, rand, material, donorData, renderType);
     }
@@ -103,6 +116,7 @@ public class CopycatBoxesModel extends CopycatModel {
     protected List<BakedQuad> getCroppedQuads(BlockState state, Direction side, RandomSource rand,
                                               BlockState material, ModelData wrappedData, RenderType renderType) {
         List<BakedQuad> template = getModelOf(material).getQuads(material, side, rand, wrappedData, renderType);
+        if (mount != null && side == mount) return List.of();
         List<BakedQuad> quads = new ArrayList<>(template.size() * boxes.size());
         for (AABB box : boxes) {
             CopycatQuads.cropQuads(quads, template, box, depthAxis, shape);
