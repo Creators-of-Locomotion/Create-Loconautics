@@ -33,6 +33,7 @@ public final class LoconauticsConfig {
 
     public static ModConfigSpec.BooleanValue WRENCH_RELOCATION_ENABLED;
     public static ModConfigSpec.BooleanValue WRENCH_RELOCATION_DERAILED_ONLY;
+    public static ModConfigSpec.BooleanValue RELOCATOR_CREATIVE_ONLY;
 
     public static ModConfigSpec.IntValue RAIL_SEARCH_RADIUS;
 
@@ -234,6 +235,10 @@ public final class LoconauticsConfig {
         WRENCH_RELOCATION_DERAILED_ONLY = BUILDER
                 .translation(TRANSLATION_PREFIX + "train.relocation.derailedOnly")
                 .define("derailedOnly", false);
+
+        RELOCATOR_CREATIVE_ONLY = BUILDER
+                .translation(TRANSLATION_PREFIX + "train.relocation.creativeOnly")
+                .define("creativeOnly", true);
 
         BUILDER.pop();
 

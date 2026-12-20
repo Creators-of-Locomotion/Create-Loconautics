@@ -47,7 +47,7 @@ public record PlaceStoredTrainPacket(RailPick pick, Vec3 lookAngle, boolean offH
 
     public static void handle(PlaceStoredTrainPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player) || player.isSpectator() || !player.isCreative()
+            if (!(context.player() instanceof ServerPlayer player) || player.isSpectator() || !SableTrainRelocatePacket.mayUseRelocator(player)
                     || !player.mayBuild() || !usableLook(packet.lookAngle())) {
                 return;
             }

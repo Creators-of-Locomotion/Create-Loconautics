@@ -93,6 +93,7 @@
 - Steering turns a derailed train slowly on the ground.
 - Grates come in eight types and every color, with gem wrapping.
 - Linked Controllers can now be placed on the Dashboard.
+- A config option lets survival players use the Creative Train Relocator.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.

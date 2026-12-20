@@ -122,6 +122,14 @@ public final class SableTrainRelocator {
             return;
         }
 
+        if (isRelocator(player.getItemInHand(event.getHand())) && !SableTrainRelocatePacket.mayUseRelocator(player)) {
+            player.displayClientMessage(
+                    Component.translatable("message.loconautics.relocator.disabled").withStyle(ChatFormatting.RED), true);
+            event.setCanceled(true);
+            event.setSwingHand(false);
+            return;
+        }
+
         if (storedTrain) {
             placeStored(event, mc, player);
             return;

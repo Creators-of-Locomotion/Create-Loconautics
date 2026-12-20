@@ -2,6 +2,7 @@ package com.lycoris.loconautics.network.packets.train;
 
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.common.sable.SubLevelData;
+import com.lycoris.loconautics.config.LoconauticsConfig;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import com.lycoris.loconautics.trainphysics.SableTrain;
 import com.lycoris.loconautics.trainphysics.portal.PortalTwins;
@@ -79,8 +80,12 @@ public record SableTrainRelocatePacket(UUID subLevelId, RailPick pick, Vec3 look
     }
 
     public static boolean mayRelocate(ServerPlayer player, Vec3 look, BlockPos pos) {
-        return player.isCreative() && Double.isFinite(look.x) && Double.isFinite(look.y) && Double.isFinite(look.z)
+        return mayUseRelocator(player) && Double.isFinite(look.x) && Double.isFinite(look.y) && Double.isFinite(look.z)
                 && player.level().isLoaded(pos);
+    }
+
+    public static boolean mayUseRelocator(Player player) {
+        return player.isCreative() || !LoconauticsConfig.RELOCATOR_CREATIVE_ONLY.get();
     }
 
     public static boolean holdsRelocator(ServerPlayer player) {
