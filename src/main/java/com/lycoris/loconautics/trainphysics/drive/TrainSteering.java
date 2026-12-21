@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.trainphysics.drive;
 
+import com.lycoris.loconautics.config.DiagnosticsConfig;
 import com.lycoris.loconautics.content.analogcontroller.AnalogControllerBlockEntity;
 import com.lycoris.loconautics.foundation.debug.SteerTrace;
 import com.lycoris.loconautics.trainphysics.SableTrain;
@@ -43,7 +44,9 @@ final class TrainSteering {
         for (SableTrain.Bogey bogey : car.bogeys()) {
             SteerTrace.owner(bogey.rail(), car.subLevelId());
         }
-        tagJunctions(train, car.subLevelId() + " mode=" + describeMode(train, input, front, leader, ahead));
+        if (DiagnosticsConfig.debugOutput()) {
+            tagJunctions(train, car.subLevelId() + " mode=" + describeMode(train, input, front, leader, ahead));
+        }
 
         if (front == null || input == 0) {
             boolean isLeader = leader != null && car.subLevelId().equals(leader.car().subLevelId());

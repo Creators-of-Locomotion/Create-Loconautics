@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.foundation.debug;
 
 import com.lycoris.loconautics.LoconauticsConstants;
+import com.lycoris.loconautics.config.DiagnosticsConfig;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -69,7 +70,7 @@ public final class TickMeter {
         tickStart = System.nanoTime();
         serverThread = Thread.currentThread();
         lastStartNanos = tickStart;
-        if (sampler == null) {
+        if (sampler == null && DiagnosticsConfig.debugOutput()) {
             sampler = new Thread(TickMeter::sample, "loconautics tick sampler");
             sampler.setDaemon(true);
             sampler.start();

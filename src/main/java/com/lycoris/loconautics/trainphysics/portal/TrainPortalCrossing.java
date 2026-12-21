@@ -514,7 +514,7 @@ public final class TrainPortalCrossing {
                 PortalTrace.id(train.car().subLevelId()), chain.size(), past.size(), result.ok(), result.moved(),
                 handMs, PortalTwins.debugCounts());
         if (!result.ok()) {
-            LoconauticsConstants.LOGGER.warn("[issue286] [issue281] handover failed car={} chain={} moved={} why={}",
+            LoconauticsConstants.TRACE.warn("[issue286] [issue281] handover failed car={} chain={} moved={} why={}",
                     PortalTrace.id(train.car().subLevelId()), chain.size(), result.moved(), result.failure());
             crossing.retryAt = now + RETRY_TICKS;
             return;

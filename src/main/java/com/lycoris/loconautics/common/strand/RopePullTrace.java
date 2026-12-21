@@ -2,6 +2,7 @@ package com.lycoris.loconautics.common.strand;
 
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.common.sable.BodyRef;
+import com.lycoris.loconautics.config.DiagnosticsConfig;
 import com.lycoris.loconautics.trainphysics.TrainConsist;
 import com.lycoris.loconautics.trainphysics.drive.ExternalForceDerail;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
@@ -121,6 +122,9 @@ public final class RopePullTrace {
     }
 
     static void sample(AttachedRopePhysicsObject rope, ServerLevel level) {
+        if (!DiagnosticsConfig.debugOutput()) {
+            return;
+        }
         StrandEnd startEnd = rope.endOf(RopeHandle.AttachmentPoint.START);
         StrandEnd endEnd = rope.endOf(RopeHandle.AttachmentPoint.END);
         if (startEnd == null || endEnd == null) {

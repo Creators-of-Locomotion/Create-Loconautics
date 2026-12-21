@@ -3,9 +3,11 @@ package com.lycoris.loconautics.trainphysics.rail;
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.common.track.TrackProfile;
 import com.lycoris.loconautics.compat.railways.RailwaysSwitches;
+import com.lycoris.loconautics.config.DiagnosticsConfig;
 import com.lycoris.loconautics.foundation.debug.SteerTrace;
 import com.lycoris.loconautics.config.ExperimentalConfig;
 import com.lycoris.loconautics.trainphysics.portal.PortalFrame;
+import com.simibubi.create.Create;
 import com.simibubi.create.content.trains.entity.TravellingPoint;
 import com.simibubi.create.content.trains.entity.TravellingPoint.IPortalListener;
 import com.simibubi.create.content.trains.entity.TravellingPoint.ITrackSelector;
@@ -38,7 +40,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import static com.lycoris.loconautics.foundation.math.VecMath.perpendicularUp;
 
 public final class RailCarriage {
-
     private TrackGraph graph;
     private final TravellingPoint leading;
     private final TravellingPoint trailing;
@@ -54,7 +55,7 @@ public final class RailCarriage {
     private TurnMemory.BogeyId turnId;
     private TravellingPoint followTarget;
     private String junctionTag = "unset";
-    private List<net.createmod.catnip.data.Couple<TrackNode>> path;
+    private List<Couple<TrackNode>> path;
     private final double bogeySpacing;
     private final Vec3 upNormal;
     private double speed;
@@ -118,8 +119,9 @@ public final class RailCarriage {
         adoptLiveGraph();
         // physics substeps run between server ticks, so a rebuilt graph must not be walked with stale nodes
         rebind();
-        Vec3 hopCenterBefore = hopCenter();
-        String hopKindBefore = hopKind(leading) + "/" + hopKind(trailing);
+        boolean hopTraceOn = DiagnosticsConfig.debugOutput();
+        Vec3 hopCenterBefore = hopTraceOn ? hopCenter() : null;
+        String hopKindBefore = hopTraceOn ? hopKind(leading) + "/" + hopKind(trailing) : "";
         double hopMoved = 0.0;
         if (!stopped && speed != 0.0) {
             Couple<TrackNodeLocation> heldPortal = pendingPortal;
@@ -138,7 +140,7 @@ public final class RailCarriage {
                     : (path != null && !path.isEmpty()) ? "path"
                     : followTarget != null && turnLog == null ? "follow" : "steer";
             ITrackSelector frontSelector = (g, pair) -> {
-                java.util.Map.Entry<TrackNode, TrackEdge> entry = chosenSelector.apply(g, pair);
+                Map.Entry<TrackNode, TrackEdge> entry = chosenSelector.apply(g, pair);
                 Map.Entry<TrackNode, TrackEdge> settled = settleTurn(g, front, pair.getFirst(),
                         pair.getSecond(), entry);
                 LoconauticsConstants.LOGGER.info("[issue274] junction {} selector={} options={} picked={} settled={} of {} speed={} "
@@ -232,6 +234,9 @@ public final class RailCarriage {
 
     // temporary, tag hopsnap
     private void traceHopSnap(Vec3 centerBefore, String kindBefore, double moved) {
+        if (!DiagnosticsConfig.debugOutput()) {
+            return;
+        }
         Vec3 centerAfter = hopCenter();
         String kindAfter = hopKind(leading) + "/" + hopKind(trailing);
         double jump = centerBefore == null || centerAfter == null ? 0.0 : centerAfter.distanceTo(centerBefore);
@@ -518,9 +523,9 @@ public final class RailCarriage {
         return new Vec3(w.x, w.y, w.z);
     }
 
-    private static String nodeList(java.util.List<java.util.Map.Entry<TrackNode, TrackEdge>> options) {
+    private static String nodeList(List<Map.Entry<TrackNode, TrackEdge>> options) {
         StringBuilder out = new StringBuilder();
-        for (java.util.Map.Entry<TrackNode, TrackEdge> option : options) {
+        for (Map.Entry<TrackNode, TrackEdge> option : options) {
             out.append(option.getKey().getLocation().getLocation()).append(' ');
         }
         return out.toString().trim();
@@ -532,7 +537,7 @@ public final class RailCarriage {
 
     private ITrackSelector steerSelector(TravellingPoint point) {
         return (g, pair) -> {
-            java.util.List<java.util.Map.Entry<TrackNode, TrackEdge>> targets = pair.getSecond();
+            List<Map.Entry<TrackNode, TrackEdge>> targets = pair.getSecond();
             if (targets.size() == 1) {
                 return recordTurn(targets.get(0));
             }
@@ -570,11 +575,11 @@ public final class RailCarriage {
         return best != null ? best : targets.get(0);
     }
 
-    private java.util.Map.Entry<TrackNode, TrackEdge> bestByGoal(
-            java.util.List<java.util.Map.Entry<TrackNode, TrackEdge>> targets, Vec3 goal, boolean straight) {
-        java.util.Map.Entry<TrackNode, TrackEdge> best = null;
+    private Map.Entry<TrackNode, TrackEdge> bestByGoal(
+            List<Map.Entry<TrackNode, TrackEdge>> targets, Vec3 goal, boolean straight) {
+        Map.Entry<TrackNode, TrackEdge> best = null;
         double bestScore = -Double.MAX_VALUE;
-        for (java.util.Map.Entry<TrackNode, TrackEdge> entry : targets) {
+        for (Map.Entry<TrackNode, TrackEdge> entry : targets) {
             Vec3 outgoing = homeDir(entry.getValue(), entry.getValue().getDirection(true));
             Vec3 far = homeDir(entry.getValue(), entry.getValue().getDirection(false));
             double near = goal.x * outgoing.x + goal.z * outgoing.z;
@@ -593,9 +598,9 @@ public final class RailCarriage {
         this.turnId = id;
     }
 
-    private java.util.Map.Entry<TrackNode, TrackEdge> settleTurn(TrackGraph g, TravellingPoint front, boolean forward,
-            java.util.List<java.util.Map.Entry<TrackNode, TrackEdge>> options,
-            java.util.Map.Entry<TrackNode, TrackEdge> own) {
+    private Map.Entry<TrackNode, TrackEdge> settleTurn(TrackGraph g, TravellingPoint front, boolean forward,
+            List<Map.Entry<TrackNode, TrackEdge>> options,
+            Map.Entry<TrackNode, TrackEdge> own) {
         if (turnMemory == null || front.edge == null) {
             return own;
         }
@@ -606,13 +611,13 @@ public final class RailCarriage {
         return turnMemory.settle(front.edge, forward, options, own, plannedTurn(g, options), turnId);
     }
 
-    private java.util.Map.Entry<TrackNode, TrackEdge> plannedTurn(TrackGraph g,
-            java.util.List<java.util.Map.Entry<TrackNode, TrackEdge>> options) {
-        java.util.List<Couple<TrackNode>> route = turnMemory.route();
+    private Map.Entry<TrackNode, TrackEdge> plannedTurn(TrackGraph g,
+            List<Map.Entry<TrackNode, TrackEdge>> options) {
+        List<Couple<TrackNode>> route = turnMemory.route();
         if (route != null) {
             for (Couple<TrackNode> leg : route) {
                 TrackEdge edge = g.getConnection(leg);
-                for (java.util.Map.Entry<TrackNode, TrackEdge> entry : options) {
+                for (Map.Entry<TrackNode, TrackEdge> entry : options) {
                     if (entry.getValue() == edge) {
                         return entry;
                     }
@@ -623,7 +628,7 @@ public final class RailCarriage {
         return goal == null ? null : bestByGoal(options, goal, false);
     }
 
-    private java.util.Map.Entry<TrackNode, TrackEdge> recordTurn(java.util.Map.Entry<TrackNode, TrackEdge> entry) {
+    private Map.Entry<TrackNode, TrackEdge> recordTurn(Map.Entry<TrackNode, TrackEdge> entry) {
         if (turnLog != null && turnLeader) {
             turnLog.record(entry.getKey());
             turnCursor = turnLog.head();
@@ -633,11 +638,11 @@ public final class RailCarriage {
 
     private ITrackSelector replaySelector(TravellingPoint point) {
         return (g, pair) -> {
-            java.util.List<java.util.Map.Entry<TrackNode, TrackEdge>> targets = pair.getSecond();
+            List<Map.Entry<TrackNode, TrackEdge>> targets = pair.getSecond();
             TrackNode want = turnLog.at(turnCursor);
             if (want != null) {
                 turnCursor++;
-                for (java.util.Map.Entry<TrackNode, TrackEdge> entry : targets) {
+                for (Map.Entry<TrackNode, TrackEdge> entry : targets) {
                     if (entry.getKey() == want) {
                         return entry;
                     }
@@ -678,22 +683,22 @@ public final class RailCarriage {
 
     private ITrackSelector pathSelector() {
         return (g, pair) -> {
-            java.util.List<java.util.Map.Entry<TrackNode, TrackEdge>> options = pair.getSecond();
-            java.util.Map.Entry<TrackNode, TrackEdge> picked = pickAlong(path, g, options);
+            List<Map.Entry<TrackNode, TrackEdge>> options = pair.getSecond();
+            Map.Entry<TrackNode, TrackEdge> picked = pickAlong(path, g, options);
             return recordTurn(picked != null ? picked : options.get(0));
         };
     }
 
     // the selector only fires at real junctions, so the head of the route is stale by every straight hop since
-    public static java.util.Map.Entry<TrackNode, TrackEdge> pickAlong(
-            List<net.createmod.catnip.data.Couple<TrackNode>> route, TrackGraph g,
-            java.util.List<java.util.Map.Entry<TrackNode, TrackEdge>> options) {
+    public static Map.Entry<TrackNode, TrackEdge> pickAlong(
+            List<Couple<TrackNode>> route, TrackGraph g,
+            List<Map.Entry<TrackNode, TrackEdge>> options) {
         if (route == null || route.isEmpty()) {
             return null;
         }
         for (int i = 0; i < route.size(); i++) {
             TrackEdge targetEdge = g.getConnection(route.get(i));
-            for (java.util.Map.Entry<TrackNode, TrackEdge> entry : options) {
+            for (Map.Entry<TrackNode, TrackEdge> entry : options) {
                 if (entry.getValue() == targetEdge) {
                     route.subList(0, i + 1).clear();
                     return entry;
@@ -703,11 +708,11 @@ public final class RailCarriage {
         return null;
     }
 
-    public List<net.createmod.catnip.data.Couple<TrackNode>> remainingPath() {
+    public List<Couple<TrackNode>> remainingPath() {
         return path;
     }
 
-    public void setPath(List<net.createmod.catnip.data.Couple<TrackNode>> route) {
+    public void setPath(List<Couple<TrackNode>> route) {
         this.path = route;
     }
 
@@ -989,8 +994,6 @@ public final class RailCarriage {
         return f.normalize();
     }
 
-
-
     private Vector3d upRef() {
         Pose3dc pose = poseOf(leading);
         Vector3d local = restUp();
@@ -1206,7 +1209,7 @@ public final class RailCarriage {
     }
 
     private void adoptLiveGraph() {
-        var networks = com.simibubi.create.Create.RAILWAYS.trackNetworks;
+        var networks = Create.RAILWAYS.trackNetworks;
         if (graph == null || networks == null) {
             return;
         }

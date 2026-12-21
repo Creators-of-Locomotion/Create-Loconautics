@@ -1,11 +1,13 @@
 package com.lycoris.loconautics.common.impact;
 
 import com.lycoris.loconautics.LoconauticsConstants;
+import com.lycoris.loconautics.config.DiagnosticsConfig;
 import com.lycoris.loconautics.trainphysics.SableTrain;
 import com.lycoris.loconautics.common.sable.SubLevelData;
 import com.lycoris.loconautics.trainphysics.TrainConsist;
 import com.lycoris.loconautics.trainphysics.state.SableTrainRegistry;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import java.util.Locale;
 import net.minecraft.server.level.ServerLevel;
 import org.joml.Vector3d;
 
@@ -16,7 +18,6 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class ImpactSpread {
-
     private static final double FALLOFF_PER_CAR = 0.7;
     private static final double MIN_SPEED_CHANGE = 0.05;
 
@@ -31,9 +32,11 @@ public final class ImpactSpread {
             return;
         }
         UUID startId = struck.car().subLevelId();
-        LoconauticsConstants.LOGGER.info("[issue283] spread from {} dv={} neighbours={} skipStruck={}", startId,
-                String.format(java.util.Locale.ROOT, "%.2f", deltaV.length()), TrainConsist.neighbours(level, startId),
-                skipStruck);
+        if (DiagnosticsConfig.debugOutput()) {
+            LoconauticsConstants.LOGGER.info("[issue283] spread from {} dv={} neighbours={} skipStruck={}", startId,
+                    String.format(Locale.ROOT, "%.2f", deltaV.length()),
+                    TrainConsist.neighbours(level, startId), skipStruck);
+        }
         Set<UUID> visited = new HashSet<>();
         Deque<Hop> queue = new ArrayDeque<>();
         queue.add(new Hop(startId, 1.0));
@@ -67,7 +70,7 @@ public final class ImpactSpread {
         }
         double change = deltaV.length();
         LoconauticsConstants.LOGGER.info("[issue283] car {} takes {} b/s derails={}", id,
-                String.format(java.util.Locale.ROOT, "%.2f", change), TrainImpacts.derails(change));
+                String.format(Locale.ROOT, "%.2f", change), TrainImpacts.derails(change));
         if (TrainImpacts.derails(change)) {
             TrainImpacts.throwOff(car, sub, deltaV);
         } else if (car.isDerailed() || car.isPhysics()) {

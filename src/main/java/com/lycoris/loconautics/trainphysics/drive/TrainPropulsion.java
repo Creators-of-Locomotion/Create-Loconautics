@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.trainphysics.drive;
 
+import com.lycoris.loconautics.config.DiagnosticsConfig;
 import com.lycoris.loconautics.config.LoconauticsConfig;
 import com.lycoris.loconautics.content.bearingaxle.BearingAxleBlock;
 import com.lycoris.loconautics.content.bearingaxle.BearingAxleBlockEntity;
@@ -254,7 +255,8 @@ public final class TrainPropulsion {
 
     // temporary, tag reload301, why a reloaded train keeps driving with nobody at the controls
     private static void traceReload301(SableTrain train, ConsistPower.Result power, boolean driven) {
-        if (train.level().getGameTime() % 20 != 0 || Math.abs(train.targetSpeed()) < 1.0e-6) {
+        if (!DiagnosticsConfig.debugOutput() || train.level().getGameTime() % 20 != 0
+                || Math.abs(train.targetSpeed()) < 1.0e-6) {
             return;
         }
         com.lycoris.loconautics.content.analogcontroller.AnalogControllerBlockEntity controller =

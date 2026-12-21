@@ -2,6 +2,7 @@ package com.lycoris.loconautics.trainphysics.debug;
 
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.common.sable.SubLevelOverlap;
+import com.lycoris.loconautics.config.DiagnosticsConfig;
 import com.lycoris.loconautics.trainphysics.state.TrainResidency;
 import com.lycoris.loconautics.trainphysics.portal.PortalTwins;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
@@ -38,14 +39,14 @@ public final class PortalLagTrace {
 
     @SubscribeEvent
     public static void onLevelPre(LevelTickEvent.Pre event) {
-        if (event.getLevel() instanceof ServerLevel level) {
+        if (DiagnosticsConfig.debugOutput() && event.getLevel() instanceof ServerLevel level) {
             LEVEL_START.put(level.dimension(), System.nanoTime());
         }
     }
 
     @SubscribeEvent
     public static void onLevelPost(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level)) {
+        if (!DiagnosticsConfig.debugOutput() || !(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
         Long start = LEVEL_START.get(level.dimension());
@@ -63,11 +64,17 @@ public final class PortalLagTrace {
 
     @SubscribeEvent
     public static void onTickPre(ServerTickEvent.Pre event) {
+        if (!DiagnosticsConfig.debugOutput()) {
+            return;
+        }
         tickStart = System.nanoTime();
     }
 
     @SubscribeEvent
     public static void onTickPost(ServerTickEvent.Post event) {
+        if (!DiagnosticsConfig.debugOutput()) {
+            return;
+        }
         long ms = (System.nanoTime() - tickStart) / NANOS_PER_MS;
         if (ms >= TICK_SLOW_MS) {
             LoconauticsConstants.LOGGER.info("[portallag] tick took {} ms, levels={} {}", ms, LEVEL_MS,

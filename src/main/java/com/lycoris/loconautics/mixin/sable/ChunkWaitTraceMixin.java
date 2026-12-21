@@ -3,6 +3,7 @@ package com.lycoris.loconautics.mixin.sable;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.lycoris.loconautics.LoconauticsConstants;
+import com.lycoris.loconautics.config.DiagnosticsConfig;
 import com.lycoris.loconautics.foundation.LogFormat;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
@@ -73,7 +74,7 @@ public abstract class ChunkWaitTraceMixin {
     private void loconautics$summary(ServerLevel level, ServerSubLevelContainer container, SubLevelPhysicsSystem system,
                                      dev.ryanhcode.sable.api.physics.PhysicsPipeline pipeline, double timeStep,
                                      CallbackInfo ci) {
-        if (level.getGameTime() % SUMMARY_EVERY_TICKS != 0) {
+        if (!DiagnosticsConfig.debugOutput() || level.getGameTime() % SUMMARY_EVERY_TICKS != 0) {
             return;
         }
         int tickets = 0;
@@ -92,7 +93,7 @@ public abstract class ChunkWaitTraceMixin {
     private static void loconautics$log(String kind, ServerLevel level, UUID subLevelId, int x, int z, boolean cold,
                                         long start) {
         double ms = (System.nanoTime() - start) / 1_000_000.0;
-        if (!cold && ms < LOG_ABOVE_MS) {
+        if (!DiagnosticsConfig.debugOutput() || !cold && ms < LOG_ABOVE_MS) {
             return;
         }
         String tickets = "none";
