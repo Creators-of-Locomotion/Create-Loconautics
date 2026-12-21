@@ -910,6 +910,20 @@ public final class SableTrainDriver {
     }
 
     @SubscribeEvent
+    public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            SableTrainSyncPacket.syncAllTo(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            SableTrainSyncPacket.syncAllTo(player);
+        }
+    }
+
+    @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         StallWatchdog.onServerTick();
         SubLevelSplitWatcher.processPendingSplits();

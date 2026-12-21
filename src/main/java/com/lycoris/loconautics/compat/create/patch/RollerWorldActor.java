@@ -31,7 +31,9 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public final class RollerWorldActor {
@@ -40,7 +42,9 @@ public final class RollerWorldActor {
 
     private static final int TUNNEL_PAVE_MODE = 0;
 
-    private static final Map<Long, Vec3> lastCenter = new HashMap<>();
+    private static final long PRUNE_TICKS = 200;
+
+    private static final Map<WorldActorUtil.ActorKey, Vec3> lastCenter = new HashMap<>();
 
     public static void onPhysicsTick(SubLevelPhysicsSystem system, double timeStep) {
         ServerLevel serverLevel = system.getLevel();
@@ -49,14 +53,19 @@ public final class RollerWorldActor {
         SubLevelContainer container = SubLevelContainer.getContainer(serverLevel);
         if (container == null) return;
 
+        Set<UUID> liveSubLevels = new HashSet<>();
         for (SubLevelAccess access : container.getAllSubLevels()) {
             if (!(access instanceof ServerSubLevel subLevel) || subLevel.isRemoved()) continue;
+            liveSubLevels.add(subLevel.getUniqueId());
             if (GhostWheelBodies.isWheelBody(subLevel.getUniqueId())) continue;
             SableTrain train = SableTrainRegistry.bySubLevel(subLevel.getUniqueId());
             if (train != null && train.isDerailed()) continue;
             for (RollerBlockEntity roller : SubLevelBlocks.findAll(subLevel, RollerBlockEntity.class)) {
                 tick(roller, subLevel, serverLevel);
             }
+        }
+        if (serverLevel.getGameTime() % PRUNE_TICKS == 0) {
+            WorldActorUtil.retainLive(lastCenter, serverLevel, liveSubLevels);
         }
     }
 
@@ -67,7 +76,7 @@ public final class RollerWorldActor {
         Direction localFacing = state.getValue(HorizontalDirectionalBlock.FACING);
         BlockPos localPos = roller.getBlockPos();
         WorldActorUtil.ForwardMotion moved =
-                WorldActorUtil.advanced(subLevel, localPos, localFacing, lastCenter);
+                WorldActorUtil.advanced(subLevel, world, localPos, localFacing, lastCenter);
         if (moved == null) return;
         Direction worldUp = moved.worldUp();
 
@@ -161,8 +170,4 @@ public final class RollerWorldActor {
         if (held.isEmpty() || !(held.getItem() instanceof BlockItem bi)) return null;
         return bi.getBlock().defaultBlockState();
     }
-
-
-
-    public static void invalidate(UUID subLevelId) { WorldActorUtil.invalidate(lastCenter, subLevelId); }
 }

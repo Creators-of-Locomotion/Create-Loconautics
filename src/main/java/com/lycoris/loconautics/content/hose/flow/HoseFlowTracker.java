@@ -2,7 +2,9 @@ package com.lycoris.loconautics.content.hose.flow;
 
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.network.packets.attachment.HoseFlowPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -20,36 +22,54 @@ public final class HoseFlowTracker {
 
     private static final long LINGER_TICKS = 4;
     private static final long RESEND_TICKS = 40;
+    private static final HoseFlowPacket EMPTY = new HoseFlowPacket(List.of(), List.of());
 
     private record Mark(long tick, boolean forward) {
     }
 
-    private static final Map<UUID, Mark> MARKS = new ConcurrentHashMap<>();
-    private static HoseFlowPacket lastSent = new HoseFlowPacket(List.of(), List.of());
-    private static long lastSentTick;
+    private static final Map<ResourceKey<Level>, Map<UUID, Mark>> MARKS = new ConcurrentHashMap<>();
+    private static final Map<ResourceKey<Level>, HoseFlowPacket> LAST_SENT = new ConcurrentHashMap<>();
+    private static final Map<ResourceKey<Level>, Long> LAST_SENT_TICK = new ConcurrentHashMap<>();
 
     private HoseFlowTracker() {
     }
 
-    public static void mark(UUID strandId, boolean forward, long gameTime) {
-        MARKS.put(strandId, new Mark(gameTime, forward));
+    public static void mark(Level level, UUID strandId, boolean forward) {
+        MARKS.computeIfAbsent(level.dimension(), dimension -> new ConcurrentHashMap<>())
+                .put(strandId, new Mark(level.getGameTime(), forward));
+    }
+
+    public static void clear() {
+        MARKS.clear();
+        LAST_SENT.clear();
+        LAST_SENT_TICK.clear();
     }
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
-        ServerLevel level = event.getServer().overworld();
-        long now = level.getGameTime();
-        MARKS.entrySet().removeIf(e -> now - e.getValue().tick() > LINGER_TICKS);
-        List<UUID> forward = new ArrayList<>();
-        List<UUID> backward = new ArrayList<>();
-        for (Map.Entry<UUID, Mark> e : MARKS.entrySet()) {
-            (e.getValue().forward() ? forward : backward).add(e.getKey());
-        }
-        boolean changed = !sameIds(forward, lastSent.forward()) || !sameIds(backward, lastSent.backward());
-        if (changed || now - lastSentTick >= RESEND_TICKS) {
-            lastSent = new HoseFlowPacket(forward, backward);
-            lastSentTick = now;
-            PacketDistributor.sendToPlayersInDimension(level, lastSent);
+        for (ServerLevel level : event.getServer().getAllLevels()) {
+            Map<UUID, Mark> marks = MARKS.get(level.dimension());
+            HoseFlowPacket lastSent = LAST_SENT.getOrDefault(level.dimension(), EMPTY);
+            if (marks == null && lastSent == EMPTY) {
+                continue;
+            }
+            long now = level.getGameTime();
+            List<UUID> forward = new ArrayList<>();
+            List<UUID> backward = new ArrayList<>();
+            if (marks != null) {
+                marks.entrySet().removeIf(e -> now - e.getValue().tick() > LINGER_TICKS);
+                for (Map.Entry<UUID, Mark> e : marks.entrySet()) {
+                    (e.getValue().forward() ? forward : backward).add(e.getKey());
+                }
+            }
+            boolean changed = !sameIds(forward, lastSent.forward()) || !sameIds(backward, lastSent.backward());
+            boolean resendDue = now - LAST_SENT_TICK.getOrDefault(level.dimension(), 0L) >= RESEND_TICKS;
+            if (changed || resendDue && lastSent != EMPTY) {
+                HoseFlowPacket packet = new HoseFlowPacket(forward, backward);
+                LAST_SENT.put(level.dimension(), forward.isEmpty() && backward.isEmpty() ? EMPTY : packet);
+                LAST_SENT_TICK.put(level.dimension(), now);
+                PacketDistributor.sendToPlayersInDimension(level, packet);
+            }
         }
     }
 

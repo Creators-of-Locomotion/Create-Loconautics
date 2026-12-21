@@ -134,7 +134,7 @@ public record SableTrainSyncPacket(UUID subLevelId, UUID trainId, boolean presen
         if (train.car().subLevelId() == null) {
             return;
         }
-        PacketDistributor.sendToAllPlayers(add(train));
+        PacketDistributor.sendToPlayersInDimension(train.level(), add(train));
         announceTwin(train);
     }
 

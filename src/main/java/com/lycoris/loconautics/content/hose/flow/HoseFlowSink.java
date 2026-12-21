@@ -102,9 +102,8 @@ public final class HoseFlowSink implements IFluidHandler {
 
     private int markFlow(int moved, FluidAction action) {
         if (moved > 0 && action.execute()) {
-            long now = level.getGameTime();
             for (Hop hop : hops) {
-                HoseFlowTracker.mark(hop.strandId(), hop.forward(), now);
+                HoseFlowTracker.mark(level, hop.strandId(), hop.forward());
             }
         }
         return moved;
@@ -112,9 +111,8 @@ public final class HoseFlowSink implements IFluidHandler {
 
     private FluidStack markDrain(FluidStack drained, FluidAction action) {
         if (!drained.isEmpty() && action.execute()) {
-            long now = level.getGameTime();
             for (Hop hop : hops) {
-                HoseFlowTracker.mark(hop.strandId(), !hop.forward(), now);
+                HoseFlowTracker.mark(level, hop.strandId(), !hop.forward());
             }
         }
         return drained;

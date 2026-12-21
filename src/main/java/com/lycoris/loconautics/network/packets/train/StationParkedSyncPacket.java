@@ -7,6 +7,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -43,15 +44,15 @@ public record StationParkedSyncPacket(BlockPos pos, String name, List<Integer> c
                         packet.mapColorIndex(), packet.iconType(), packet.approach()));
     }
 
-    public static void broadcast(BlockPos pos, boolean parked, String name, List<Integer> carriages,
+    public static void broadcast(ServerLevel level, BlockPos pos, boolean parked, String name, List<Integer> carriages,
                                  int mapColorIndex, String iconType, float approach) {
-        PacketDistributor.sendToAllPlayers(new StationParkedSyncPacket(
+        PacketDistributor.sendToPlayersInDimension(level, new StationParkedSyncPacket(
                 pos.immutable(), name == null ? "" : name,
                 carriages == null ? List.of() : List.copyOf(carriages), mapColorIndex,
                 iconType == null ? "" : iconType, parked ? 0.0f : approach));
     }
 
-    public static void clear(BlockPos pos) {
-        broadcast(pos, false, "", List.of(), 0, "", Float.MAX_VALUE);
+    public static void clear(ServerLevel level, BlockPos pos) {
+        broadcast(level, pos, false, "", List.of(), 0, "", Float.MAX_VALUE);
     }
 }

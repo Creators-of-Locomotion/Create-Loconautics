@@ -144,9 +144,9 @@ public abstract class StationBlockEntitySableMixin extends SmartBlockEntity impl
             loconautics$mapColor = mapColor;
             loconautics$icon = icon;
             loconautics$approach = approach;
-            StationParkedSyncPacket.broadcast(this.getBlockPos(), parked, name, carriages, mapColor, icon, approach);
+            StationParkedSyncPacket.broadcast(serverLevel, this.getBlockPos(), parked, name, carriages, mapColor, icon, approach);
         } else if (parked && loconautics$refreshTick % 20 == 0) {
-            StationParkedSyncPacket.broadcast(this.getBlockPos(), true, name, carriages, mapColor, icon, 0.0f);
+            StationParkedSyncPacket.broadcast(serverLevel, this.getBlockPos(), true, name, carriages, mapColor, icon, 0.0f);
         }
         loconautics$refreshTick++;
     }

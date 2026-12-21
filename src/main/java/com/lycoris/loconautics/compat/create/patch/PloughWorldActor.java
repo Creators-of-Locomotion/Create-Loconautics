@@ -16,6 +16,7 @@ import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -34,16 +35,19 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public final class PloughWorldActor {
 
     // a plough placed on a body that was already scanned starts working after this many ticks
     private static final long RESCAN_TICKS = 40;
+    private static final long PRUNE_TICKS = 200;
 
-    private static final Map<Long, Vec3> lastCenter = new HashMap<>();
+    private static final Map<WorldActorUtil.ActorKey, Vec3> lastCenter = new HashMap<>();
     private static final Map<UUID, Ploughs> known = new HashMap<>();
 
     public static void onPhysicsTick(SubLevelPhysicsSystem system, double timeStep) {
@@ -53,16 +57,23 @@ public final class PloughWorldActor {
         SubLevelContainer container = SubLevelContainer.getContainer(serverLevel);
         if (container == null) return;
 
+        Set<UUID> liveSubLevels = new HashSet<>();
         for (SubLevelAccess access : container.getAllSubLevels()) {
             if (!(access instanceof ServerSubLevel subLevel) || subLevel.isRemoved()) continue;
+            liveSubLevels.add(subLevel.getUniqueId());
             if (GhostWheelBodies.isWheelBody(subLevel.getUniqueId())) continue;
-            for (BlockPos localPos : ploughsOf(subLevel, serverLevel.getGameTime())) {
+            for (BlockPos localPos : ploughsOf(subLevel, serverLevel.dimension(), serverLevel.getGameTime())) {
                 tick(localPos, subLevel.getLevel().getBlockState(localPos), subLevel, serverLevel);
             }
         }
+        if (serverLevel.getGameTime() % PRUNE_TICKS == 0) {
+            WorldActorUtil.retainLive(lastCenter, serverLevel, liveSubLevels);
+            known.entrySet().removeIf(entry -> entry.getValue().dimension().equals(serverLevel.dimension())
+                    && !liveSubLevels.contains(entry.getKey()));
+        }
     }
 
-    private static List<BlockPos> ploughsOf(ServerSubLevel subLevel, long now) {
+    private static List<BlockPos> ploughsOf(ServerSubLevel subLevel, ResourceKey<Level> dimension, long now) {
         Ploughs held = known.get(subLevel.getUniqueId());
         if (held != null && held.scanned() <= now && now - held.scanned() < RESCAN_TICKS
                 && stillPloughs(subLevel, held.positions())) {
@@ -75,7 +86,7 @@ public final class PloughWorldActor {
             }
             return true;
         });
-        known.put(subLevel.getUniqueId(), new Ploughs(now, positions));
+        known.put(subLevel.getUniqueId(), new Ploughs(dimension, now, positions));
         return positions;
     }
 
@@ -88,7 +99,7 @@ public final class PloughWorldActor {
         return true;
     }
 
-    private record Ploughs(long scanned, List<BlockPos> positions) {
+    private record Ploughs(ResourceKey<Level> dimension, long scanned, List<BlockPos> positions) {
     }
 
     private static void tick(BlockPos localPos, BlockState state, ServerSubLevel subLevel, ServerLevel world) {
@@ -96,7 +107,7 @@ public final class PloughWorldActor {
 
         Direction localFacing = state.getValue(HorizontalDirectionalBlock.FACING);
         WorldActorUtil.ForwardMotion moved =
-                WorldActorUtil.advanced(subLevel, localPos, localFacing, lastCenter);
+                WorldActorUtil.advanced(subLevel, world, localPos, localFacing, lastCenter);
         if (moved == null) return;
         Vec3 worldCenter = moved.worldCenter();
         Direction worldUp = moved.worldUp();
@@ -158,12 +169,5 @@ public final class PloughWorldActor {
             return ploughBE.isLocked();
         }
         return false;
-    }
-
-
-
-    public static void invalidate(UUID subLevelId) {
-        known.remove(subLevelId);
-        WorldActorUtil.invalidate(lastCenter, subLevelId);
     }
 }

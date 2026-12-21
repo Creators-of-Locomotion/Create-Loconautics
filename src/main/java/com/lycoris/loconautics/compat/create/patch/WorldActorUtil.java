@@ -3,10 +3,14 @@ package com.lycoris.loconautics.compat.create.patch;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 final class WorldActorUtil {
@@ -20,16 +24,15 @@ final class WorldActorUtil {
         return v.z() > 0 ? Direction.SOUTH : Direction.NORTH;
     }
 
-    static long posKey(UUID subLevelId, BlockPos local) {
-        return subLevelId.getLeastSignificantBits() ^ (local.asLong() * 0x9e3779b97f4a7c15L);
+    record ActorKey(ResourceKey<Level> dimension, UUID subLevelId, long localPos) {
     }
 
     record ForwardMotion(Vec3 worldCenter, Direction worldFacing, Direction worldUp) {
     }
 
     @Nullable
-    static ForwardMotion advanced(ServerSubLevel subLevel, BlockPos localPos, Direction localFacing,
-                                  Map<Long, Vec3> lastCenter) {
+    static ForwardMotion advanced(ServerSubLevel subLevel, ServerLevel world, BlockPos localPos,
+                                  Direction localFacing, Map<ActorKey, Vec3> lastCenter) {
         Vec3 localCenter = Vec3.atCenterOf(localPos);
         Vec3 worldCenter = subLevel.logicalPose().transformPosition(localCenter);
         Vec3 worldAhead = subLevel.logicalPose().transformPosition(
@@ -39,7 +42,7 @@ final class WorldActorUtil {
         Direction worldFacing = snapToCardinal(worldAhead.subtract(worldCenter));
         Direction worldUp = snapToCardinal(worldAbove.subtract(worldCenter));
 
-        Vec3 prev = lastCenter.put(posKey(subLevel.getUniqueId(), localPos), worldCenter);
+        Vec3 prev = lastCenter.put(new ActorKey(world.dimension(), subLevel.getUniqueId(), localPos.asLong()), worldCenter);
         if (prev == null) return null;
         if (worldCenter.distanceToSqr(prev) < 1e-6) return null;
 
@@ -49,8 +52,8 @@ final class WorldActorUtil {
         return new ForwardMotion(worldCenter, worldFacing, worldUp);
     }
 
-    static void invalidate(Map<Long, Vec3> lastCenter, UUID subLevelId) {
-        long prefix = subLevelId.getLeastSignificantBits();
-        lastCenter.keySet().removeIf(k -> (k ^ prefix) < (1L << 32));
+    static void retainLive(Map<ActorKey, Vec3> lastCenter, ServerLevel world, Set<UUID> liveSubLevels) {
+        lastCenter.keySet().removeIf(key -> key.dimension().equals(world.dimension())
+                && !liveSubLevels.contains(key.subLevelId()));
     }
 }

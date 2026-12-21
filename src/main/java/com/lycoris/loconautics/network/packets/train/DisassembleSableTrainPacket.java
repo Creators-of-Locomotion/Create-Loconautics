@@ -33,7 +33,7 @@ public record DisassembleSableTrainPacket(BlockPos stationPos) implements Custom
             if (!PacketTargets.canEditStation(player, packet.stationPos())) return;
             // a refused disassembly keeps its train, clearing would flash the create new train panelbutton
             if (SableTrainSpawner.disassembleFromStation(player, packet.stationPos())) {
-                StationParkedSyncPacket.clear(packet.stationPos());
+                StationParkedSyncPacket.clear(player.serverLevel(), packet.stationPos());
             }
         });
     }

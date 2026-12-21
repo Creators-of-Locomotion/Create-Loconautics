@@ -6,6 +6,7 @@ import com.simibubi.create.content.trains.signal.SignalBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -24,7 +25,10 @@ import java.util.concurrent.ConcurrentHashMap;
 @EventBusSubscriber(modid = LoconauticsConstants.MOD_ID)
 public final class TurntableSignalBinding {
 
-    private static final Map<UUID, BlockPos> PENDING = new ConcurrentHashMap<>();
+    private static final Map<UUID, PendingBearing> PENDING = new ConcurrentHashMap<>();
+
+    private record PendingBearing(ResourceKey<Level> dimension, BlockPos pos) {
+    }
 
     private TurntableSignalBinding() {
     }
@@ -53,7 +57,7 @@ public final class TurntableSignalBinding {
         if (bearing == null) {
             PENDING.remove(player.getUUID());
         } else {
-            PENDING.put(player.getUUID(), bearing);
+            PENDING.put(player.getUUID(), new PendingBearing(level.dimension(), bearing));
         }
     }
 
@@ -76,8 +80,9 @@ public final class TurntableSignalBinding {
                 || !(event.getPlacedBlock().getBlock() instanceof SignalBlock)) {
             return;
         }
-        BlockPos bearing = PENDING.remove(player.getUUID());
-        if (bearing != null && level.getBlockEntity(bearing) instanceof TurntableBearingBlockEntity be
+        PendingBearing pending = PENDING.remove(player.getUUID());
+        if (pending != null && pending.dimension().equals(level.dimension()) && level.isLoaded(pending.pos())
+                && level.getBlockEntity(pending.pos()) instanceof TurntableBearingBlockEntity be
                 && be.bindSignal(event.getPos())) {
             player.displayClientMessage(Component.translatable("loconautics.turntable_signal.placed"), true);
         }
