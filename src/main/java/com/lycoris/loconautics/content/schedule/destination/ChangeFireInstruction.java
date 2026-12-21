@@ -13,6 +13,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.UUID;
+
 public class ChangeFireInstruction extends ScheduleInstruction {
 
 	public ChangeFireInstruction() {
@@ -38,10 +40,15 @@ public class ChangeFireInstruction extends ScheduleInstruction {
 	@Nullable
 	public SchedulePath start(SableScheduleRuntime runtime, Level level) {
 		SableTrain train = runtime.train();
-		if (level instanceof ServerLevel serverLevel && train != null
-				&& SubLevelData.resolve(serverLevel, train.id()) instanceof ServerSubLevel sub) {
-			for (FireboxBlockEntity firebox : SubLevelBlocks.findAll(sub, FireboxBlockEntity.class)) {
-				firebox.setScheduleSignal(signal());
+		if (level instanceof ServerLevel serverLevel && train != null) {
+			for (SableTrain car : SableScheduleRuntime.consistCars(train)) {
+				UUID subLevelId = car.car().subLevelId();
+				if (subLevelId == null || !(SubLevelData.resolve(serverLevel, subLevelId) instanceof ServerSubLevel sub)) {
+					continue;
+				}
+				for (FireboxBlockEntity firebox : SubLevelBlocks.findAll(sub, FireboxBlockEntity.class)) {
+					firebox.setScheduleSignal(signal());
+				}
 			}
 		}
 		return finishInstant(runtime);

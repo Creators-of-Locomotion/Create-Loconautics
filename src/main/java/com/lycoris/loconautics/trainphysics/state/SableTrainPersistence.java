@@ -297,6 +297,10 @@ public final class SableTrainPersistence {
         if (train.atStation() != null) {
             tag.putUUID("AtStation", train.atStation().id);
         }
+        if (train.currentStation() != null) {
+            tag.putUUID("CurrentStation", train.currentStation().id);
+        }
+        tag.putBoolean("ScheduleHold", train.scheduleHold());
         writePointer(tag, train.bodyPointer());
         if (train.extent() != null) {
             train.extent().write(tag);
@@ -535,6 +539,10 @@ public final class SableTrainPersistence {
         if (tag.hasUUID("AtStation")) {
             train.setAtStation(graph.getPoint(EdgePointType.STATION, tag.getUUID("AtStation")));
         }
+        if (tag.hasUUID("CurrentStation")) {
+            train.setCurrentStation(graph.getPoint(EdgePointType.STATION, tag.getUUID("CurrentStation")));
+        }
+        train.setScheduleHold(tag.getBoolean("ScheduleHold"));
         train.setBodyPointer(readPointer(tag));
         train.setLastKnownPos(readVec3d(tag, "LastPos"));
         train.setExtent(CarExtent.read(tag));

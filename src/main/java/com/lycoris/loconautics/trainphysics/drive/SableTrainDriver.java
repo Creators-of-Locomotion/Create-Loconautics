@@ -820,6 +820,7 @@ public final class SableTrainDriver {
         RerailBalance.retain(live);
         TrainResidency.forget(live);
         StationChunkTickets.retain(live);
+        SableScheduleRuntime.retain(live);
         TrainPortalCrossing.STORE.retain(live, liveSubs);
     }
 

@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.trainphysics.spawn;
 
 import com.lycoris.loconautics.LoconauticsConstants;
+import com.lycoris.loconautics.content.schedule.SableScheduleRuntime;
 import com.lycoris.loconautics.network.packets.train.SableTrainSyncPacket;
 import com.lycoris.loconautics.trainphysics.SableTrain;
 import com.lycoris.loconautics.common.sable.SubLevelData;
@@ -163,6 +164,7 @@ public final class SubLevelMergeWatcher {
         if (to.owner() == null && from.owner() != null) {
             to.setOwner(from.owner());
         }
+        SableScheduleRuntime.moveTo(from.id(), to);
     }
 
     public static void beginPull(ServerLevel level, UUID goneSubId, UUID hostSubId) {

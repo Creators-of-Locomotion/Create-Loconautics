@@ -58,7 +58,6 @@ public class DestinationInstruction extends TextScheduleInstruction {
 					.translate("train.status.waiting_for_platform", plan.waitFor.name).component());
 			}
 			runtime.waitHere();
-			runtime.startCooldown();
 			return null;
 		}
 		if (plan.best == null) {

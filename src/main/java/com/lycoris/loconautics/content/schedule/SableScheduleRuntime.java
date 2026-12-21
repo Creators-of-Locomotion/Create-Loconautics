@@ -217,6 +217,7 @@ public final class SableScheduleRuntime implements PostalState {
 
         @Override
         public void retain(Set<UUID> liveTrains, Set<UUID> liveSubs) {
+            SableScheduleRuntime.retain(liveTrains);
         }
 
         @Override
@@ -224,6 +225,41 @@ public final class SableScheduleRuntime implements PostalState {
             return "";
         }
     };
+
+    public static void retain(Set<UUID> liveTrains) {
+        CoupleInstruction.retain(liveTrains);
+        for (Map.Entry<UUID, SableScheduleRuntime> entry : RUNTIMES.entrySet()) {
+            SableScheduleRuntime runtime = entry.getValue();
+            if (runtime.train == null || liveTrains.contains(entry.getKey())) {
+                continue;
+            }
+            RUNTIMES.remove(entry.getKey(), runtime);
+            ScheduleProgressStore store = storeOf(runtime.train);
+            if (store != null) {
+                store.remove(entry.getKey());
+            }
+            runtime.release();
+        }
+    }
+
+    public static void moveTo(UUID from, SableTrain to) {
+        if (forConsist(to) != null) {
+            return;
+        }
+        SableScheduleRuntime runtime = RUNTIMES.remove(from);
+        if (runtime == null) {
+            return;
+        }
+        RUNTIMES.put(to.id(), runtime);
+        ScheduleProgressStore store = storeOf(to);
+        if (store != null) {
+            store.move(from, to.id());
+        }
+        if (runtime.state == State.IN_TRANSIT) {
+            runtime.quietReplan = true;
+            runtime.enter(State.PRE_TRANSIT, "moveTo");
+        }
+    }
 
     @Nullable
     public static SableScheduleRuntime get(UUID trainId) {
@@ -509,7 +545,8 @@ public final class SableScheduleRuntime implements PostalState {
     public static SableTrain headingTo(GlobalStation station, SableTrain asking) {
         for (SableScheduleRuntime runtime : RUNTIMES.values()) {
             if (runtime.train == null || runtime.train == asking || runtime.paused
-                    || runtime.state != State.IN_TRANSIT || runtime.path == null) {
+                    || runtime.state != State.IN_TRANSIT || runtime.path == null
+                    || SableTrainRegistry.get(runtime.train.id()) != runtime.train) {
                 continue;
             }
             if (TrainStations.sameStation(station, runtime.path.station())) {
@@ -534,8 +571,13 @@ public final class SableScheduleRuntime implements PostalState {
             return false;
         }
         runtime.paused = false;
-        runtime.departedFrom = null;
-        runtime.enter(State.PRE_TRANSIT, "resume");
+        SableTrain car = runtime.train;
+        boolean stillWaiting = runtime.state == State.POST_TRANSIT && car != null
+                && (car.currentStation() != null || car.atStation() != null);
+        if (!stillWaiting) {
+            runtime.departedFrom = null;
+            runtime.enter(State.PRE_TRANSIT, "resume");
+        }
         return true;
     }
 
@@ -819,6 +861,7 @@ public final class SableScheduleRuntime implements PostalState {
             quietReplan = true;
         }
         if (state == State.POST_TRANSIT) {
+            parked = true;
             boolean loaded = loadConditions(tag);
             if (!loaded) {
                 resetConditions();
@@ -988,6 +1031,9 @@ public final class SableScheduleRuntime implements PostalState {
         }
         if (paused || completed || schedule == null || schedule.entries.isEmpty()) {
             exit(paused ? "paused" : completed ? "completed" : "no schedule");
+            if (completed && train.scheduleHold() && playerAtControls(train)) {
+                train.setScheduleHold(false);
+            }
             if (controller != null && controller.isScheduleControlled()) {
                 controller.clearScheduleControl();
             }
@@ -1991,6 +2037,11 @@ public final class SableScheduleRuntime implements PostalState {
         departedFrom = leaving == null ? null : leaving.id;
         train.setScheduleHold(false);
         train.setCurrentStation(null);
+        if (train.isGhost()) {
+            for (SableTrain car : consistCars(train)) {
+                car.setAtStation(null);
+            }
+        }
         parked = false;
         brakeSense = 0;
         conditionProgress.clear();

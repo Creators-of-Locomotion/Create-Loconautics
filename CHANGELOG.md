@@ -50,6 +50,8 @@
 - Turned or mirrored schematics keep the Transmission signal sides.
 - Steel cables forget their first end once its block is gone.
 - Hoses show their flow in the nether and the end.
+- Scheduled trains keep their station hold after a world reload.
+- A removed scheduled train no longer blocks its platform for other trains.
 - A parked train in one dimension no longer shows as parked in another.
 - Ropes no longer tangle when you skim back and forth in a Flashback replay.
 - The scroll picker and variant picker now open from the off hand.

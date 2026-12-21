@@ -247,7 +247,7 @@ public final class StationChunkTickets {
     }
 
     private static boolean waitsForStationUnloaded(SableTrain train) {
-        SableScheduleRuntime runtime = SableScheduleRuntime.get(train.id());
+        SableScheduleRuntime runtime = SableScheduleRuntime.forConsist(train);
         return runtime != null && runtime.waitsForStationUnloaded();
     }
 
