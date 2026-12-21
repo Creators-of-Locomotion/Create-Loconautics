@@ -68,6 +68,13 @@ public final class RetrieveCommand {
             return 0;
         }
 
+        int index = carriage == null ? -1 : carriage.index();
+        String refusal = TrainRetrieval.validationFailure(level, trainId, index);
+        if (refusal != null) {
+            source.sendFailure(Component.literal(refusal));
+            return 0;
+        }
+
         if (carriage != null) {
             source.sendSuccess(() -> Component.literal("Retrieving carriage " + carriage.label()
                             + " will split this train. Remaining carriages stay in place.")
@@ -75,7 +82,6 @@ public final class RetrieveCommand {
             ConnectorDetachers.detachAll(level, carriage.subLevelId());
         }
 
-        int index = carriage == null ? -1 : carriage.index();
         TrainRetrieval.Result result = TrainRetrieval.validateAndRetrieve(level, trainId, index);
         if (!result.success()) {
             source.sendFailure(Component.literal(result.failure()));

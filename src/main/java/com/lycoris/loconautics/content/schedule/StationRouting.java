@@ -34,10 +34,14 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 public final class StationRouting {
+
+    private static final Set<String> WARNED_FAILURES = ConcurrentHashMap.newKeySet();
 
     private static final String NOSE_AGAINST_TEXT = " would end with its nose against the station facing";
 
@@ -470,12 +474,16 @@ public final class StationRouting {
                 String.format("%.1f", back.cost()), String.format("%.1f", lead + back.cost()), best);
             return;
         }
+        String failureKey = shortId(runtime.train()) + " " + loc.edge.getFirst() + " " + loc.edge.getSecond();
+        if (!WARNED_FAILURES.add(failureKey)) {
+            return;
+        }
         SchedulePathfinder.Path undirected = SchedulePathfinder.findFrom(graph, point.to(), point.from(), a, b, false, routing);
         SchedulePathfinder.Path bare = SchedulePathfinder.findFrom(graph, point.to(), point.from(), a, b, false,
             SchedulePathfinder.Routing.NONE);
         SchedulePathfinder.Path forwardOn = SchedulePathfinder.findFrom(graph, point.from(), point.to(), a, b, false,
             SchedulePathfinder.Routing.NONE);
-        LoconauticsConstants.LOGGER.info("[maneuver] {} return {} point {}->{} at {} past {} lead {} station \"{}\" on edge {}->{} FAILED, "
+        LoconauticsConstants.LOGGER.warn("[maneuver] {} return {} point {}->{} at {} past {} lead {} station \"{}\" on edge {}->{} FAILED, "
             + "undirected={} noRouting={} sameWayNoRouting={} conn(from)={} conn(to)={}",
             shortId(runtime.train()), relName, point.from().getLocation(), point.to().getLocation(),
             String.format("%.1f", point.position()), String.format("%.1f", point.past()), String.format("%.1f", lead),
@@ -484,6 +492,10 @@ public final class StationRouting {
             bare == null ? "null" : String.format("%.1f", bare.cost()),
             forwardOn == null ? "null" : String.format("%.1f", forwardOn.cost()),
             graph.getConnectionsFrom(point.from()).size(), graph.getConnectionsFrom(point.to()).size());
+    }
+
+    static void clearWarned() {
+        WARNED_FAILURES.clear();
     }
 
     private static double bogeySpan(SableScheduleRuntime runtime) {

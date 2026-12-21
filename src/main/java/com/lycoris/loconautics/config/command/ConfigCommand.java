@@ -4,6 +4,13 @@ import com.lycoris.loconautics.config.LoconauticsConfig;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -13,11 +20,12 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 public final class ConfigCommand {
-
     private ConfigCommand() {}
 
     public static void addBranch(LiteralArgumentBuilder<CommandSourceStack> root) {
@@ -58,16 +66,16 @@ public final class ConfigCommand {
         );
     }
 
-    private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestGroups(
+    private static CompletableFuture<Suggestions> suggestGroups(
             CommandContext<CommandSourceStack> ctx,
-            com.mojang.brigadier.suggestion.SuggestionsBuilder builder) {
+            SuggestionsBuilder builder) {
         allGroups().keySet().forEach(builder::suggest);
         return builder.buildFuture();
     }
 
-    private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestKeys(
+    private static CompletableFuture<Suggestions> suggestKeys(
             CommandContext<CommandSourceStack> ctx,
-            com.mojang.brigadier.suggestion.SuggestionsBuilder builder) {
+            SuggestionsBuilder builder) {
         String group = StringArgumentType.getString(ctx, "group");
         Map<String, ConfigWalker.Entry> entries = allGroups().get(group);
         if (entries != null) {
@@ -165,7 +173,7 @@ public final class ConfigCommand {
         }
 
         ((ModConfigSpec.ConfigValue) entry.value()).set(parsed);
-        specFor(group).save();
+        saveGroup(group);
 
         Object now = entry.value().get();
         ctx.getSource().sendSuccess(() ->
@@ -188,7 +196,7 @@ public final class ConfigCommand {
 
         Object def = entry.spec().getDefault();
         ((ModConfigSpec.ConfigValue) entry.value()).set(def);
-        specFor(group).save();
+        saveGroup(group);
 
         ctx.getSource().sendSuccess(() ->
                         Component.literal("[config] ")
@@ -218,8 +226,8 @@ public final class ConfigCommand {
             return 1;
         }
 
-        String confirmCmd = "/configreset " + group + " " + key + " confirm";
-        String cancelCmd  = "/configreset " + group + " " + key + " cancel";
+        String confirmCmd = "/dbgloco configreset " + group + " " + key + " confirm";
+        String cancelCmd  = "/dbgloco configreset " + group + " " + key + " cancel";
 
         MutableComponent yes = Component.literal("[Yes]")
                 .withStyle(style -> style
@@ -261,7 +269,7 @@ public final class ConfigCommand {
 
     @SuppressWarnings("unchecked")
     private static int promptResetAll(CommandContext<CommandSourceStack> ctx) {
-        java.util.List<String[]> diffs = new java.util.ArrayList<>();
+        List<String[]> diffs = new ArrayList<>();
         for (Map.Entry<String, Map<String, ConfigWalker.Entry>> group : allGroups().entrySet()) {
             for (Map.Entry<String, ConfigWalker.Entry> e : group.getValue().entrySet()) {
                 ConfigWalker.Entry entry = e.getValue();
@@ -324,7 +332,7 @@ public final class ConfigCommand {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static int confirmResetAll(CommandContext<CommandSourceStack> ctx) {
-        java.util.Set<ModConfigSpec> touchedSpecs = new java.util.HashSet<>();
+        Set<String> touchedGroups = new HashSet<>();
         int count = 0;
 
         for (Map.Entry<String, Map<String, ConfigWalker.Entry>> group : allGroups().entrySet()) {
@@ -334,13 +342,13 @@ public final class ConfigCommand {
                 Object def = entry.spec().getDefault();
                 if (!Objects.equals(current, def)) {
                     ((ModConfigSpec.ConfigValue) entry.value()).set(def);
-                    touchedSpecs.add(specFor(group.getKey()));
+                    touchedGroups.add(group.getKey());
                     count++;
                 }
             }
         }
 
-        touchedSpecs.forEach(ModConfigSpec::save);
+        touchedGroups.forEach(ConfigCommand::saveGroup);
 
         int finalCount = count;
         ctx.getSource().sendSuccess(() ->
@@ -396,16 +404,25 @@ public final class ConfigCommand {
         return raw;
     }
 
+    private static List<ModConfigSpec> loadedSpecs() {
+        return Stream.of(LoconauticsConfig.SERVER_SPEC, LoconauticsConfig.CLIENT_SPEC)
+                .filter(ModConfigSpec::isLoaded).toList();
+    }
+
     private static Map<String, Map<String, ConfigWalker.Entry>> allGroups() {
-        Map<String, Map<String, ConfigWalker.Entry>> merged = new java.util.LinkedHashMap<>();
-        merged.putAll(ConfigWalker.index(LoconauticsConfig.SERVER_SPEC));
-        merged.putAll(ConfigWalker.index(LoconauticsConfig.CLIENT_SPEC));
+        Map<String, Map<String, ConfigWalker.Entry>> merged = new LinkedHashMap<>();
+        for (ModConfigSpec spec : loadedSpecs()) {
+            ConfigWalker.index(spec).forEach((groupName, entries) ->
+                    merged.computeIfAbsent(groupName, key -> new LinkedHashMap<>()).putAll(entries));
+        }
         return merged;
     }
 
-    private static ModConfigSpec specFor(String group) {
-        if (ConfigWalker.index(LoconauticsConfig.CLIENT_SPEC).containsKey(group))
-            return LoconauticsConfig.CLIENT_SPEC;
-        return LoconauticsConfig.SERVER_SPEC;
+    private static void saveGroup(String group) {
+        for (ModConfigSpec spec : loadedSpecs()) {
+            if (ConfigWalker.index(spec).containsKey(group)) {
+                spec.save();
+            }
+        }
     }
 }

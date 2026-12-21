@@ -561,6 +561,12 @@ public final class SableScheduleRuntime implements PostalState {
         @SubscribeEvent
         public static void onServerStopped(ServerStoppedEvent event) {
             RUNTIMES.clear();
+            ISSUE301_LAST.clear();
+            CoupleInstruction.clearAll();
+            ScheduleCurveSpeed.clear();
+            StationRouting.clearWarned();
+            ScheduleGhostTrace.clear();
+            ScheduleTrace.clearAll();
             ConsistNose.clearAll();
         }
     }

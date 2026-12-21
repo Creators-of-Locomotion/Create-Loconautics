@@ -31,10 +31,17 @@ public final class TrainRetrieval {
     private TrainRetrieval() {
     }
 
-    public static Result validateAndRetrieve(ServerLevel level, UUID trainId, int carriageIndex) {
+    private record Plan(String failure, List<UUID> targets) {
+    }
+
+    public static String validationFailure(ServerLevel level, UUID trainId, int carriageIndex) {
+        return plan(level, trainId, carriageIndex).failure();
+    }
+
+    private static Plan plan(ServerLevel level, UUID trainId, int carriageIndex) {
         TrainLookup.TrainInfo info = TrainLookup.getTrain(level, trainId);
         if (info == null) {
-            return Result.failed("that train is not in the registry");
+            return new Plan("that train is not in the registry", List.of());
         }
 
         List<TrainLookup.CarriageInfo> carriages = TrainLookup.getCarriages(level, trainId);
@@ -52,17 +59,26 @@ public final class TrainRetrieval {
                     .findFirst()
                     .orElse(null);
             if (target == null) {
-                return Result.failed("that train has no carriage " + carriageIndex);
+                return new Plan("that train has no carriage " + carriageIndex, List.of());
             }
             targets.add(target.subLevelId());
         }
 
         for (UUID subLevelId : targets) {
             if (SubLevelData.resolve(level, subLevelId) == null) {
-                return Result.failed("carriage " + subLevelId.toString().substring(0, 8)
-                        + " is not loaded, stand closer and try again");
+                return new Plan("carriage " + subLevelId.toString().substring(0, 8)
+                        + " is not loaded, stand closer and try again", List.of());
             }
         }
+        return new Plan(null, targets);
+    }
+
+    public static Result validateAndRetrieve(ServerLevel level, UUID trainId, int carriageIndex) {
+        Plan plan = plan(level, trainId, carriageIndex);
+        if (plan.failure() != null) {
+            return Result.failed(plan.failure());
+        }
+        List<UUID> targets = plan.targets();
 
         int ejected = 0;
         List<UUID> stopped = new ArrayList<>();

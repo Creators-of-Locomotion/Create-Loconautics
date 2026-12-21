@@ -13,9 +13,13 @@ import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.PatternSyntaxException;
 
 public final class MailPorts {
+
+    private static final Set<String> WARNED_FILTERS = ConcurrentHashMap.newKeySet();
 
     private MailPorts() {
     }
@@ -37,7 +41,9 @@ public final class MailPorts {
                         return true;
                     }
                 } catch (PatternSyntaxException bad) {
-                    LoconauticsConstants.LOGGER.warn("[schedule] bad package address filter {}", regex, bad);
+                    if (WARNED_FILTERS.add(regex)) {
+                        LoconauticsConstants.LOGGER.warn("[schedule] bad package address filter {}", regex, bad);
+                    }
                     return false;
                 }
             }
