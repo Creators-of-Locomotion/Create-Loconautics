@@ -69,6 +69,10 @@ public final class RailSeams {
         return CREATE_TRAIN_TRAVEL.get() != null;
     }
 
+    public static void clearClientLevels() {
+        CLIENT_LEVELS.clear();
+    }
+
     public static void trackClientLevel(Level level) {
         if (level != null && level.isClientSide()) {
             CLIENT_LEVELS.put(level.dimension(), level);

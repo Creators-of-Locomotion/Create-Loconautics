@@ -47,4 +47,8 @@ public final class PanelMoves {
                 .filter(panel -> panel.getLevel() == to && !panel.isRemoved() && !carried.contains(panel))
                 .forEach(panel -> panel.retarget(pos -> moves.getOrDefault(pos, pos)));
     }
+
+    public static void clear() {
+        LOADED.clear();
+    }
 }

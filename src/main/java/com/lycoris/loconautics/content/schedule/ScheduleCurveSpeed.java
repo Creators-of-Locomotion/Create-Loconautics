@@ -192,4 +192,8 @@ public final class ScheduleCurveSpeed {
                 Double.isFinite(plan.aheadCap) ? f(plan.aheadCap * TICKS_PER_SECOND) : "none",
                 f(plan.aheadAt - plan.travelled), plan.cars.size());
     }
+
+    static void clear() {
+        PLANS.clear();
+    }
 }

@@ -140,7 +140,7 @@ public final class HoseInteractionHandler {
         return pendingWinchPos != null || (pendingNozzleSub != null && pendingNozzleLocal != null);
     }
 
-    private static void clearPending() {
+    public static void clearPending() {
         pendingWinchPos = null;
         pendingNozzleSub = null;
         pendingNozzleLocal = null;

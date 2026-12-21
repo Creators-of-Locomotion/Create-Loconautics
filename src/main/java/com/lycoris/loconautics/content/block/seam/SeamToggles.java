@@ -118,4 +118,8 @@ public final class SeamToggles {
                     Set.copyOf(SeamData.get(level).seams())));
         }
     }
+
+    public static void clear() {
+        SWALLOW.clear();
+    }
 }

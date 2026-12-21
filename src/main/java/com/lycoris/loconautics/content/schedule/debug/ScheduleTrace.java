@@ -65,4 +65,9 @@ public final class ScheduleTrace {
     public static UUID focus() {
         return focus;
     }
+
+    public static void clearAll() {
+        RINGS.clear();
+        LAST_STEP.clear();
+    }
 }

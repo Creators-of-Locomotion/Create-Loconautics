@@ -136,6 +136,7 @@ public final class ConsistPower {
         PEAK_TOP.clear();
         DRIVER_BOOST.clear();
         LAST_PULL.clear();
+        OVERSTRESSED_SEEN.clear();
         DriveSources.clearCache();
     }
 

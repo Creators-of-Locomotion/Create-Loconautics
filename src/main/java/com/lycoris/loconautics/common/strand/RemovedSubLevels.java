@@ -32,4 +32,8 @@ public final class RemovedSubLevels {
     public static boolean contains(@Nullable UUID subLevelId) {
         return subLevelId != null && REMOVED.contains(subLevelId);
     }
+
+    public static void clear() {
+        REMOVED.clear();
+    }
 }

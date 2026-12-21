@@ -50,4 +50,8 @@ public final class HosePipeFlow {
         }
         return driven;
     }
+
+    public static void clear() {
+        DRIVEN.clear();
+    }
 }

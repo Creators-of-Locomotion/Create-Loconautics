@@ -315,7 +315,7 @@ public final class GrabClientHandler {
         reset();
     }
 
-    private static void reset() {
+    public static void reset() {
         grabSub = null;
         grabStrand = null;
         grabKnotStrand = null;

@@ -2,6 +2,7 @@ package com.lycoris.loconautics;
 
 import com.lycoris.loconautics.client.BoilerSeamPreview;
 import com.lycoris.loconautics.client.PanelBindOutline;
+import com.lycoris.loconautics.client.hold.HoldInteractionManager;
 import com.lycoris.loconautics.client.ConductorHats;
 import com.lycoris.loconautics.client.HeadlightPartials;
 import com.lycoris.loconautics.client.LoconauticsPartialModels;
@@ -790,5 +791,10 @@ public final class LoconauticsClient {
         BeamRenderer.clear();
         HeadlightTracker.clear();
         PanelSignals.clearClient();
+        HoseInteractionHandler.clearPending();
+        HoldInteractionManager.clear();
+        GrabClientHandler.reset();
+        PanelBindOutline.clear();
+        RailSeams.clearClientLevels();
     }
 }

@@ -34,6 +34,11 @@ public final class HoldInteractionManager {
         active.start();
     }
 
+    public static void clear() {
+        active = null;
+        crouchBlockTicks = 0;
+    }
+
     public static void stop() {
         if (active == null) return;
         active.stop();

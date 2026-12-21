@@ -45,4 +45,8 @@ final class ScheduleGhostTrace {
         }
         log(train, "event " + text);
     }
+
+    static void clear() {
+        LAST.clear();
+    }
 }

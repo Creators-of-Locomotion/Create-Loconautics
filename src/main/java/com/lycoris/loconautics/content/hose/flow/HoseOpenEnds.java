@@ -29,4 +29,8 @@ public final class HoseOpenEnds {
         end.manageSource(level, null);
         return end.provideHandler() == null ? null : end.provideHandler().getCapability();
     }
+
+    public static void clear() {
+        ENDS.clear();
+    }
 }

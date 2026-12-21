@@ -23,4 +23,8 @@ public final class NozzleDockService {
     public static Set<HoseNozzleBlockEntity> all() {
         return NOZZLES;
     }
+
+    public static void clear() {
+        NOZZLES.clear();
+    }
 }

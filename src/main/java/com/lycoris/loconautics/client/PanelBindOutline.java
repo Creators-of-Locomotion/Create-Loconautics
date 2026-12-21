@@ -70,6 +70,13 @@ public final class PanelBindOutline {
         return true;
     }
 
+    public static void clear() {
+        shownPanel = null;
+        shownSlot = null;
+        shownDimension = null;
+        shownTargets = List.of();
+    }
+
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
