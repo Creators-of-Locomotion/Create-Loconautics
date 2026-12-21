@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.client.ponder;
 
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
+import com.lycoris.loconautics.content.hatch.NozzleSocketBlockEntity;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panelgauge.GaugeBlockEntity;
 import com.lycoris.loconautics.content.controls.panelgauge.GaugeMetric;
@@ -517,7 +518,10 @@ public class BoilerScenes {
     private static void showHatch(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos hatch) {
         scene.world().showSection(util.select().position(hatch), Direction.DOWN);
         scene.idle(10);
-        scene.world().modifyBlock(hatch, state -> state.setValue(BlockStateProperties.OPEN, true), false);
+        scene.world().modifyBlock(hatch,
+                state -> state.hasProperty(BlockStateProperties.OPEN) ? state.setValue(BlockStateProperties.OPEN, true) : state,
+                false);
+        scene.world().modifyBlockEntity(hatch, NozzleSocketBlockEntity.class, socket -> socket.setOpen(true));
     }
 
     private static void base(CreateSceneBuilder scene, SceneBuildingUtil util) {
