@@ -838,6 +838,14 @@ public final class RailCarriage {
         return new PointFrame(new Vector3d(a.c()).add(b.c()).mul(0.5), n.normalize(), t);
     }
 
+    public PointFrame leadingFrame(Vector3d reference) {
+        return pointFrame(leading, reference);
+    }
+
+    public PointFrame trailingFrame(Vector3d reference) {
+        return pointFrame(trailing, reference);
+    }
+
     private PointFrame pointFrame(TravellingPoint p, Vector3d reference) {
         Vec3 c = railPointOf(p);
         if (c == null) {

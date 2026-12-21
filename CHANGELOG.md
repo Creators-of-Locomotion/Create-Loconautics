@@ -61,6 +61,7 @@
 - The relocator moves trains that were assembled with no rail under them.
 - A stored train that fails to place keeps its item and leaves no blocks behind.
 - The relocator only works for creative players standing near the train.
+- Cars with one bogey now follow the derail on curve option.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.

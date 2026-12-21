@@ -28,9 +28,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-
 public final class WheelSupports {
-
     private WheelSupports() {
     }
 
@@ -59,7 +57,6 @@ public final class WheelSupports {
         }
     };
 
-    // side is 1 on the left of the chord and 1 on the right, host is null on a rail in the world
     public record Wheel(Vector3d rail, Vector3d seatPoint, Vector3d local, Vector3d normal, Vector3d tangent,
                         int side, ServerSubLevel host) {
     }
@@ -99,6 +96,14 @@ public final class WheelSupports {
                         .add(frame.anchorLocal);
                 wheels[i * 2 + index] = new Wheel(onRail, RollFrame.seatedPoint(sub, seated, local), local,
                         new Vector3d(point.n()), new Vector3d(point.t()), side, host);
+            }
+        }
+        if (chain.size() == 1) {
+            RailCarriage.PointFrame trail = chain.get(0).rail().trailingFrame(frame.tangent);
+            RailCarriage.PointFrame lead = chain.get(0).rail().leadingFrame(frame.tangent);
+            if (trail != null && lead != null) {
+                first = trail;
+                last = lead;
             }
         }
         return new Prepared(wheels, first, last);
