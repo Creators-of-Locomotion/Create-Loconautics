@@ -46,6 +46,9 @@ public class BoltedCasingBlock extends CasingBlock implements DyedBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!player.mayBuild()) {
+            return ItemInteractionResult.FAIL;
+        }
         ItemInteractionResult painted = paint(stack, state, level, pos, player);
         if (painted != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
             return painted;

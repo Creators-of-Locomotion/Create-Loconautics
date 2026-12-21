@@ -262,6 +262,9 @@ public class NozzleSocketBlock extends Block implements IBE<NozzleSocketBlockEnt
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!player.mayBuild()) {
+            return ItemInteractionResult.FAIL;
+        }
         if (AllItems.WRENCH.isIn(stack) || stack.getItem() instanceof LinkBoundBlockItem) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }

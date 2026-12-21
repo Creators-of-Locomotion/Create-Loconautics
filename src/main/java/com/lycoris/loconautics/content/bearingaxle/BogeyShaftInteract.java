@@ -39,7 +39,7 @@ public final class BogeyShaftInteract {
         boolean sneaking = event.getEntity().isShiftKeyDown();
         boolean adding = !sneaking && held.is(AllBlocks.SHAFT.asItem());
         boolean removing = sneaking && held.is(AllItems.WRENCH.get()) && BogeyShaft.isShafted(state);
-        if (!adding && !removing) {
+        if (!adding && !removing || !event.getEntity().mayBuild()) {
             return;
         }
         if (adding && BogeyShaft.isShafted(state)) {
