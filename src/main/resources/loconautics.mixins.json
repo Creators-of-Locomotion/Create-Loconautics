@@ -107,7 +107,8 @@
     "create.schedule.GlobalStationMailMixin",
     "BlockEntityTickContextMixin",
     "StructureTemplatePlacingMixin",
-    "create.kinetic.KineticPlacingMixin"
+    "create.kinetic.KineticPlacingMixin",
+    "LevelChunkMixin"
   ],
   "client": [
     "client.controller.LinkedControllerDashboardClientMixin",
