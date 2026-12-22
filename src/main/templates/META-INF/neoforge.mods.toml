@@ -93,3 +93,10 @@ type="optional"
 versionRange="[1.113,)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.loconautics]]
+modId="copycats"
+type="optional"
+versionRange="[3.0,)"
+ordering="AFTER"
+side="BOTH"

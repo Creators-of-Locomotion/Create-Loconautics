@@ -15,7 +15,7 @@ import com.lycoris.loconautics.client.light.BeamRenderer;
 import com.lycoris.loconautics.client.HeadlightBeams;
 import com.lycoris.loconautics.client.HeadlightConfigureHint;
 import com.lycoris.loconautics.client.HeadlightVanillaLight;
-import com.lycoris.loconautics.content.headlight.HeadlightTracker;
+import com.lycoris.loconautics.content.headlight.HeadlightBlockEntity;
 import com.lycoris.loconautics.client.ponder.LoconauticsPonderPlugin;
 import com.lycoris.loconautics.compat.Mods;
 import com.lycoris.loconautics.config.LoconauticsConfig;
@@ -66,6 +66,10 @@ import com.lycoris.loconautics.client.connected.ConnectedModelLoader;
 import com.lycoris.loconautics.client.connected.ConnectedVariantModelLoader;
 import com.lycoris.loconautics.client.smokestack.SegmentModelLoader;
 import com.lycoris.loconautics.client.copycat.CopycatBedLoader;
+import com.lycoris.loconautics.client.copycat.CopycatLightLoader;
+import com.lycoris.loconautics.client.copycat.CopycatLightTint;
+import com.lycoris.loconautics.content.copycatlight.CopycatLightBlockEntity;
+import com.lycoris.loconautics.content.copycatlight.CopycatLightBlocks;
 import com.lycoris.loconautics.client.copycat.CopycatBoxesLoader;
 import com.lycoris.loconautics.client.gui.CreateConfigRedirect;
 import com.lycoris.loconautics.client.creativetab.CreativeFold;
@@ -224,6 +228,8 @@ public final class LoconauticsClient {
         modBus.addListener(this::onRegisterSpriteSources);
         modBus.addListener(this::onRegisterClientExtensions);
         modBus.addListener(this::onRegisterBlockColors);
+        modBus.addListener((RegisterColorHandlersEvent.Item event) ->
+                event.register(CopycatLightTint::item, CopycatLightBlocks.ITEM.get()));
         modBus.addListener(this::onAddPackFinders);
         modBus.addListener((RegisterClientReloadListenersEvent event) -> {
             event.registerReloadListener(HoldGuiSkins.INSTANCE);
@@ -275,6 +281,7 @@ public final class LoconauticsClient {
     private void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) {
         event.register((state, level, pos, tintIndex) -> CeriseneTint.color(state),
                 CeriseneBlocks.CERISENE_BLOCK.get());
+        event.register(CopycatLightTint::color, CopycatLightBlocks.BLOCK.get());
     }
 
     private void onRegisterClientExtensions(
@@ -325,6 +332,8 @@ public final class LoconauticsClient {
                 new CopycatBedLoader());
         event.register(LoconauticsConstants.id("copycat_boxes"),
                 new CopycatBoxesLoader());
+        event.register(LoconauticsConstants.id("copycat_lights"),
+                new CopycatLightLoader());
     }
 
     private void onCommonSetup(FMLCommonSetupEvent event) {
@@ -793,7 +802,8 @@ public final class LoconauticsClient {
         CreativeFold.clearOpen();
         ConductorHats.clear();
         BeamRenderer.clear();
-        HeadlightTracker.clear();
+        HeadlightBlockEntity.TRACKER.clear();
+        CopycatLightBlockEntity.TRACKER.clear();
         PanelSignals.clearClient();
         HoseInteractionHandler.clearPending();
         HoldInteractionManager.clear();

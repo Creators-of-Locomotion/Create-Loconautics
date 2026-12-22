@@ -37,11 +37,32 @@ public final class CopycatQuads {
 
     public static void crop(List<BakedQuad> out, BlockState material, RandomSource rand,
                             RenderType renderType, AABB box) {
+        crop(out, material, rand, renderType, box, CUBE);
+    }
+
+    public static void crop(List<BakedQuad> out, BlockState material, RandomSource rand,
+                            RenderType renderType, AABB box, AABB shape) {
+        crop(out, material, rand, renderType, box, shape, ModelData.EMPTY);
+    }
+
+    public static void crop(List<BakedQuad> out, BlockState material, RandomSource rand,
+                            RenderType renderType, AABB box, AABB shape, ModelData data) {
         BakedModel donor = donorModel(material);
-        cropQuads(out, donor.getQuads(material, null, rand, ModelData.EMPTY, renderType), box, ALL_AXES, CUBE);
+        cropQuads(out, donor.getQuads(material, null, rand, data, renderType), box, ALL_AXES, shape);
         for (Direction side : Direction.values()) {
-            cropQuads(out, donor.getQuads(material, side, rand, ModelData.EMPTY, renderType), box, ALL_AXES, CUBE);
+            cropQuads(out, donor.getQuads(material, side, rand, data, renderType), box, ALL_AXES, shape);
         }
+    }
+
+    public static void cropFace(List<BakedQuad> out, BlockState material, RandomSource rand,
+                                RenderType renderType, AABB box, AABB shape, ModelData data, Direction face) {
+        BakedModel donor = donorModel(material);
+        List<BakedQuad> template = new ArrayList<>();
+        for (BakedQuad quad : donor.getQuads(material, null, rand, data, renderType)) {
+            if (quad.getDirection() == face) template.add(quad);
+        }
+        template.addAll(donor.getQuads(material, face, rand, data, renderType));
+        cropQuads(out, template, box, ALL_AXES, shape);
     }
 
     public static void cropQuads(List<BakedQuad> out, List<BakedQuad> template, AABB box, int depthAxis, AABB shape) {

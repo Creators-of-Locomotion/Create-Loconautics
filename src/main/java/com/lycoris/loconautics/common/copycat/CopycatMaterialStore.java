@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import org.jetbrains.annotations.Nullable;
 
 public class CopycatMaterialStore {
 
@@ -54,23 +55,36 @@ public class CopycatMaterialStore {
     }
 
     public boolean cycleMaterial() {
-        if (material.hasProperty(TrapDoorBlock.HALF) && material.getOptionalValue(TrapDoorBlock.OPEN).orElse(false)) {
-            setMaterial(material.cycle(TrapDoorBlock.HALF));
-        } else if (material.hasProperty(BlockStateProperties.FACING)) {
-            setMaterial(material.cycle(BlockStateProperties.FACING));
-        } else if (material.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
-            setMaterial(material.setValue(BlockStateProperties.HORIZONTAL_FACING,
-                    material.getValue(BlockStateProperties.HORIZONTAL_FACING).getClockWise()));
-        } else if (material.hasProperty(BlockStateProperties.AXIS)) {
-            setMaterial(material.cycle(BlockStateProperties.AXIS));
-        } else if (material.hasProperty(BlockStateProperties.HORIZONTAL_AXIS)) {
-            setMaterial(material.cycle(BlockStateProperties.HORIZONTAL_AXIS));
-        } else if (material.hasProperty(BlockStateProperties.LIT)) {
-            setMaterial(material.cycle(BlockStateProperties.LIT));
-        } else {
+        BlockState next = cycled(material);
+        if (next == null) {
             return false;
         }
+        setMaterial(next);
         return true;
+    }
+
+    @Nullable
+    public static BlockState cycled(BlockState material) {
+        if (material.hasProperty(TrapDoorBlock.HALF) && material.getOptionalValue(TrapDoorBlock.OPEN).orElse(false)) {
+            return material.cycle(TrapDoorBlock.HALF);
+        }
+        if (material.hasProperty(BlockStateProperties.FACING)) {
+            return material.cycle(BlockStateProperties.FACING);
+        }
+        if (material.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+            return material.setValue(BlockStateProperties.HORIZONTAL_FACING,
+                    material.getValue(BlockStateProperties.HORIZONTAL_FACING).getClockWise());
+        }
+        if (material.hasProperty(BlockStateProperties.AXIS)) {
+            return material.cycle(BlockStateProperties.AXIS);
+        }
+        if (material.hasProperty(BlockStateProperties.HORIZONTAL_AXIS)) {
+            return material.cycle(BlockStateProperties.HORIZONTAL_AXIS);
+        }
+        if (material.hasProperty(BlockStateProperties.LIT)) {
+            return material.cycle(BlockStateProperties.LIT);
+        }
+        return null;
     }
 
     private void push() {

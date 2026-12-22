@@ -101,6 +101,7 @@
 - Grates come in eight types and every color, with gem wrapping.
 - Linked Controllers can now be placed on the Dashboard.
 - A config option lets survival players use the Creative Train Relocator.
+- Copycat headlights hold up to eight cubes, each with its own light.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.

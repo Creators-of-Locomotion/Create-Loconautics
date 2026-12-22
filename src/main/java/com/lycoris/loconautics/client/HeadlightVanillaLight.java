@@ -2,7 +2,7 @@ package com.lycoris.loconautics.client;
 
 import com.lycoris.loconautics.config.LoconauticsConfig;
 import com.lycoris.loconautics.content.headlight.HeadlightBlockEntity;
-import com.lycoris.loconautics.content.headlight.HeadlightTracker;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
@@ -20,12 +20,16 @@ public final class HeadlightVanillaLight {
 
     public static void tick() {
         boolean enabled = enabled();
-        for (HeadlightBlockEntity light : HeadlightTracker.all()) {
-            Level level = light.getLevel();
-            if (level == null) continue;
+        Level level = Minecraft.getInstance().level;
+        if (level == null) return;
+        for (HeadlightBlockEntity light : HeadlightBlockEntity.TRACKER.all()) {
+            if (light.getLevel() != level) {
+                HeadlightBlockEntity.TRACKER.remove(light);
+                continue;
+            }
             BlockPos pos = light.getBlockPos();
             if (light.isRemoved()) {
-                HeadlightTracker.remove(light);
+                HeadlightBlockEntity.TRACKER.remove(light);
                 if (level.isLoaded(pos)) apply(level, pos, 0);
                 continue;
             }

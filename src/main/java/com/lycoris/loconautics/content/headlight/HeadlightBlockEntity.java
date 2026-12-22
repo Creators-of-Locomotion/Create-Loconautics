@@ -3,6 +3,7 @@ package com.lycoris.loconautics.content.headlight;
 import com.lycoris.loconautics.content.controls.panel.target.PanelSignals;
 import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import com.lycoris.loconautics.common.light.LightSettings;
+import com.lycoris.loconautics.common.light.LightTracker;
 import com.lycoris.loconautics.content.quadrant.QuadrantBlock;
 import com.lycoris.loconautics.content.quadrant.QuadrantBlockEntity;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
@@ -18,6 +19,8 @@ import java.util.EnumSet;
 import java.util.Set;
 
 public class HeadlightBlockEntity extends QuadrantBlockEntity<HeadlightPart> {
+    public static final LightTracker<HeadlightBlockEntity> TRACKER = new LightTracker<>();
+
     private static final String PARTS_TAG = "Parts";
 
     private static final String LENS_KEY = "Lens";
@@ -34,7 +37,7 @@ public class HeadlightBlockEntity extends QuadrantBlockEntity<HeadlightPart> {
     public void onLoad() {
         super.onLoad();
         if (level != null && level.isClientSide()) {
-            HeadlightTracker.add(this);
+            TRACKER.add(this);
         }
     }
 

@@ -10,6 +10,8 @@ public final class HeadlightLensColors {
             0x9D9D94, 0x2FA6A6, 0xA360BB, 0x4772B7, 0x8A654D, 0x2B8043, 0xB04444, 0x34343A,
     };
 
+    private static final int OFF_RGB = 0x74767A;
+
     private static final int[] BEAM = new int[RAMP_TOP.length];
 
     static {
@@ -23,6 +25,17 @@ public final class HeadlightLensColors {
 
     public static int beam(@Nullable DyeColor lens) {
         return lens == null ? LightSettings.DEFAULT_RGB : BEAM[lens.getId()];
+    }
+
+    public static int shade(@Nullable DyeColor lens, int power) {
+        float share = Math.max(0, Math.min(15, power)) / 15.0f;
+        int on = beam(lens);
+        int rgb = 0;
+        for (int shift = 16; shift >= 0; shift -= 8) {
+            int off = OFF_RGB >> shift & 0xFF;
+            rgb |= Math.round(off + ((on >> shift & 0xFF) - off) * share) << shift;
+        }
+        return rgb;
     }
 
     private static int brighten(int rgb) {

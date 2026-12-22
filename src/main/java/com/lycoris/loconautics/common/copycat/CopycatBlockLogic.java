@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.common.copycat;
 
+import com.lycoris.loconautics.client.ClientAccess;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllTags.AllBlockTags;
 import com.simibubi.create.content.decoration.copycat.CopycatBlock;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -33,7 +35,6 @@ import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
 
 public final class CopycatBlockLogic {
-
     private CopycatBlockLogic() {}
 
     public static boolean hasSupportBehind(LevelReader level, BlockPos pos, Direction facing) {
@@ -225,18 +226,22 @@ public final class CopycatBlockLogic {
     }
 
     public static BlockState materialAt(BlockGetter level, BlockPos pos) {
-        return level.getBlockEntity(pos) instanceof CopycatMaterialHolder holder
-                ? holder.copycat().material()
-                : Blocks.AIR.defaultBlockState();
+        BlockEntity be = level.getBlockEntity(pos);
+        if (be instanceof CopycatMaterialHolder holder) return holder.copycat().material();
+        return be instanceof CopycatDonorSource source ? source.donor() : Blocks.AIR.defaultBlockState();
     }
 
     public static ItemStack cloneStack(ItemStack own, HitResult target, LevelReader level, BlockPos pos,
                                        @Nullable Player player) {
         BlockState material = materialAt(level, pos);
-        if (AllBlocks.COPYCAT_BASE.has(material) || player == null || !player.isShiftKeyDown()) {
+        if (AllBlocks.COPYCAT_BASE.has(material) || player == null || player.isShiftKeyDown() || picksWithData(player)) {
             return own;
         }
         return material.getCloneItemStack(target, level, pos, player);
+    }
+
+    public static boolean picksWithData(Player player) {
+        return player.level().isClientSide && ClientAccess.controlDown();
     }
 
     public static void clearConsumedInCreative(Level level, BlockPos pos, Player player) {

@@ -3,6 +3,7 @@ package com.lycoris.loconautics.client;
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.config.LoconauticsConfig;
+import com.lycoris.loconautics.content.copycatlight.CopycatLightItem;
 import com.lycoris.loconautics.content.headlight.HeadlightBlockItem;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.createmod.catnip.config.ui.ConfigScreen;
@@ -30,7 +31,7 @@ public final class HeadlightConfigureHint {
     }
 
     public static void onTooltip(ItemTooltipEvent event) {
-        if (!(event.getItemStack().getItem() instanceof HeadlightBlockItem)
+        if (!(event.getItemStack().getItem() instanceof HeadlightBlockItem || event.getItemStack().getItem() instanceof CopycatLightItem)
                 || event.getEntity() == null || Minecraft.getInstance().screen == null) {
             return;
         }

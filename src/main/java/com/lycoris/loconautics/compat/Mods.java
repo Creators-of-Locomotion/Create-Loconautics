@@ -5,6 +5,7 @@ import net.neoforged.fml.loading.LoadingModList;
 public enum Mods {
     BURNT("burnt"),
     COMPUTERCRAFT("computercraft"),
+    COPYCATS_PLUS("copycats"),
     CREATE_BIG_CANNONS("createbigcannons"),
     CREATE_PROPULSION("createpropulsion"),
     CREATE_RAILWAYS_NAVIGATOR("createrailwaysnavigator"),

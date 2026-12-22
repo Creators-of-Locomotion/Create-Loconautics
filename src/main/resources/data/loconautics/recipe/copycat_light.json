@@ -1,0 +1,10 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "pattern": ["A", "B"],
+    "key": {
+        "A": {"item": "minecraft:glass_pane"},
+        "B": {"item": "create:copycat_step"}
+    },
+    "result": {"id": "loconautics:copycat_light", "count": 2}
+}

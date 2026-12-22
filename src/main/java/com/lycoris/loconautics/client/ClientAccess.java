@@ -1,14 +1,15 @@
 package com.lycoris.loconautics.client;
 
+import com.lycoris.loconautics.content.relocator.SableTrainRelocator;
+import com.lycoris.loconautics.trainphysics.rail.RailPick;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
-import com.lycoris.loconautics.content.relocator.SableTrainRelocator;
-import com.lycoris.loconautics.trainphysics.rail.RailPick;
 
 @OnlyIn(Dist.CLIENT)
 public final class ClientAccess {
@@ -24,6 +25,10 @@ public final class ClientAccess {
     @Nullable
     public static Player player() {
         return Minecraft.getInstance().player;
+    }
+
+    public static boolean controlDown() {
+        return Screen.hasControlDown();
     }
 
     public static boolean hasScreen() {

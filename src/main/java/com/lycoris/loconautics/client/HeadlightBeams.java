@@ -4,10 +4,12 @@ import com.lycoris.loconautics.client.light.BeamParams;
 import com.lycoris.loconautics.client.light.BeamRenderer;
 import com.lycoris.loconautics.client.light.BeamSource;
 import com.lycoris.loconautics.common.light.LightSettings;
+import com.lycoris.loconautics.content.copycatlight.CopycatLightBlockEntity;
+import com.lycoris.loconautics.content.copycatlight.LightCube;
+import com.lycoris.loconautics.content.copycatlight.Octant;
 import com.lycoris.loconautics.content.headlight.HeadlightBlockEntity;
 import com.lycoris.loconautics.content.headlight.HeadlightLensColors;
 import com.lycoris.loconautics.content.headlight.HeadlightPart;
-import com.lycoris.loconautics.content.headlight.HeadlightTracker;
 import com.lycoris.loconautics.content.headlight.HeadlightType;
 import com.lycoris.loconautics.content.quadrant.QuadrantFrame;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
@@ -15,6 +17,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -39,19 +42,18 @@ public final class HeadlightBeams implements BeamSource {
     private record BeamKey(HeadlightBlockEntity light, QuadrantSlot slot, int lens) {
     }
 
+    private record CubeKey(CopycatLightBlockEntity light, Octant octant) {
+    }
+
     private HeadlightBeams() {
     }
 
     @Override
     public void submit(float partialTick, Vec3 camera) {
         if (HeadlightVanillaLight.enabled()) return;
-        for (HeadlightBlockEntity light : HeadlightTracker.all()) {
-            Level level = light.getLevel();
-            if (light.isRemoved()) {
-                HeadlightTracker.remove(light);
-                continue;
-            }
-            if (level == null) continue;
+        Level level = Minecraft.getInstance().level;
+        if (level == null) return;
+        for (HeadlightBlockEntity light : HeadlightBlockEntity.TRACKER.in(level)) {
             ClientSubLevel sub = Sable.HELPER.getContainingClient(light);
             Pose3dc pose = sub == null ? null : sub.renderPose(partialTick);
             for (QuadrantSlot slot : light.slots()) {
@@ -61,6 +63,40 @@ public final class HeadlightBeams implements BeamSource {
                 if (power <= 0) continue;
                 submitPart(light, slot, part, power, pose);
             }
+        }
+        for (CopycatLightBlockEntity light : CopycatLightBlockEntity.TRACKER.in(level)) {
+            if (light.litMask() != 0) submitCubes(light, partialTick);
+        }
+    }
+
+    private static void submitCubes(CopycatLightBlockEntity light, float partialTick) {
+        ClientSubLevel sub = Sable.HELPER.getContainingClient(light);
+        Pose3dc pose = sub == null ? null : sub.renderPose(partialTick);
+        BlockPos pos = light.getBlockPos();
+        for (Octant octant : light.slots()) {
+            LightCube cube = light.getPart(octant);
+            if (cube == null || cube.plain() || !cube.light().on() || light.power(octant) <= 0) continue;
+            Octant ahead = octant.next(cube.facing());
+            if (ahead != null && light.hasPart(ahead)) continue;
+            LightSettings settings = cube.light();
+            Vec3 normal = Vec3.atLowerCornerOf(cube.facing().getNormal());
+            Vec3 lens = octant.box().getCenter().add(normal.scale(0.25)).add(Vec3.atLowerCornerOf(pos));
+            Vector3d world = new Vector3d(lens.x, lens.y, lens.z);
+            Vector3d dir = new Vector3d(normal.x, normal.y, normal.z);
+            if (pose != null) {
+                pose.transformPosition(world);
+                pose.transformNormal(dir);
+            }
+            dir.normalize();
+            int power = light.power(octant);
+            int rgb = settings.isAuto() ? HeadlightLensColors.beam(cube.lens()) : settings.rgb();
+            float range = Math.max(LightSettings.MIN_RANGE, settings.range() * power / MAX_POWER);
+            float intensity = Math.min(LightSettings.MAX_INTENSITY,
+                    LightSettings.MAX_INTENSITY * power / MAX_POWER * settings.intensity());
+            BeamRenderer.submit(new CubeKey(light, octant), new BeamParams(
+                    world.x, world.y, world.z, (float) dir.x, (float) dir.y, (float) dir.z,
+                    range, settings.angleRad(), settings.nearRadius(), rgb,
+                    intensity, settings.density(), settings.falloff()));
         }
     }
 

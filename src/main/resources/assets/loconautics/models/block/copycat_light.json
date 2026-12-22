@@ -1,0 +1,6 @@
+{
+    "loader": "loconautics:copycat_lights",
+    "textures": {
+        "particle": "create:block/copycat_base"
+    }
+}

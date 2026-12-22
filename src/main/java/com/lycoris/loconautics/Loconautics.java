@@ -50,6 +50,8 @@ import com.lycoris.loconautics.content.controls.panel.PanelMoves;
 import com.lycoris.loconautics.content.controls.panel.target.PanelSignals;
 import com.lycoris.loconautics.content.controls.panel.target.RedstoneTargets;
 import com.lycoris.loconautics.content.dashboard.DashboardBlocks;
+import com.lycoris.loconautics.content.copycatlight.CopycatLightBlocks;
+import com.lycoris.loconautics.content.copycatlight.OctantMerge;
 import com.lycoris.loconautics.content.headlight.HeadlightBlocks;
 import com.lycoris.loconautics.content.hatch.NozzleDockService;
 import com.lycoris.loconautics.content.hatch.NozzleSockets;
@@ -162,6 +164,7 @@ public final class Loconautics {
         BuildingTab.init();
         DashboardBlocks.init();
         HeadlightBlocks.init();
+        CopycatLightBlocks.init();
         SmokestackTypes.init();
         BufferBlocks.init();
         NozzleSockets.init();
@@ -187,6 +190,7 @@ public final class Loconautics {
         NeoForge.EVENT_BUS.addListener(this::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(this::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(SlantPlacement::onUse);
+        NeoForge.EVENT_BUS.addListener(OctantMerge::onUse);
         NeoForge.EVENT_BUS.register(new ChunkColorSamplerHandler());
     }
 
