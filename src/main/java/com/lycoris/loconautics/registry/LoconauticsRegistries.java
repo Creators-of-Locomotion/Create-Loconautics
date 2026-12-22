@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.registry;
 
+import com.lycoris.loconautics.content.quadrant.LightLinkMenu;
 import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import java.util.List;
 import com.lycoris.loconautics.content.controls.panel.PanelTargets;
@@ -272,6 +273,11 @@ public final class LoconauticsRegistries {
             BOILER_BOGEY_MENU = MENUS.register("boiler_bogey", () ->
             IMenuTypeExtension.create((id, inv, buf) -> new BoilerBogeyMenu(
                     LoconauticsRegistries.BOILER_BOGEY_MENU.get(), id, inv, buf)));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<LightLinkMenu>>
+            LIGHT_LINK_MENU = MENUS.register("light_link", () ->
+            IMenuTypeExtension.create((id, inv, buf) -> new LightLinkMenu(
+                    LoconauticsRegistries.LIGHT_LINK_MENU.get(), id, inv, buf)));
 
     public static final DeferredHolder<MenuType<?>, MenuType<PanelFrequencyMenu>>
             PANEL_FREQUENCY_MENU =MENUS.register("panel_frequency", () ->

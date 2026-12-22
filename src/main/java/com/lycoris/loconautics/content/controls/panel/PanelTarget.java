@@ -1,7 +1,9 @@
 package com.lycoris.loconautics.content.controls.panel;
 
 import com.lycoris.loconautics.content.headlight.HeadlightBlock;
+import com.lycoris.loconautics.content.headlight.HeadlightAlign;
 import com.lycoris.loconautics.content.headlight.HeadlightBlockEntity;
+import com.lycoris.loconautics.content.headlight.HeadlightPart;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -70,6 +72,7 @@ public record PanelTarget(BlockPos pos, @Nullable QuadrantSlot slot) {
                 || !(level.getBlockEntity(pos) instanceof HeadlightBlockEntity light)) {
             return new AABB(pos);
         }
-        return block.partBounds(state, light.isCentered(), slot).move(pos);
+        HeadlightPart part = light.getPart(slot);
+        return block.partBounds(state, part == null ? HeadlightAlign.CORNER : part.align(), slot).move(pos);
     }
 }

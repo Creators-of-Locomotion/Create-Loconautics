@@ -24,6 +24,8 @@ public class HeadlightBlockEntity extends QuadrantBlockEntity<HeadlightPart> {
 
     private static final String LIGHT_KEY = "Light";
 
+    private static final String ALIGN_KEY = "Align";
+
     public HeadlightBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
     }
@@ -43,35 +45,67 @@ public class HeadlightBlockEntity extends QuadrantBlockEntity<HeadlightPart> {
     @Override
     protected Set<QuadrantSlot> footprint(QuadrantSlot slot, @Nullable HeadlightPart part) {
         HeadlightType type = type();
-        if (type.solo() || (type.column() && centered)) return EnumSet.allOf(QuadrantSlot.class);
-        if (!type.column()) return EnumSet.of(slot);
-        return EnumSet.of(type.anchor(slot), slot.xOffset == 1 ? QuadrantSlot.TOP_LEFT : QuadrantSlot.TOP_RIGHT);
+        if (type.solo()) return EnumSet.allOf(QuadrantSlot.class);
+        HeadlightAlign align = part == null ? HeadlightAlign.CORNER : part.align();
+        Set<QuadrantSlot> base = type.column()
+                ? EnumSet.of(type.anchor(slot), slot.xOffset == 1 ? QuadrantSlot.TOP_LEFT : QuadrantSlot.TOP_RIGHT)
+                : EnumSet.of(slot);
+        return align.spread(base);
+    }
+
+    @Override
+    public boolean isCentered() {
+        return false;
+    }
+
+    @Override
+    public boolean putPart(QuadrantSlot slot, HeadlightPart part, boolean center) {
+        if (!fits(slot, part) && !(!type().solo() && snapToCorner() && fits(slot, part))) return false;
+        parts.put(slot, part);
+        syncSlots();
+        return true;
+    }
+
+    private boolean snapToCorner() {
+        if (parts.size() != 1) return false;
+        QuadrantSlot from = parts.keySet().iterator().next();
+        HeadlightPart part = parts.get(from);
+        if (part.align() == HeadlightAlign.CORNER) return false;
+        QuadrantSlot to = type().anchor(QuadrantSlot.TOP_LEFT);
+        parts.clear();
+        parts.put(to, new HeadlightPart(part.lens(), part.light(), HeadlightAlign.CORNER));
+        links.move(from.ordinal(), to.ordinal());
+        onSlotMoved(from, to);
+        return true;
     }
 
     public float offsetX(QuadrantSlot slot) {
-        return isCentered() ? (float) QuadrantBlock.CENTER_OFFSET : slot.modelX;
+        HeadlightPart part = parts.get(slot);
+        return part != null && part.align().centersX ? (float) QuadrantBlock.CENTER_OFFSET : slot.modelX;
     }
 
     public float offsetZ(QuadrantSlot slot) {
-        return isCentered() ? (float) type().centerZ() : slot.modelZ;
+        HeadlightPart part = parts.get(slot);
+        return part != null && part.align().centersZ ? (float) type().centerZ() : slot.modelZ;
     }
 
     @Nullable
     public QuadrantSlot partSlotAt(QuadrantSlot slot) {
         return parts.keySet().stream()
                 .filter(key -> footprint(key, parts.get(key)).contains(slot))
-                .findFirst().orElse(null);
+                .findFirst().orElseGet(() -> parts.size() == 1 ? parts.keySet().iterator().next() : null);
     }
 
     public int power(QuadrantSlot key) {
         if (level == null) return 0;
-        return Math.max(level.getBestNeighborSignal(worldPosition),
-                PanelSignals.clientAt(level, new PanelTarget(worldPosition, key)));
+        return Math.max(Math.max(level.getBestNeighborSignal(worldPosition),
+                PanelSignals.clientAt(level, new PanelTarget(worldPosition, key))), links.power(key.ordinal()));
     }
 
     public void setLens(QuadrantSlot key, @Nullable DyeColor lens) {
         if (!parts.containsKey(key)) return;
-        parts.put(key, new HeadlightPart(lens, parts.get(key).light()));
+        HeadlightPart old = parts.get(key);
+        parts.put(key, new HeadlightPart(lens, old.light(), old.align()));
         setChanged();
         notifyUpdate();
     }
@@ -79,7 +113,7 @@ public class HeadlightBlockEntity extends QuadrantBlockEntity<HeadlightPart> {
     public void setLight(QuadrantSlot key, LightSettings light) {
         HeadlightPart part = parts.get(key);
         if (part == null) return;
-        parts.put(key, new HeadlightPart(part.lens(), light));
+        parts.put(key, new HeadlightPart(part.lens(), light, part.align()));
         setChanged();
         notifyUpdate();
     }
@@ -92,16 +126,16 @@ public class HeadlightBlockEntity extends QuadrantBlockEntity<HeadlightPart> {
             CompoundTag entry = new CompoundTag();
             if (part.lens() != null) entry.putString(LENS_KEY, part.lens().getSerializedName());
             entry.put(LIGHT_KEY, part.light().save());
+            if (part.align() != HeadlightAlign.CORNER) entry.putString(ALIGN_KEY, part.align().getSerializedName());
             slots.put(slot.getSerializedName(), entry);
         });
         tag.put(PARTS_TAG, slots);
-        tag.putBoolean("Centered", centered);
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
-        centered = tag.getBoolean("Centered");
+        boolean legacyCenter = tag.getBoolean("Centered");
         parts.clear();
         CompoundTag slots = tag.getCompound(PARTS_TAG);
         for (QuadrantSlot slot : QuadrantSlot.values()) {
@@ -109,7 +143,9 @@ public class HeadlightBlockEntity extends QuadrantBlockEntity<HeadlightPart> {
             if (!slots.contains(key)) continue;
             CompoundTag entry = slots.getCompound(key);
             DyeColor lens = entry.contains(LENS_KEY) ? DyeColor.byName(entry.getString(LENS_KEY), null) : null;
-            parts.put(slot, new HeadlightPart(lens, LightSettings.load(entry.getCompound(LIGHT_KEY))));
+            HeadlightAlign align = entry.contains(ALIGN_KEY) ? HeadlightAlign.byName(entry.getString(ALIGN_KEY))
+                    : legacyCenter ? HeadlightAlign.CENTER : HeadlightAlign.CORNER;
+            parts.put(slot, new HeadlightPart(lens, LightSettings.load(entry.getCompound(LIGHT_KEY)), align));
         }
     }
 }

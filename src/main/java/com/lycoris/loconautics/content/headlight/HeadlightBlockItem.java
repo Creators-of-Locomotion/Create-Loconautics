@@ -14,12 +14,18 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.Arrays;
+
 public class HeadlightBlockItem extends BlockItem {
     private final HeadlightBlock light;
 
     public HeadlightBlockItem(HeadlightBlock block, Properties properties) {
         super(block, properties);
         this.light = block;
+    }
+
+    public HeadlightBlock headlight() {
+        return light;
     }
 
     @Override
@@ -44,13 +50,11 @@ public class HeadlightBlockItem extends BlockItem {
         if (clicked.getBlock() != light || !(level.getBlockEntity(pos) instanceof HeadlightBlockEntity host)) {
             return InteractionResult.PASS;
         }
-        if (host.isFull() || light.type().solo()) return InteractionResult.FAIL;
+        if (light.type().solo()) return InteractionResult.FAIL;
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
-        QuadrantSlot targeted = light.targetedSlot(pos, clicked, context.getClickLocation());
-        HeadlightPart part = new HeadlightPart(null);
-        QuadrantSlot free = host.firstFreeSlot(targeted, part);
-        if (free == null || !host.putPart(light.type().anchor(free), part)) return InteractionResult.FAIL;
+        HeadlightPlacement aim = HeadlightPlacement.aim(light.type(), clicked, pos, context.getClickLocation());
+        if (!host.putPart(aim.key(), aim.part()) && !putInCorner(host)) return InteractionResult.FAIL;
 
         SoundType sound = clicked.getSoundType();
         level.playSound(null, pos, sound.getPlaceSound(), SoundSource.BLOCKS,
@@ -66,13 +70,15 @@ public class HeadlightBlockItem extends BlockItem {
         if (!placed || context.getLevel().isClientSide) return placed;
         BlockPos pos = context.getClickedPos();
         if (context.getLevel().getBlockEntity(pos) instanceof HeadlightBlockEntity host) {
-            QuadrantSlot targeted = QuadrantBlock.getTargetedSlot(
-                    pos, context.getLevel().getBlockState(pos), context.getClickLocation());
-            BlockState current = context.getLevel().getBlockState(pos);
-            boolean center = light.type().centerOnly()
-                    || QuadrantBlock.aimedAtCenter(pos, current, context.getClickLocation());
-            host.putPart(light.type().anchor(targeted), new HeadlightPart(null), center);
+            HeadlightPlacement aim = HeadlightPlacement.aim(
+                    light.type(), context.getLevel().getBlockState(pos), pos, context.getClickLocation());
+            host.putPart(aim.key(), aim.part());
         }
         return placed;
+    }
+
+    private boolean putInCorner(HeadlightBlockEntity host) {
+        HeadlightPart corner = new HeadlightPart(null);
+        return Arrays.stream(QuadrantSlot.values()).anyMatch(slot -> host.putPart(light.type().anchor(slot), corner));
     }
 }

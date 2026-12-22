@@ -56,6 +56,10 @@ public abstract class QuadrantBlock extends FaceAttachedHorizontalDirectionalBlo
     }
 
     public static VoxelShape[][][] buildShapes(double[] slotBox, boolean centered, double centerZ) {
+        return buildShapes(slotBox, centered, centered, centerZ);
+    }
+
+    public static VoxelShape[][][] buildShapes(double[] slotBox, boolean centerX, boolean centerRow, double centerZ) {
         VoxelShape[][][] shapes =
                 new VoxelShape[AttachFace.values().length][4][QuadrantSlot.values().length];
 
@@ -69,8 +73,8 @@ public abstract class QuadrantBlock extends FaceAttachedHorizontalDirectionalBlo
                 int ceiling = face == AttachFace.CEILING ? 2 : 0;
                 int yaw = (facingIndex + ceiling) % 4 * 90;
                 for (QuadrantSlot slot : QuadrantSlot.values()) {
-                    double offX = centered ? CENTER_OFFSET : slot.modelX;
-                    double offZ = centered ? centerZ : slot.modelZ;
+                    double offX = centerX ? CENTER_OFFSET : slot.modelX;
+                    double offZ = centerRow ? centerZ : slot.modelZ;
                     double[] box = {
                             slotBox[0] + offX, slotBox[1], slotBox[2] + offZ,
                             slotBox[3] + offX, slotBox[4], slotBox[5] + offZ,
@@ -162,6 +166,27 @@ public abstract class QuadrantBlock extends FaceAttachedHorizontalDirectionalBlo
 
     public static boolean mountedOn(BlockState state, Direction face) {
         return getConnectedDirection(state) == face;
+    }
+
+    public static int[] getTargetedCell(BlockPos pos, BlockState state, Vec3 clickLocation) {
+        double bestDistance = Double.MAX_VALUE;
+        int[] best = {0, 0};
+        Vec3 localClick = clickLocation.subtract(Vec3.atLowerCornerOf(pos));
+        float xRot = Mth.RAD_TO_DEG * getXRot(state);
+        float yRot = Mth.RAD_TO_DEG * getYRot(state);
+        for (int x = 0; x < 3; x++) {
+            for (int y = 0; y < 3; y++) {
+                Vec3 vec = new Vec3(.25 + x * .25, 0, .25 + y * .25);
+                vec = VecHelper.rotateCentered(vec, 180, Axis.Y);
+                vec = VecHelper.rotateCentered(vec, xRot + 90, Axis.X);
+                vec = VecHelper.rotateCentered(vec, yRot, Axis.Y);
+                double diff = vec.distanceToSqr(localClick);
+                if (diff > bestDistance) continue;
+                bestDistance = diff;
+                best = new int[] {x, y};
+            }
+        }
+        return best;
     }
 
     public static boolean aimedAtCenter(BlockPos pos, BlockState state, Vec3 clickLocation) {

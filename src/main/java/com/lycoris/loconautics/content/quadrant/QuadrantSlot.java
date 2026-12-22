@@ -32,6 +32,18 @@ public enum QuadrantSlot implements StringRepresentable {
         this.modelZ = yOffset * 8;
     }
 
+    public static QuadrantSlot of(int xOffset, int yOffset) {
+        return xOffset == 1 ? (yOffset == 1 ? TOP_LEFT : BOTTOM_LEFT) : (yOffset == 1 ? TOP_RIGHT : BOTTOM_RIGHT);
+    }
+
+    public QuadrantSlot flipX() {
+        return of(1 - xOffset, yOffset);
+    }
+
+    public QuadrantSlot flipY() {
+        return of(xOffset, 1 - yOffset);
+    }
+
     public BooleanProperty property() {
         return PROPERTIES[ordinal()];
     }

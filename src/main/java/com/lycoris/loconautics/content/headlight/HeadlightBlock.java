@@ -1,5 +1,7 @@
 package com.lycoris.loconautics.content.headlight;
 
+import com.lycoris.loconautics.content.quadrant.LightLinkMenu;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.phys.AABB;
 import com.lycoris.loconautics.content.quadrant.QuadrantBlock;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
@@ -91,6 +93,20 @@ public class HeadlightBlock extends QuadrantBlock implements IBE<HeadlightBlockE
     }
 
     @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+                                               BlockHitResult hit) {
+        if (!player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty() || player.isShiftKeyDown()) {
+            return InteractionResult.PASS;
+        }
+        HeadlightBlockEntity light = headlightAt(level, pos);
+        if (light == null) return InteractionResult.PASS;
+        QuadrantSlot key = light.partSlotAt(targetedSlot(pos, state, hit.getLocation()));
+        if (key == null) return InteractionResult.PASS;
+        if (!level.isClientSide) LightLinkMenu.open(player, light, key.ordinal());
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         return true;
     }
@@ -124,7 +140,7 @@ public class HeadlightBlock extends QuadrantBlock implements IBE<HeadlightBlockE
         if (key == null || !light.removePart(key)) {
             return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
         }
-        if (!player.isCreative()) player.getInventory().placeItemBackInInventory(new ItemStack(this));
+        if (!level.isClientSide && !player.isCreative()) player.getInventory().placeItemBackInInventory(new ItemStack(this));
         return false;
     }
 
@@ -141,8 +157,8 @@ public class HeadlightBlock extends QuadrantBlock implements IBE<HeadlightBlockE
         return drops;
     }
 
-    public AABB partBounds(BlockState state, boolean centered, QuadrantSlot slot) {
-        return type.shapes(centered)[state.getValue(FACE).ordinal()][yawIndex(state.getValue(FACING))][slot.ordinal()]
+    public AABB partBounds(BlockState state, HeadlightAlign align, QuadrantSlot slot) {
+        return type.shapes(align)[state.getValue(FACE).ordinal()][yawIndex(state.getValue(FACING))][slot.ordinal()]
                 .bounds();
     }
 
@@ -152,11 +168,11 @@ public class HeadlightBlock extends QuadrantBlock implements IBE<HeadlightBlockE
         if (light == null || light.partCount() == 0) return fullShape(state);
         AttachFace face = state.getValue(FACE);
         int facingIndex = yawIndex(state.getValue(FACING));
-        VoxelShape[][][] shapes = type.shapes(light.isCentered());
         VoxelShape shape = Shapes.empty();
         for (QuadrantSlot slot : light.slots()) {
-            if (!light.hasPart(slot)) continue;
-            shape = Shapes.or(shape, shapes[face.ordinal()][facingIndex][slot.ordinal()]);
+            HeadlightPart part = light.getPart(slot);
+            if (part == null) continue;
+            shape = Shapes.or(shape, type.shapes(part.align())[face.ordinal()][facingIndex][slot.ordinal()]);
         }
         return type == HeadlightType.BIG ? HeadlightTilt.of(shape, face, facingIndex) : shape;
     }

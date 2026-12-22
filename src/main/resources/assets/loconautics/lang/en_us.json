@@ -874,6 +874,7 @@
   "gui.loconautics.bind_frequency.direction": "Direction",
   "gui.loconautics.bind_frequency.forward": "Forward",
   "gui.loconautics.bind_frequency.left": "Left",
+  "gui.loconautics.bind_frequency.light": "Light",
   "gui.loconautics.bind_frequency.right": "Right",
   "gui.loconautics.bind_frequency.signal": "Signal",
   "gui.loconautics.bind_frequency.speed": "Speed",

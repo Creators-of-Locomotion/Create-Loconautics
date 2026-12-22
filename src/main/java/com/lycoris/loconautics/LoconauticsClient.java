@@ -1,9 +1,11 @@
 package com.lycoris.loconautics;
 
+import com.lycoris.loconautics.content.quadrant.LightLinkScreen;
 import com.lycoris.loconautics.client.BoilerSeamPreview;
 import com.lycoris.loconautics.client.PanelBindOutline;
 import com.lycoris.loconautics.client.hold.HoldInteractionManager;
 import com.lycoris.loconautics.client.ConductorHats;
+import com.lycoris.loconautics.client.HeadlightGhost;
 import com.lycoris.loconautics.client.HeadlightPartials;
 import com.lycoris.loconautics.client.LoconauticsPartialModels;
 import com.lycoris.loconautics.client.LoconauticsSpriteShifts;
@@ -613,6 +615,7 @@ public final class LoconauticsClient {
         event.register(LoconauticsRegistries.BOILER_BOGEY_MENU.get(),
                 BoilerBogeyScreen::new);
         event.register(LoconauticsRegistries.PANEL_FREQUENCY_MENU.get(), PanelPartScreens::create);
+        event.register(LoconauticsRegistries.LIGHT_LINK_MENU.get(), LightLinkScreen::new);
     }
 
     private void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
@@ -761,6 +764,7 @@ public final class LoconauticsClient {
         ScrewLinkStrandRenderer.renderAll(
                 event.getPoseStack(), buffers, event.getCamera().getPosition(),
                 event.getPartialTick().getGameTimeDeltaPartialTick(false));
+        HeadlightGhost.render(event.getPoseStack(), buffers, event.getCamera().getPosition());
         buffers.endBatch();
     }
 

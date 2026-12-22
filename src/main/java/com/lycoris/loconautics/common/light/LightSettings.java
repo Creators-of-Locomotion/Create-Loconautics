@@ -29,12 +29,16 @@ public record LightSettings(
 
     public LightSettings {
         rgb = rgb < 0 ? AUTO_RGB : rgb & 0xFFFFFF;
-        range = Mth.clamp(range, MIN_RANGE, MAX_RANGE);
-        angleDeg = Mth.clamp(angleDeg, MIN_ANGLE_DEG, MAX_ANGLE_DEG);
-        nearRadius = Mth.clamp(nearRadius, 0.0f, MAX_NEAR_RADIUS);
-        intensity = Mth.clamp(intensity, 0.0f, MAX_INTENSITY);
-        density = Mth.clamp(density, 0.0f, MAX_DENSITY);
-        falloff = Mth.clamp(falloff, MIN_FALLOFF, MAX_FALLOFF);
+        range = clean(range, MIN_RANGE, MAX_RANGE);
+        angleDeg = clean(angleDeg, MIN_ANGLE_DEG, MAX_ANGLE_DEG);
+        nearRadius = clean(nearRadius, 0.0f, MAX_NEAR_RADIUS);
+        intensity = clean(intensity, 0.0f, MAX_INTENSITY);
+        density = clean(density, 0.0f, MAX_DENSITY);
+        falloff = clean(falloff, MIN_FALLOFF, MAX_FALLOFF);
+    }
+
+    private static float clean(float value, float min, float max) {
+        return Float.isNaN(value) ? min : Mth.clamp(value, min, max);
     }
 
     public static int parseHex(String text, int fallback) {

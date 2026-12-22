@@ -13,7 +13,8 @@ public enum HeadlightType implements StringRepresentable {
     MEDIUM(true, false, false, new double[]{-1, 0, -1, 9, 12, 9}),
     BIG(true, false, true,
             new double[]{-4, 0, 0.69, 12, 8, 7.31},
-            new double[]{0.69, 0, -4, 7.31, 8, 12}),
+            new double[]{0.69, 0, -4, 7.31, 8, 12},
+            new double[]{-1.66, 0, -1.66, 9.66, 8, 9.66}),
     DOUBLE(false, true, false, new double[]{0, 0, 0, 8, 5, 15});
 
     private final boolean solo;
@@ -24,9 +25,7 @@ public enum HeadlightType implements StringRepresentable {
 
     private final double[][] boxes;
 
-    private VoxelShape[][][] shapes;
-
-    private VoxelShape[][][] centeredShapes;
+    private final VoxelShape[][][][] shapes = new VoxelShape[HeadlightAlign.values().length][][][];
 
     HeadlightType(boolean solo, boolean column, boolean centerOnly, double[]... boxes) {
         this.solo = solo;
@@ -56,19 +55,19 @@ public enum HeadlightType implements StringRepresentable {
         return slot.xOffset == 1 ? QuadrantSlot.BOTTOM_LEFT : QuadrantSlot.BOTTOM_RIGHT;
     }
 
-    public VoxelShape[][][] shapes(boolean centered) {
-        if (centered) {
-            if (centeredShapes == null) centeredShapes = build(true);
-            return centeredShapes;
+    public VoxelShape[][][] shapes(HeadlightAlign align) {
+        VoxelShape[][][] cached = shapes[align.ordinal()];
+        if (cached == null) {
+            cached = build(align);
+            shapes[align.ordinal()] = cached;
         }
-        if (shapes == null) shapes = build(false);
-        return shapes;
+        return cached;
     }
 
-    private VoxelShape[][][] build(boolean centered) {
+    private VoxelShape[][][] build(HeadlightAlign align) {
         VoxelShape[][][] merged = null;
         for (double[] box : boxes) {
-            VoxelShape[][][] part = QuadrantBlock.buildShapes(box, centered, centerZ());
+            VoxelShape[][][] part = QuadrantBlock.buildShapes(box, align.centersX, align.centersZ, centerZ());
             if (merged == null) {
                 merged = part;
                 continue;
