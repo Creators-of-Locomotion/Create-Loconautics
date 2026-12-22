@@ -8,7 +8,9 @@ import com.lycoris.loconautics.common.sable.SubLevelBlocks;
 import com.lycoris.loconautics.trainphysics.sublevel.SubLevelContacts;
 import com.lycoris.loconautics.trainphysics.drive.ExternalForceDerail;
 import com.lycoris.loconautics.trainphysics.portal.PortalTwins;
+import com.lycoris.loconautics.trainphysics.rail.RailFrame;
 import com.lycoris.loconautics.trainphysics.state.SableTrainRegistry;
+import com.lycoris.loconautics.trainphysics.state.TrainResidency;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
@@ -27,6 +29,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+
+import static com.lycoris.loconautics.foundation.LogFormat.shortId;
 
 public final class KnuckleConnectionManager {
 
@@ -263,6 +267,10 @@ public final class KnuckleConnectionManager {
                 return;
             }
             if (tornApart(be, sub, partnerSub, gap)) {
+                LoconauticsConstants.TRACE.warn("[knucklebreak] sub={} partner={} gap={} engaged={} own={} other={}",
+                        shortId(sub.getUniqueId()), shortId(partnerSub.getUniqueId()), gap, be.engageDone(),
+                        breakState(SableTrainRegistry.bySubLevel(sub.getUniqueId())),
+                        breakState(SableTrainRegistry.bySubLevel(partnerSub.getUniqueId())));
                 disconnect(level, be.getBlockPos());
             }
         }
@@ -280,6 +288,15 @@ public final class KnuckleConnectionManager {
         }
         return be.engageDone() && (!KnuckleRailCoupler.rigid(sub) || !KnuckleRailCoupler.rigid(partnerSub))
                 && !ExternalForceDerail.staffHolds(sub) && !ExternalForceDerail.staffHolds(partnerSub);
+    }
+
+    private static String breakState(SableTrain car) {
+        if (car == null) {
+            return "unregistered";
+        }
+        return RailFrame.modeOf(car) + " derailed=" + car.isDerailed() + " physics=" + car.isPhysics()
+                + " offTrack=" + car.hasOffTrackBogey() + " settling="
+                + TrainResidency.embodiedWithin(car, TrainResidency.POSE_SETTLE_TICKS);
     }
 
     private static boolean canMate(Free a, Free b, double reach) {
@@ -302,7 +319,6 @@ public final class KnuckleConnectionManager {
         return toB.fma(-toB.dot(a.facing()), a.facing(), new Vector3d()).length() <= KnuckleTuning.MAX_OFFSET;
     }
 
-    // a redstone release that never parted resumes from the frame the clip was left on
     private static boolean canResume(ServerSubLevel sub, KnuckleBlockEntity be,
                                      ServerSubLevel partnerSub, KnuckleBlockEntity partnerBe) {
         return partnerBe.isReleasing()

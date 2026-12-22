@@ -113,10 +113,8 @@ public final class TrainResidency {
         state.phase = next;
     }
 
-    // a miss makes sable log an error per candidate chunk, so a body that cannot be found must not be hunted every tick
     private static final int SNATCH_RETRY_TICKS = 40;
 
-    // 30 misses at 40 ticks each is a minute of looking, after that the body is checked on disk and in every level
     private static final int LOST_CHECK_MISSES = 30;
 
     private static final int LOST_SEARCH_RADIUS = 2;
@@ -125,13 +123,10 @@ public final class TrainResidency {
 
     private static final int RESEAT_RETRY_TICKS = 40;
 
-    // every failed try tears the body down and loads it again, so a reseat that never works stops being retried
     private static final int MAX_RESEAT_FAILS = 5;
 
-    // the chunks of a body that just came back stay pinned this long, so a station hold that ends on the embody tick cannot drop them
     public static final long EMBODY_GRACE_TICKS = 100L;
 
-    // a body sable took away this soon after it came back flapped, nothing pulls it back for a while
     private static final long FLAP_TICKS = 20L;
 
     private static final long FLAP_HOLDOFF_TICKS = 100L;
@@ -161,7 +156,6 @@ public final class TrainResidency {
         setPhase(train, Phase.LOADING, "body loaded by sable");
     }
 
-    // a train restored off disk whose body was already loaded never went through onsubleveladded, nothing had it in the registry yet
     public static void queueReconcile(SableTrain train) {
         if (train != null) {
             state(train).reconcile = true;
@@ -225,7 +219,6 @@ public final class TrainResidency {
         }
         var controller = SableTrainDriver.controllerIn(train);
         train.setScheduleDriven(controller != null && controller.isScheduleControlled());
-        // the full power top, the ghost scales it by the schedule notch limit the way the lever would
         double top = ConsistPower.peakTopBpt(train);
         if (top > 1.0e-4) {
             train.setGhostCruise(top);
@@ -319,7 +312,6 @@ public final class TrainResidency {
         return ExternalForceDerail.staffLockedById(train.level(), ids);
     }
 
-    // one speed and one step for the whole consist
     private static void stepGhostConsist(SableTrain train, boolean split) {
         long now = train.level().getGameTime();
         if (state(train).ghostStepped == now) {
@@ -337,13 +329,11 @@ public final class TrainResidency {
         return train != null && train.isGhost();
     }
 
-    // creates carriageentityhandler.isactivechunk, a carriage exists where its anchor is entity ticking
     private static boolean activeChunk(ServerLevel level, Vector3d pos) {
         return level != null && pos != null && !inPlotGrid(level, pos)
                 && level.isPositionEntityTicking(BlockPos.containing(pos.x, pos.y, pos.z));
     }
 
-    // a body that has been searched for a minute and not found, the hold for it gets the dwell cap
     public static boolean bodyLost(SableTrain train) {
         return state(train).phase == Phase.LOST;
     }
@@ -549,10 +539,17 @@ public final class TrainResidency {
         return shortId(train.id()) + " body was not in any of " + search.size() + " chunks around its last known spots";
     }
 
-    // sable loads a body with its chain, an unready car would pull them all back down
     private static String matesNotReady(SableTrain train) {
+        long now = train.level().getGameTime();
         for (SableTrain mate : GhostConsist.ghosts(train, true)) {
-            if (mate == train || bodyLost(mate)) {
+            if (bodyLost(mate)) {
+                continue;
+            }
+            CarState waiting = state(mate);
+            if (now < waiting.pullBlockedUntil || waiting.deferUntil != NONE && now < waiting.deferUntil) {
+                return shortId(mate.id()) + " waits out a flap or a deferred seat";
+            }
+            if (mate == train) {
                 continue;
             }
             Vector3d at = railCursor(mate.car());
@@ -563,7 +560,6 @@ public final class TrainResidency {
         return null;
     }
 
-    // a consist comes back all or nothing, so one car never goes live while a mate body is still on disk
     private static boolean matesLoaded(SableTrain train) {
         for (SableTrain mate : GhostConsist.ghosts(train, true)) {
             if (mate != train && !bodyLost(mate) && resolve(mate) == null) {
@@ -574,12 +570,16 @@ public final class TrainResidency {
     }
 
     private static void embodyMates(SableTrain train) {
+        List<SableTrain> mates = GhostConsist.ghosts(train, false);
         if (train.isGhost()) {
+            if (resolve(train) != null && othersLive(mates, train)) {
+                parkUnseated(mates, train);
+            }
             return;
         }
         List<SableTrain> back = new ArrayList<>();
         back.add(train);
-        for (SableTrain mate : GhostConsist.ghosts(train, false)) {
+        for (SableTrain mate : mates) {
             if (mate != train && resolve(mate) != null) {
                 state(mate).reconcile = false;
                 embody(mate);
@@ -593,6 +593,39 @@ public final class TrainResidency {
             if (sub != null) {
                 KnuckleConnectionManager.releaseEngagements(sub);
             }
+        }
+        for (SableTrain mate : mates) {
+            if (mate != train && mate.isGhost() && !bodyLost(mate) && resolve(mate) != null) {
+                parkUnseated(mates, mate);
+                return;
+            }
+        }
+    }
+
+    private static boolean othersLive(List<SableTrain> mates, SableTrain train) {
+        for (SableTrain mate : mates) {
+            if (mate != train && resolve(mate) != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void parkUnseated(List<SableTrain> rake, SableTrain failed) {
+        LoconauticsConstants.LOGGER.warn("[residency] seat failed train={} cars={}, the rake parks and comes back together",
+                shortId(failed.id()), rake.size());
+        for (SableTrain car : rake) {
+            ServerSubLevelContainer container = SubLevelContainer.getContainer(car.level());
+            ServerSubLevel sub = resolve(car);
+            if (container == null || sub == null) {
+                continue;
+            }
+            if (!car.isGhost()) {
+                cacheEmbodiedState(car, sub);
+            }
+            CartLifecycle.beforeTeleport(car);
+            setPhase(car, Phase.PARKING, "mate " + shortId(failed.id()) + " could not be seated");
+            container.getHoldingChunkMap().moveToUnloaded(sub, chunkOf(sub.logicalPose().position()));
         }
     }
 
@@ -633,7 +666,6 @@ public final class TrainResidency {
         return out.toString();
     }
 
-    // the body was filed under one of the world chunks it overlapped, the pose chunk first since that is nearly always it
     private static List<ChunkPos> candidateChunks(SableTrain train, HoldingSubLevel holding) {
         List<ChunkPos> out = new ArrayList<>();
         ChunkPos primary = holding != null ? chunkOf(new Vector3d(holding.data().pose().position()))
@@ -642,7 +674,6 @@ public final class TrainResidency {
             out.add(primary);
         }
         if (holding != null) {
-            // sable files a body under a chunk of its bounds grown by one block, the same margin its ready test uses
             BoundingBox3d bounds = holding.data().bounds();
             addSpan(out, Mth.floor(bounds.minX() - 1.0) >> 4, Mth.floor(bounds.maxX() + 1.0) >> 4,
                     Mth.floor(bounds.minZ() - 1.0) >> 4, Mth.floor(bounds.maxZ() + 1.0) >> 4);
@@ -673,7 +704,6 @@ public final class TrainResidency {
         return new ChunkPos((int) Math.floor(pos.x()) >> 4, (int) Math.floor(pos.z()) >> 4);
     }
 
-    // true when nothing is left to retry, false when the body stays live and the next tick asks again
     private static boolean embody(SableTrain train) {
         ServerSubLevel sub = resolve(train);
         if (sub == null) {
@@ -712,7 +742,6 @@ public final class TrainResidency {
                     if (retryReseat(train, placed.failure())) {
                         return false;
                     }
-                    // the failed teleport may have put the body back as a new object, so the old handle is stale
                     ServerSubLevel back = resolve(train);
                     if (back == null) {
                         return true;
@@ -722,7 +751,6 @@ public final class TrainResidency {
             }
         }
         if (seated) {
-            // sable gives back 0.9 of the saved speed or none, the rail speed is what the train really has
             SableTrainDriver.seedRailVelocity(sub, train.car(), train);
             state(train).velocityCheck = true;
         }
@@ -748,7 +776,6 @@ public final class TrainResidency {
         return true;
     }
 
-    // the lever is saved with the body and would drive a parked ghost off the moment it loads
     private static void zeroLeverOfStoppedGhost(SableTrain train, ServerSubLevel sub) {
         if (Math.abs(train.targetSpeed()) > 1.0e-6 && Math.abs(train.speed()) > StationLanding.PARK_SPEED) {
             return;
@@ -761,7 +788,6 @@ public final class TrainResidency {
         }
     }
 
-    // true when the train stays a ghost and the reseat is tried again after a pause, false once the tries ran out
     private static boolean retryReseat(SableTrain train, String failure) {
         UUID id = train.id();
         CarState state = state(train);
@@ -781,7 +807,6 @@ public final class TrainResidency {
 
     private enum Target { PROCEED, PARKED, DEFERRED }
 
-    // a body sable brought back at its old place is never reseated onto a cursor in chunks nobody has loaded
     private static Target guardTarget(SableTrain train, ServerSubLevel sub, Vector3d origin, Quaterniond orient) {
         if (sub.logicalPose().position().distance(origin) <= RESEAT_IN_PLACE) {
             return Target.PROCEED;
@@ -829,7 +854,6 @@ public final class TrainResidency {
                     shortId(train.id()), shortId(sub), chain);
             return Target.PROCEED;
         }
-        // like a create carriage outside ticking chunks, the body goes back to disk until its spot is active
         LoconauticsConstants.TRACE.warn("[ghostedge] embody refused train={} body={} target={} reason=target chunks "
                 + "not loaded, parked where it is", shortId(train.id()), shortId(sub), v3(origin));
         state.snatchCooldown = SNATCH_RETRY_TICKS;
@@ -855,7 +879,6 @@ public final class TrainResidency {
         return true;
     }
 
-    // sable keeps a body with a player inside its box, so the check is the same box grown by one block
     private static boolean playerAboard(ServerLevel level, ServerSubLevel sub) {
         BoundingBox3dc box = sub.boundingBox();
         return !level.getPlayers(player -> {
@@ -921,12 +944,10 @@ public final class TrainResidency {
                 && train.level().getGameTime() - state(train).embodiedAt < ticks;
     }
 
-    // nothing may pull a ghost back chunk holds, snatches right after sable took its body away on a flap
     public static boolean pullBlocked(SableTrain train) {
         return train.level().getGameTime() < state(train).pullBlockedUntil;
     }
 
-    // the chunks sable tests for every body that loads and unloads with this car, bounds grown by one block like its own test
     public static Set<ChunkPos> chainChunks(SableTrain train) {
         Set<ChunkPos> out = new HashSet<>();
         ServerSubLevel sub = resolve(train);
@@ -976,7 +997,6 @@ public final class TrainResidency {
             }
             return waiting;
         }
-        // create makes a train with a player rider wait for its chunks, so a ridden rake holds instead of parking
         if (riderAboard(train) || crossingPortal(train)) {
             train.setTargetSpeed(0.0);
             return true;
@@ -1005,7 +1025,6 @@ public final class TrainResidency {
         return false;
     }
 
-    // a rake is live or a ghost as a whole, a live car cannot be pulled by a mate that has no body
     private static void parkRake(SableTrain train, SableTrain gone) {
         ServerSubLevelContainer container = SubLevelContainer.getContainer(train.level());
         if (container == null) {
@@ -1065,7 +1084,6 @@ public final class TrainResidency {
         return BlockPos.containing(cursor.x, cursor.y, cursor.z);
     }
 
-    // a rail whose host body is not loaded reads in plot space, nothing there can be pinned or counted as loaded
     public static boolean inPlotGrid(ServerLevel level, Vector3d pos) {
         ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
         return container != null && container.inBounds(pos);
