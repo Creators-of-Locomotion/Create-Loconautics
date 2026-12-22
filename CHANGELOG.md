@@ -68,6 +68,7 @@
 - Cars with one bogey now follow the derail on curve option.
 - Long coupled trains no longer vanish when you walk to one end, untested.
 - Cars of a coupled train no longer load in inside each other, untested.
+- Derailed cars land and stay down instead of bouncing off their wheels.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.

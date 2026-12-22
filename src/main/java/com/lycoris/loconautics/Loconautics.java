@@ -121,6 +121,7 @@ import com.lycoris.loconautics.trainphysics.state.TravelSignSeed;
 import com.lycoris.loconautics.trainphysics.sublevel.SubLevelContacts;
 import com.lycoris.loconautics.trainphysics.wheels.GhostWheelBodies;
 import com.lycoris.loconautics.trainphysics.wheels.GhostWheelProfiles;
+import com.lycoris.loconautics.trainphysics.wheels.PlateLanding;
 import com.simibubi.create.content.contraptions.chassis.StickerBlockEntity;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
@@ -261,6 +262,7 @@ public final class Loconautics {
             event.enqueueWork(RailwaysGauges::mapStyles);
         }
         ForceTrace.register();
+        PlateLanding.register();
         CartLifecycle.register(
                 RailGlue.STORE,
                 WheelSupports.STORE,

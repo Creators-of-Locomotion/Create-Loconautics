@@ -530,7 +530,7 @@ public final class GhostWheelBodies {
         }
     }
 
-    private static void forEachPlate(SableTrain train, BiConsumer<ServerLevel, ServerSubLevel> action) {
+    static void forEachPlate(SableTrain train, BiConsumer<ServerLevel, ServerSubLevel> action) {
         ServerSubLevel carSub = resolveSub(train);
         if (!ENABLED || carSub == null || train.car() == null) {
             return;
