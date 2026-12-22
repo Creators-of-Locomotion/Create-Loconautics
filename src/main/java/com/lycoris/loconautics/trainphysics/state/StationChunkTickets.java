@@ -5,15 +5,19 @@ import com.lycoris.loconautics.config.LoconauticsConfig;
 import com.lycoris.loconautics.content.schedule.SableScheduleRuntime;
 import com.lycoris.loconautics.trainphysics.SableTrain;
 import com.lycoris.loconautics.trainphysics.SableTrain.StationState;
+import com.simibubi.create.content.trains.entity.Train;
 import com.simibubi.create.content.trains.station.GlobalStation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
+import org.joml.Vector3d;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -25,13 +29,19 @@ public final class StationChunkTickets {
 
     public static final int RADIUS_CHUNKS = 1;
 
-    // a train held forever by a condition that never comes true must not pin the world for the rest of its life
     public static final int MAX_DWELL_TICKS = 6000;
+
+    private static final int MAX_CONSIST_CHUNKS = 96;
+
+    private static final long CONSIST_LINGER_TICKS = 100L;
 
     private static final Map<UUID, Held> HELD = new HashMap<>();
 
-    // a train that hit the dwell cap must not force the same square again next tick, it stays capped until it leaves
     private static final Set<UUID> CAPPED = new HashSet<>();
+
+    private static final Map<UUID, ConsistHold> CONSIST_HELD = new HashMap<>();
+
+    private static final Set<UUID> CONSIST_OVER_CAP = new HashSet<>();
 
     private static final int MAX_WHY_LINES = 300;
 
@@ -40,6 +50,8 @@ public final class StationChunkTickets {
     private static TicketController controller;
 
     private record Held(ServerLevel level, ChunkPos center, long sinceTick, Set<ChunkPos> chunks) {}
+
+    private record ConsistHold(ServerLevel level, Set<ChunkPos> chunks, long lastNear, long tickedAt) {}
 
     private record ChunkKey(ServerLevel level, long chunk) {}
 
@@ -57,6 +69,7 @@ public final class StationChunkTickets {
     }
 
     public static void update(SableTrain train) {
+        holdConsist(train);
         BlockPos ghostHold = TrainResidency.ghostHoldAnchor(train);
         BlockPos anchor = ghostHold != null ? ghostHold : stationAnchorIfEnabled(train);
         if (anchor == null) {
@@ -71,7 +84,6 @@ public final class StationChunkTickets {
             release(train.id(), "sable flapped this body");
             return;
         }
-        // a ghost hold ends the tick its body loads, so only a body that cannot be found gets the dwell cap
         if (ghostHold != null) {
             boolean lost = TrainResidency.bodyLost(train);
             if (!lost) {
@@ -89,7 +101,96 @@ public final class StationChunkTickets {
         holdChainAfterEmbody(train);
     }
 
-    // the hold that loaded a body must outlive the embody tick, or sable takes the body away two ticks later and the cycle repeats
+    private static void holdConsist(SableTrain train) {
+        if (controller == null) {
+            return;
+        }
+        Train shadow = CreateTrainShadow.of(train.id());
+        List<SableTrain> cars = shadow == null ? List.of() : CreateTrainShadow.carsOf(shadow);
+        if (cars.isEmpty() || cars.get(0) != train) {
+            return;
+        }
+        UUID key = shadow.id;
+        ServerLevel level = train.level();
+        long now = level.getGameTime();
+        ConsistHold held = CONSIST_HELD.get(key);
+        if (held != null && held.level() != level) {
+            releaseConsist(key, "level changed");
+            held = null;
+        }
+        int radius = level.getServer().getPlayerList().getSimulationDistance();
+        Set<ChunkPos> chunks = new HashSet<>();
+        boolean near = false;
+        for (SableTrain car : cars) {
+            Vector3d cursor = car.level() == level ? TrainResidency.railCursor(car.car()) : null;
+            if (cursor == null || TrainResidency.inPlotGrid(level, cursor)) {
+                continue;
+            }
+            ChunkPos center = new ChunkPos(BlockPos.containing(cursor.x, cursor.y, cursor.z));
+            near |= playerNear(level, center, radius);
+            forEachChunk(center, (cx, cz) -> chunks.add(new ChunkPos(cx, cz)));
+        }
+        boolean keep = cars.size() >= 2 && (near || held != null && now - held.lastNear() <= CONSIST_LINGER_TICKS);
+        if (!keep) {
+            CONSIST_OVER_CAP.remove(key);
+            if (held != null) {
+                releaseConsist(key, "no player near the consist");
+            }
+            return;
+        }
+        if (chunks.size() > MAX_CONSIST_CHUNKS) {
+            if (CONSIST_OVER_CAP.add(key)) {
+                LoconauticsConstants.TRACE.warn("[consisthold] consist={} needs {} chunks, over the cap of {}, not held",
+                        shortId(key), chunks.size(), MAX_CONSIST_CHUNKS);
+            }
+            if (held != null) {
+                releaseConsist(key, "over the chunk cap");
+            }
+            return;
+        }
+        CONSIST_OVER_CAP.remove(key);
+        Set<ChunkPos> before = held == null ? Set.of() : held.chunks();
+        for (ChunkPos pos : chunks) {
+            if (!before.contains(pos)) {
+                controller.forceChunk(level, key, pos.x, pos.z, true, true);
+            }
+        }
+        for (ChunkPos pos : before) {
+            if (!chunks.contains(pos)) {
+                controller.forceChunk(level, key, pos.x, pos.z, false, true);
+            }
+        }
+        if (held == null) {
+            LoconauticsConstants.TRACE.info("[consisthold] start consist={} cars={} chunks={}", shortId(key), cars.size(),
+                    chunks.size());
+        }
+        CONSIST_HELD.put(key, new ConsistHold(level, chunks, near ? now : held.lastNear(), now));
+    }
+
+    private static boolean playerNear(ServerLevel level, ChunkPos chunk, int radius) {
+        for (ServerPlayer player : level.players()) {
+            if (player.chunkPosition().getChessboardDistance(chunk) <= radius) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void releaseConsist(UUID key, String reason) {
+        ConsistHold held = CONSIST_HELD.remove(key);
+        if (held == null) {
+            return;
+        }
+        LoconauticsConstants.TRACE.info("[consisthold] release consist={} reason={} chunks={}", shortId(key), reason,
+                held.chunks().size());
+        if (controller == null) {
+            return;
+        }
+        for (ChunkPos pos : held.chunks()) {
+            controller.forceChunk(held.level(), key, pos.x, pos.z, false, true);
+        }
+    }
+
     private static boolean holdChainAfterEmbody(SableTrain train) {
         if (!TrainResidency.embodiedWithin(train, TrainResidency.EMBODY_GRACE_TICKS) || controller == null) {
             return false;
@@ -143,6 +244,10 @@ public final class StationChunkTickets {
         for (Map.Entry<UUID, Held> entry : new HashMap<>(HELD).entrySet()) {
             dropTickets(entry.getKey(), entry.getValue());
         }
+        for (UUID key : new HashSet<>(CONSIST_HELD.keySet())) {
+            releaseConsist(key, "all released");
+        }
+        CONSIST_OVER_CAP.clear();
         HELD.clear();
         CAPPED.clear();
     }
@@ -154,6 +259,12 @@ public final class StationChunkTickets {
                 continue;
             }
             release(id, "train is gone");
+        }
+        for (Map.Entry<UUID, ConsistHold> entry : new HashMap<>(CONSIST_HELD).entrySet()) {
+            ConsistHold held = entry.getValue();
+            if (held.level().getGameTime() - held.tickedAt() > CONSIST_LINGER_TICKS) {
+                releaseConsist(entry.getKey(), "consist is gone");
+            }
         }
     }
 
@@ -219,7 +330,6 @@ public final class StationChunkTickets {
         logWhy(train.isGhost() ? "ghost station hold" : "station hold", train, chunks);
     }
 
-    // temporary, tag thrashwhy, who took a chunk hold and in which state
     private static void logWhy(String what, SableTrain train, Set<ChunkPos> chunks) {
         if (why >= MAX_WHY_LINES) {
             return;
@@ -233,12 +343,10 @@ public final class StationChunkTickets {
         return LoconauticsConfig.STATION_LOAD_CHUNKS.get() ? stationAnchor(train) : null;
     }
 
-    // no station means no cargo to move, so a train stopped anywhere else is not worth pinning the world for
     private static BlockPos stationAnchor(SableTrain train) {
         if (train.stationState() != StationState.STOPPED && !train.scheduleHold()) {
             return null;
         }
-        // pinning the station would hold the very chunks the wait condition needs to see unloaded
         if (waitsForStationUnloaded(train)) {
             return null;
         }
