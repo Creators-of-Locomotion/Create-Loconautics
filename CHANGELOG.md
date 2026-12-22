@@ -116,6 +116,7 @@
 - Boiler goggles tell you to fill the Boiler Bogey frequencies.
 - The Industrial Pump now needs an Industrial Iron Sheet instead of a Fluid Pipe.
 - A Linked Controller on the Dashboard now works like on a Lectern.
+- Copycats+ older than 3.0.11 is refused at startup.
 
 ### Removed
 - Hullsteel sockets no longer feed water to fireboxes or link to hose nozzles.

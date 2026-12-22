@@ -97,6 +97,6 @@ side="BOTH"
 [[dependencies.loconautics]]
 modId="copycats"
 type="optional"
-versionRange="[3.0,)"
+versionRange="[3.0.11,)"
 ordering="AFTER"
 side="BOTH"
