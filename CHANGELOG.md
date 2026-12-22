@@ -128,6 +128,7 @@
 - Added scenes for encasing shafts and fluid pipes with Bolted Casing.
 - Added the Using Linked Controllers on Dashboards scene.
 - Added the Displaying Items on Dashboards scene.
+- Changed the fuel scenes so the cogwheel turns against the pump.
 
 ## Ver 0.1.4BETA
 

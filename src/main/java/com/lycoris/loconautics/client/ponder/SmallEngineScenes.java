@@ -172,9 +172,7 @@ public class SmallEngineScenes {
         scene.idle(5);
         scene.world().showSection(util.select().fromTo(SHAFT_NEAR, SHAFT_FAR), Direction.NORTH);
         scene.idle(15);
-        Selection feed = feedLine(util);
-        scene.world().setKineticSpeed(feed, PUMP_RPM);
-        scene.world().propagatePipeChange(PUMP);
+        turnFeed(scene, util);
         scene.effects().rotationSpeedIndicator(COG);
         drive(scene, util, 0, util.select().position(MIDDLE), MIDDLE);
         scene.overlay().showText(70)
@@ -410,10 +408,11 @@ public class SmallEngineScenes {
         return util.select().position(FRONT).add(util.select().position(OUT));
     }
 
-    private static Selection feedLine(SceneBuildingUtil util) {
-        return util.select().position(PUMP)
-                .add(util.select().position(COG))
-                .add(util.select().fromTo(SHAFT_NEAR, SHAFT_FAR));
+    private static void turnFeed(CreateSceneBuilder scene, SceneBuildingUtil util) {
+        Selection drive = util.select().position(COG).add(util.select().fromTo(SHAFT_NEAR, SHAFT_FAR));
+        scene.world().setKineticSpeed(drive, -PUMP_RPM);
+        scene.world().setKineticSpeed(util.select().position(PUMP), PUMP_RPM);
+        scene.world().propagatePipeChange(PUMP);
     }
 
     private static ElementLink<WorldSectionElement> ground(CreateSceneBuilder scene, SceneBuildingUtil util, Selection selection) {
@@ -444,8 +443,7 @@ public class SmallEngineScenes {
         scene.world().showSection(util.select().position(COG), Direction.DOWN);
         scene.world().showSection(util.select().fromTo(SHAFT_NEAR, SHAFT_FAR), Direction.NORTH);
         scene.idle(10);
-        scene.world().setKineticSpeed(feedLine(util), PUMP_RPM);
-        scene.world().propagatePipeChange(PUMP);
+        turnFeed(scene, util);
         scene.effects().rotationSpeedIndicator(COG);
         scene.idle(10);
     }
