@@ -1049,7 +1049,6 @@
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackBaseSpeed": "ノックバック基準速度",
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackMomentumScale": "ノックバック運動量倍率",
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackUpward": "上方ノックバック",
-  "loconautics.configuration.compat.createbigcannons.globalKnockbackEnabled": "全体ノックバックを有効化",
   "loconautics.configuration.compat.createbigcannons.recoil.recoilEnabled": "反動を有効化",
   "loconautics.configuration.compat.createbigcannons.recoil.recoilMomentumScale": "反動運動量倍率",
   "loconautics.configuration.couplers.knuckle.scanInterval": "スキャン間隔 (ticks)",

@@ -22,7 +22,6 @@ public final class CbcTrainCompat {
     static final double KNOCKBACK_BASE_SPEED = 15.0;
     static final double KNOCKBACK_UPWARD = 0.6;
 
-
     private static final double MIN_SPEED = 1.0e-4;
 
     private CbcTrainCompat() {
@@ -37,9 +36,6 @@ public final class CbcTrainCompat {
         double momentum = projectile.getProjectileMass() * velocity.length();
         Vec3 dir = direction(velocity);
 
-        if (LoconauticsConfig.CBC_GLOBAL_KNOCKBACK_ENABLED.get()) {
-            TrainKnockback.applyKnockbackToAllSubLevels(serverLevel, impactDeltaV(momentum, dir));
-        }
         if (!LoconauticsConfig.CBC_DERAIL_ENABLED.get()) {
             return;
         }

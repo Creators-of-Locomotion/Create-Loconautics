@@ -890,7 +890,6 @@
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackBaseSpeed": "击退基础速度",
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackMomentumScale": "击退动量系数",
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackUpward": "向上击退",
-  "loconautics.configuration.compat.createbigcannons.globalKnockbackEnabled": "启用全局击退",
   "loconautics.configuration.compat.createbigcannons.recoil.recoilEnabled": "启用后坐力",
   "loconautics.configuration.compat.createbigcannons.recoil.recoilMomentumScale": "后坐力动量系数",
   "loconautics.configuration.couplers.knuckle.scanInterval": "扫描间隔（刻）",

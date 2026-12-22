@@ -891,7 +891,6 @@
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackBaseSpeed": "Velocidade base do empuxe",
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackMomentumScale": "Escala de inercia do empuxe",
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackUpward": "Empuxe cara arriba",
-  "loconautics.configuration.compat.createbigcannons.globalKnockbackEnabled": "Empuxe global activado",
   "loconautics.configuration.compat.createbigcannons.recoil.recoilEnabled": "Retroceso activado",
   "loconautics.configuration.compat.createbigcannons.recoil.recoilMomentumScale": "Escala de inercia do retroceso",
   "loconautics.configuration.couplers.knuckle.scanInterval": "Intervalo de exploración (ticks)",

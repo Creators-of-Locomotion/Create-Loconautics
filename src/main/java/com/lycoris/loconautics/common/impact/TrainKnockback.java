@@ -5,7 +5,6 @@ import com.lycoris.loconautics.trainphysics.debug.force.ForceSource;
 import com.lycoris.loconautics.trainphysics.debug.force.ForceTrace;
 import com.lycoris.loconautics.trainphysics.SableTrain;
 import com.lycoris.loconautics.trainphysics.drive.TrainRailAdvance;
-import com.lycoris.loconautics.trainphysics.state.SableTrainRegistry;
 import com.lycoris.loconautics.trainphysics.wheels.GhostWheelBodies;
 import dev.ryanhcode.sable.api.physics.PhysicsPipeline;
 import dev.ryanhcode.sable.api.physics.force.ForceTotal;
@@ -14,7 +13,6 @@ import dev.ryanhcode.sable.api.physics.mass.MassData;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
-import net.minecraft.server.level.ServerLevel;
 import org.joml.Quaterniond;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
@@ -23,7 +21,6 @@ import java.util.Locale;
 import java.util.UUID;
 
 public final class TrainKnockback {
-
     public static void applyPendingKnockback(PhysicsPipeline pipeline, ServerSubLevel sub, SableTrain train) {
         Vector3d dv = train.takeKnockback();
         if (dv == null) {
@@ -153,31 +150,6 @@ public final class TrainKnockback {
                         + " b/s along tangent");
         train.setSpeed(train.speed() + alongMps / 20.0);
         KnuckleRailCoupler.noteExternal(id, alongMps);
-    }
-
-    public static int applyKnockbackToAllSubLevels(ServerLevel level, Vector3d worldDeltaVelocity) {
-        ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
-        if (container == null) {
-            return 0;
-        }
-        int nudged = 0;
-        for (ServerSubLevel sub : container.getAllSubLevels()) {
-            if (sub == null || sub.isRemoved()) {
-                continue;
-            }
-            // registered trains have their own recoil, pushing them with global knockback breaks the rail constraint
-            if (SableTrainRegistry.bySubLevel(sub.getUniqueId()) != null) {
-                continue;
-            }
-            RigidBodyHandle handle = RigidBodyHandle.of(sub);
-            if (handle == null) {
-                continue;
-            }
-            container.physicsSystem().getPipeline().wakeUp(sub);
-            handle.addLinearAndAngularVelocity(worldDeltaVelocity, new Vector3d());
-            nudged++;
-        }
-        return nudged;
     }
 
     private TrainKnockback() {

@@ -1889,7 +1889,6 @@
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackBaseSpeed": "Knockback Base Speed",
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackMomentumScale": "Knockback Momentum Scale",
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackUpward": "Knockback Upward",
-  "loconautics.configuration.compat.createbigcannons.globalKnockbackEnabled": "Global Knockback Enabled",
   "loconautics.configuration.compat.createbigcannons.recoil.recoilEnabled": "Recoil Enabled",
   "loconautics.configuration.compat.createbigcannons.recoil.recoilMomentumScale": "Recoil Momentum Scale",
   "loconautics.configuration.couplers.knuckle.scanInterval": "Scan Interval (ticks)",

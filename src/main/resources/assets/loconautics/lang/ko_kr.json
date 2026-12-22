@@ -763,7 +763,6 @@
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackBaseSpeed": "넉백 기본 속도",
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackMomentumScale": "넉백 운동량 배율",
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackUpward": "위쪽 넉백",
-  "loconautics.configuration.compat.createbigcannons.globalKnockbackEnabled": "전역 넉백 활성화",
   "loconautics.configuration.compat.createbigcannons.recoil.recoilEnabled": "반동 활성화",
   "loconautics.configuration.compat.createbigcannons.recoil.recoilMomentumScale": "반동 운동량 배율",
   "loconautics.configuration.couplers.knuckle.scanInterval": "스캔 간격 (틱)",

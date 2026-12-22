@@ -1207,7 +1207,6 @@
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackBaseSpeed": "Базовая скорость отбрасывания",
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackMomentumScale": "Множитель импульса отбрасывания",
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackUpward": "Отбрасывание вверх",
-  "loconautics.configuration.compat.createbigcannons.globalKnockbackEnabled": "Отбрасывание всех конструкций",
   "loconautics.configuration.compat.createbigcannons.recoil.recoilEnabled": "Включить отдачу",
   "loconautics.configuration.compat.createbigcannons.recoil.recoilMomentumScale": "Множитель импульса отдачи",
   "loconautics.configuration.couplers.knuckle.scanInterval": "Интервал проверки (тики)",

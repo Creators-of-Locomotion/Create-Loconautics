@@ -891,7 +891,6 @@
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackBaseSpeed": "Visszalökés alapsebessége",
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackMomentumScale": "Visszalökés lendületaránya",
   "loconautics.configuration.compat.createbigcannons.derailment.knockbackUpward": "Felfelé irányuló visszalökés",
-  "loconautics.configuration.compat.createbigcannons.globalKnockbackEnabled": "Globális visszalökés engedélyezve",
   "loconautics.configuration.compat.createbigcannons.recoil.recoilEnabled": "Visszarúgás engedélyezve",
   "loconautics.configuration.compat.createbigcannons.recoil.recoilMomentumScale": "Visszarúgás lendületaránya",
   "loconautics.configuration.couplers.knuckle.scanInterval": "Keresési időköz (tick)",

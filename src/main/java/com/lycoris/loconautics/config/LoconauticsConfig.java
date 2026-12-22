@@ -98,7 +98,6 @@ public final class LoconauticsConfig {
 
     public static ModConfigSpec.BooleanValue CBC_DERAIL_ENABLED;
     public static ModConfigSpec.BooleanValue CBC_RECOIL_ENABLED;
-    public static ModConfigSpec.BooleanValue CBC_GLOBAL_KNOCKBACK_ENABLED;
     public static ModConfigSpec.BooleanValue CC_REMOTE_CONTROL;
 
     public static ModConfigSpec.BooleanValue enableRollerPatch;
@@ -537,9 +536,6 @@ public final class LoconauticsConfig {
                     .define("recoilEnabled", true);
 
             BUILDER.pop();
-
-            CBC_GLOBAL_KNOCKBACK_ENABLED = BUILDER
-                    .define("globalKnockbackEnabled", false);
 
             BUILDER.pop();
             BUILDER.pop();
