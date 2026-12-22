@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.client.light;
 
+import net.minecraft.client.Minecraft;
 import com.lycoris.loconautics.common.sable.SubLevelBlocks;
 import com.mojang.blaze3d.platform.GlStateManager;
 import dev.ryanhcode.sable.api.sublevel.ClientSubLevelContainer;
@@ -242,7 +243,8 @@ final class BeamShadows {
         for (int z = 0; z < SIZE; z++) {
             for (int y = 0; y < SIZE; y++) {
                 CURSOR.set(originX + x, originY + y, originZ + z);
-                world.put(z * AREA + y * SIZE + x, level.getBlockState(CURSOR).canOcclude() ? SOLID : 0);
+                world.put(z * AREA + y * SIZE + x,
+                        ShadowCasters.casts(level, CURSOR, level.getBlockState(CURSOR)) ? SOLID : 0);
             }
         }
     }
@@ -349,11 +351,13 @@ final class BeamShadows {
 
         static Body of(ClientSubLevel sub, long tick, int x, int y, int z) {
             IntArrayList found = new IntArrayList();
+            ClientLevel level = Minecraft.getInstance().level;
             SubLevelBlocks.forEachBlock(sub, (localPos, state) -> {
                 int cx = localPos.getX() - x;
                 int cy = localPos.getY() - y;
                 int cz = localPos.getZ() - z;
-                if (state.canOcclude() && cx >= 0 && cy >= 0 && cz >= 0 && cx < SIZE && cy < SIZE && cz < SIZE) {
+                if (cx >= 0 && cy >= 0 && cz >= 0 && cx < SIZE && cy < SIZE && cz < SIZE
+                        && ShadowCasters.casts(level, localPos, state)) {
                     found.add(cz * AREA + cy * SIZE + cx);
                 }
                 return true;
