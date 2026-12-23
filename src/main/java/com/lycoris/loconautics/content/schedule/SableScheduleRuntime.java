@@ -815,6 +815,7 @@ public final class SableScheduleRuntime implements PostalState {
         tag.putBoolean("Running", !paused);
         tag.putBoolean("Completed", completed);
         tag.putFloat("Throttle", throttle);
+        tag.putInt("MaxNotches", maxNotches);
         tag.putInt("LeverSign", leverKnown ? leverSign : 0);
         if (departedFrom != null) {
             tag.putUUID("DepartedFrom", departedFrom);
@@ -848,6 +849,7 @@ public final class SableScheduleRuntime implements PostalState {
         paused = tag.contains("Running") && !tag.getBoolean("Running");
         completed = tag.getBoolean("Completed");
         throttle = tag.contains("Throttle") ? tag.getFloat("Throttle") : -1.0f;
+        maxNotches = tag.getInt("MaxNotches");
         int savedLever = tag.getInt("LeverSign");
         if (savedLever != 0) {
             leverSign = savedLever;

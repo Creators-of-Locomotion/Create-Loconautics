@@ -69,6 +69,7 @@
 - Long coupled trains no longer vanish when you walk to one end, untested.
 - Cars of a coupled train no longer load in inside each other, untested.
 - Derailed cars land and stay down instead of bouncing off their wheels.
+- Scheduled trains keep their throttle limit after a world reload.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.
