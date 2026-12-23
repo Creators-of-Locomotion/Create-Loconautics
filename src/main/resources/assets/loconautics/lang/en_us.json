@@ -1907,6 +1907,8 @@
   "loconautics.configuration.patch.enablePloughPatch": "Mechanical Plough Patch",
   "loconautics.configuration.patch.enableRollerPatch": "Mechanical Roller Patch",
   "loconautics.configuration.patch.requireMaterialConsumption": "Require Materials",
+  "loconautics.configuration.track.derailment.carTilt": "Car Tilt and Wheel Lift",
+  "loconautics.configuration.track.derailment.carTilt.tooltip": "Off, every car rides flat on its rail, with no lean on the springs and no wheel lift.",
   "loconautics.configuration.track.derailment.bufferStopSpeed": "Buffer Stop Speed",
   "loconautics.configuration.track.derailment.bufferStopSpeed.tooltip": "A carriage reaching a track end slower than this, in blocks per second, stops there instead of running off.",
   "loconautics.configuration.track.derailment.collisionDerailSpeed": "Collision Derail Threshold",

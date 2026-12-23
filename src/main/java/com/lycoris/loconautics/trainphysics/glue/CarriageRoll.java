@@ -31,7 +31,6 @@ public final class CarriageRoll {
     static final double ROLL_FAST_SPEED = 10.0;
     static final double SUSPENSION_LEAN_DEGREES = 2.0;
 
-
     private CarriageRoll() {
     }
 
@@ -77,7 +76,7 @@ public final class CarriageRoll {
     public static final double FALL_MARGIN = Math.toRadians(5.0);
     private static final double MIN_GRAVITY = 0.5;
     private static final long RIDE_TICKS = 3L;
-    private static final Set<String> LASTING_LOCKS = Set.of("docked", "monorail",
+    private static final Set<String> LASTING_LOCKS = Set.of("disabled", "docked", "monorail",
             "no_wheel_lift", "upside_down", "trackless", "pivot", "no_bogey");
 
     public static final TagKey<Block> NO_WHEEL_LIFT = TagKey.create(Registries.BLOCK,
@@ -239,6 +238,9 @@ public final class CarriageRoll {
     }
 
     public static String lockReason(ServerSubLevel sub, Car group, boolean docked, SableTrain train) {
+        if (!LoconauticsConfig.CAR_TILT.get()) {
+            return "disabled";
+        }
         if (train.hasOffTrackBogey()) {
             return "pivot";
         }
@@ -364,8 +366,8 @@ public final class CarriageRoll {
     }
 
     // swing and twist split about the bodys own forward axis, positive is a right hand turn about the chord
-    public static double twist(org.joml.Quaterniond seat, org.joml.Quaterniond body, Vector3d forward0) {
-        org.joml.Quaterniond r = new org.joml.Quaterniond(seat).invert().mul(body);
+    public static double twist(Quaterniond seat, Quaterniond body, Vector3d forward0) {
+        Quaterniond r = new Quaterniond(seat).invert().mul(body);
         double p = r.x * forward0.x + r.y * forward0.y + r.z * forward0.z;
         double phi = 2.0 * Math.atan2(p, r.w);
         if (phi > Math.PI) {

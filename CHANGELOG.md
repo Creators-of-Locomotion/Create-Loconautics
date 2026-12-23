@@ -106,6 +106,7 @@
 - Linked Controllers can now be placed on the Dashboard.
 - A config option lets survival players use the Creative Train Relocator.
 - Copycat headlights hold up to eight cubes, each with its own light.
+- Server config to turn off car tilt and wheel lift.
 
 ### Changed
 - Trains pop through nether portals whole as soon as they touch one.

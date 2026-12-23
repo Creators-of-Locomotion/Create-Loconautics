@@ -42,6 +42,7 @@ public final class LoconauticsConfig {
     public static ModConfigSpec.DoubleValue DERAIL_EXTERNAL_LIFT_RATIO;
     public static ModConfigSpec.DoubleValue DERAIL_STAFF_LIFT_RATIO;
     public static ModConfigSpec.BooleanValue DERAIL_ON_CURVE;
+    public static ModConfigSpec.BooleanValue CAR_TILT;
     public static ModConfigSpec.BooleanValue DERAIL_AT_TRACK_END;
     public static ModConfigSpec.DoubleValue BUFFER_STOP_SPEED;
     public static ModConfigSpec.DoubleValue DERAILED_SLIP_FACTOR;
@@ -275,6 +276,11 @@ public final class LoconauticsConfig {
         DERAIL_ON_CURVE = BUILDER
                 .comment("Off, a car leans outward on its springs in a curve and its wheels stay on the rail. On, the wheels lift from the real overturning force and a car taken too fast tips off.")
                 .define("derailOnCurve", false);
+
+        CAR_TILT = BUILDER
+                .comment("Off, every car rides flat on its rail: no lean on the springs and no wheel lift, so it cannot roll off.")
+                .translation(TRANSLATION_PREFIX + "track.derailment.carTilt")
+                .define("carTilt", true);
 
         DERAIL_AT_TRACK_END = BUILDER
                 .translation(TRANSLATION_PREFIX + "track.derailment.derailAtTrackEnd")
