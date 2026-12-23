@@ -18,6 +18,8 @@ public final class LoconauticsConstants {
 
     public static final int NETWORK_VERSION = 94;
 
+    public static final int BOGEY_COLOR_MAX = 32;
+
     public static final String CARRIAGE_NAME_INFIX = " Carriage ";
 
     public static final int CREATE_CARRIAGE_MIDDLE = 1;

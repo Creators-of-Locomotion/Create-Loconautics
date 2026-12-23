@@ -70,21 +70,25 @@ public final class BlockVariantRegistry {
     public record Location(int family, int type, int color, int material) {
     }
 
-    private static final List<List<VariantType>> FAMILIES = new ArrayList<>();
-    private static final Map<Block, Location> INDEX = new HashMap<>();
+    private record Snapshot(List<List<VariantType>> families, Map<Block, Location> index) {
+    }
+
+    private static volatile Snapshot snapshot = new Snapshot(List.of(), Map.of());
 
     private BlockVariantRegistry() {
     }
 
     public static synchronized void rebuild(List<LoadedVariantFamily> datapack) {
-        FAMILIES.clear();
-        INDEX.clear();
+        List<List<VariantType>> families = new ArrayList<>();
+        Map<Block, Location> index = new HashMap<>();
         for (LoadedVariantFamily fam : datapack) {
-            registerLoaded(fam);
+            registerLoaded(fam, families, index);
         }
+        snapshot = new Snapshot(families, index);
     }
 
-    private static void registerLoaded(LoadedVariantFamily fam) {
+    private static void registerLoaded(LoadedVariantFamily fam, List<List<VariantType>> families,
+                                       Map<Block, Location> index) {
         List<VariantType> types = new ArrayList<>();
         for (LoadedVariantFamily.Type lt : fam.types()) {
             Block[] colors = new Block[COLOR_COUNT];
@@ -122,25 +126,26 @@ public final class BlockVariantRegistry {
             types.add(new VariantType(lt.name(), colors, wrapped, matCount, lt.state(), lt.materials()));
         }
         for (int i = 0; i < types.size(); i += MAX_TYPES) {
-            registerFamily(types.subList(i, Math.min(i + MAX_TYPES, types.size())));
+            registerFamily(types.subList(i, Math.min(i + MAX_TYPES, types.size())), families, index);
         }
     }
 
-    private static void registerFamily(List<VariantType> types) {
+    private static void registerFamily(List<VariantType> types, List<List<VariantType>> families,
+                                       Map<Block, Location> index) {
         if (types.isEmpty()) return;
-        int familyIdx = FAMILIES.size();
-        FAMILIES.add(List.copyOf(types));
+        int familyIdx = families.size();
+        families.add(List.copyOf(types));
         for (int t = 0; t < types.size(); t++) {
             VariantType type = types.get(t);
             Block[] colors = type.colorVariants();
             for (int c = 0; c < colors.length; c++) {
                 if (colors[c] != null) {
-                    INDEX.putIfAbsent(colors[c], new Location(familyIdx, t, c, -1));
+                    index.putIfAbsent(colors[c], new Location(familyIdx, t, c, -1));
                 }
                 for (int m = 0; m < type.materialCount(); m++) {
                     Block w = type.wrappedAt(c, m);
                     if (w != null) {
-                        INDEX.putIfAbsent(w, new Location(familyIdx, t, c, m));
+                        index.putIfAbsent(w, new Location(familyIdx, t, c, m));
                     }
                 }
             }
@@ -148,13 +153,14 @@ public final class BlockVariantRegistry {
     }
 
     public static Location locate(Block block) {
-        return INDEX.get(block);
+        return snapshot.index().get(block);
     }
 
     public static Location locate(ItemStack stack) {
-        Location base = INDEX.get(Block.byItem(stack.getItem()));
+        Snapshot current = snapshot;
+        Location base = current.index().get(Block.byItem(stack.getItem()));
         if (base == null) return null;
-        VariantType type = FAMILIES.get(base.family()).get(base.type());
+        VariantType type = current.families().get(base.family()).get(base.type());
         if (!type.hasState()) return base;
         String value = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY)
                 .properties().get(type.state());
@@ -163,11 +169,11 @@ public final class BlockVariantRegistry {
     }
 
     public static List<VariantType> family(int index) {
-        return FAMILIES.get(index);
+        return snapshot.families().get(index);
     }
 
     public static boolean hasColorChoice(int familyIndex) {
-        for (VariantType type : FAMILIES.get(familyIndex)) {
+        for (VariantType type : snapshot.families().get(familyIndex)) {
             int count = 0;
             for (Block b : type.colorVariants()) {
                 if (b != null) count++;
@@ -178,6 +184,6 @@ public final class BlockVariantRegistry {
     }
 
     public static boolean isKnownVariant(Block block) {
-        return INDEX.containsKey(block);
+        return snapshot.index().containsKey(block);
     }
 }

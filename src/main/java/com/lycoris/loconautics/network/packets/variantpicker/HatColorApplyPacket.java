@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.network.packets.variantpicker;
 
 import com.lycoris.loconautics.LoconauticsConstants;
+import com.lycoris.loconautics.network.PacketCodecs;
 import com.lycoris.loconautics.content.conductorshat.ConductorsGoggles;
 import com.lycoris.loconautics.content.conductorshat.ConductorsGogglesItem;
 import com.lycoris.loconautics.content.conductorshat.ConductorsHatItem;
@@ -20,12 +21,9 @@ public record HatColorApplyPacket(InteractionHand hand, int colorId) implements 
     public static final CustomPacketPayload.Type<HatColorApplyPacket> TYPE =
             new CustomPacketPayload.Type<>(LoconauticsConstants.id("hat_color_apply"));
 
-    private static final StreamCodec<io.netty.buffer.ByteBuf, InteractionHand> HAND_CODEC =
-            ByteBufCodecs.VAR_INT.map(i -> InteractionHand.values()[i], InteractionHand::ordinal);
-
     public static final StreamCodec<RegistryFriendlyByteBuf, HatColorApplyPacket> STREAM_CODEC =
             StreamCodec.composite(
-                    HAND_CODEC,          HatColorApplyPacket::hand,
+                    PacketCodecs.HAND, HatColorApplyPacket::hand,
                     ByteBufCodecs.VAR_INT, HatColorApplyPacket::colorId,
                     HatColorApplyPacket::new
             );

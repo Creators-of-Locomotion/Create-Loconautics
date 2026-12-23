@@ -3,6 +3,7 @@ package com.lycoris.loconautics.content.variantpicker.data;
 import com.google.gson.JsonObject;
 import com.lycoris.loconautics.content.variantpicker.BlockVariantRegistry;
 import com.lycoris.loconautics.foundation.ColorOrder;
+import io.netty.handler.codec.DecoderException;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -14,6 +15,9 @@ import java.util.List;
 import java.util.Map;
 
 public record LoadedVariantFamily(List<Type> types) {
+    public static final int MAX_FAMILIES = 512;
+
+    public static final int MAX_ENTRIES = 512;
 
     public record Type(String name, Map<Integer, ResourceLocation> colors, List<String> materials,
                        Map<Integer, Map<Integer, ResourceLocation>> wrapped, String state) {
@@ -38,7 +42,10 @@ public record LoadedVariantFamily(List<Type> types) {
                 types.add(new Type(id.toString(), colors, List.of(), Map.of(), ""));
             }
         }
-        if (!root.has("types")) return new LoadedVariantFamily(types);
+        if (!root.has("types")) {
+            checkSizes(types);
+            return new LoadedVariantFamily(types);
+        }
         for (var el : root.getAsJsonArray("types")) {
             JsonObject t = el.getAsJsonObject();
             String name = t.get("name").getAsString();
@@ -75,9 +82,19 @@ public record LoadedVariantFamily(List<Type> types) {
             String state = t.has("state") ? t.get("state").getAsString() : "";
             types.add(new Type(name, colors, materials, wrapped, state));
         }
+        checkSizes(types);
         return new LoadedVariantFamily(types);
     }
 
+    private static void checkSizes(List<Type> types) {
+        boolean tooBig = types.size() > MAX_ENTRIES;
+        for (Type type : types) {
+            tooBig |= type.colors.size() > MAX_ENTRIES || type.materials.size() > MAX_ENTRIES
+                    || type.wrapped.size() > MAX_ENTRIES
+                    || type.wrapped.values().stream().anyMatch(row -> row.size() > MAX_ENTRIES);
+        }
+        if (tooBig) throw new IllegalArgumentException("variant family has more than " + MAX_ENTRIES + " entries");
+    }
 
     public static void write(FriendlyByteBuf buf, List<LoadedVariantFamily> families) {
         buf.writeVarInt(families.size());
@@ -106,26 +123,32 @@ public record LoadedVariantFamily(List<Type> types) {
         }
     }
 
+    private static int bounded(FriendlyByteBuf buf, int max) {
+        int n = buf.readVarInt();
+        if (n < 0 || n > max) throw new DecoderException("variant entry count " + n);
+        return n;
+    }
+
     public static List<LoadedVariantFamily> read(FriendlyByteBuf buf) {
-        int fc = buf.readVarInt();
+        int fc = bounded(buf, MAX_FAMILIES);
         List<LoadedVariantFamily> families = new ArrayList<>(fc);
         for (int f = 0; f < fc; f++) {
-            int tc = buf.readVarInt();
+            int tc = bounded(buf, MAX_ENTRIES);
             List<Type> types = new ArrayList<>(tc);
             for (int t = 0; t < tc; t++) {
                 String name = buf.readUtf();
-                int cc = buf.readVarInt();
+                int cc = bounded(buf, MAX_ENTRIES);
                 Map<Integer, ResourceLocation> colors = new LinkedHashMap<>();
                 for (int c = 0; c < cc; c++) colors.put(buf.readVarInt(), buf.readResourceLocation());
                 String state = buf.readUtf();
-                int mc = buf.readVarInt();
+                int mc = bounded(buf, MAX_ENTRIES);
                 List<String> materials = new ArrayList<>(mc);
                 for (int m = 0; m < mc; m++) materials.add(buf.readUtf());
-                int wc = buf.readVarInt();
+                int wc = bounded(buf, MAX_ENTRIES);
                 Map<Integer, Map<Integer, ResourceLocation>> wrapped = new LinkedHashMap<>();
                 for (int w = 0; w < wc; w++) {
                     int ci = buf.readVarInt();
-                    int rc = buf.readVarInt();
+                    int rc = bounded(buf, MAX_ENTRIES);
                     Map<Integer, ResourceLocation> row = new LinkedHashMap<>();
                     for (int r = 0; r < rc; r++) row.put(buf.readVarInt(), buf.readResourceLocation());
                     wrapped.put(ci, row);

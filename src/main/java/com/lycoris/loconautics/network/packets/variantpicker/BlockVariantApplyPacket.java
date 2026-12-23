@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.network.packets.variantpicker;
 
 import com.lycoris.loconautics.LoconauticsConstants;
+import com.lycoris.loconautics.network.PacketCodecs;
 import com.lycoris.loconautics.content.variantpicker.BlockVariantRegistry;
 
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,12 +24,9 @@ public record BlockVariantApplyPacket(InteractionHand hand, ResourceLocation blo
     public static final CustomPacketPayload.Type<BlockVariantApplyPacket> TYPE =
             new CustomPacketPayload.Type<>(LoconauticsConstants.id("block_variant_apply"));
 
-    private static final StreamCodec<io.netty.buffer.ByteBuf, InteractionHand> HAND_CODEC =
-            ByteBufCodecs.VAR_INT.map(i -> InteractionHand.values()[i], InteractionHand::ordinal);
-
     public static final StreamCodec<RegistryFriendlyByteBuf, BlockVariantApplyPacket> STREAM_CODEC =
             StreamCodec.composite(
-                    HAND_CODEC,                    BlockVariantApplyPacket::hand,
+                    PacketCodecs.HAND, BlockVariantApplyPacket::hand,
                     ResourceLocation.STREAM_CODEC, BlockVariantApplyPacket::blockId,
                     ByteBufCodecs.VAR_INT,         BlockVariantApplyPacket::trim,
                     BlockVariantApplyPacket::new

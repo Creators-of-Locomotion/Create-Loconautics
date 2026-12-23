@@ -1,9 +1,9 @@
 package com.lycoris.loconautics.network.packets.variantpicker;
 
 import com.lycoris.loconautics.LoconauticsConstants;
+import com.lycoris.loconautics.network.PacketCodecs;
 import com.lycoris.loconautics.content.boiler.bogey.BogeyPieceItem;
 import com.lycoris.loconautics.content.boiler.bogey.BogeyPieces;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -17,13 +17,10 @@ public record BogeyPieceColorApplyPacket(InteractionHand hand, String color) imp
     public static final CustomPacketPayload.Type<BogeyPieceColorApplyPacket> TYPE =
             new CustomPacketPayload.Type<>(LoconauticsConstants.id("bogey_piece_color_apply"));
 
-    private static final StreamCodec<ByteBuf, InteractionHand> HAND_CODEC =
-            ByteBufCodecs.VAR_INT.map(i -> InteractionHand.values()[i], InteractionHand::ordinal);
-
     public static final StreamCodec<RegistryFriendlyByteBuf, BogeyPieceColorApplyPacket> STREAM_CODEC =
             StreamCodec.composite(
-                    HAND_CODEC, BogeyPieceColorApplyPacket::hand,
-                    ByteBufCodecs.STRING_UTF8, BogeyPieceColorApplyPacket::color,
+                    PacketCodecs.HAND, BogeyPieceColorApplyPacket::hand,
+                    ByteBufCodecs.stringUtf8(LoconauticsConstants.BOGEY_COLOR_MAX), BogeyPieceColorApplyPacket::color,
                     BogeyPieceColorApplyPacket::new
             );
 

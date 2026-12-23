@@ -35,6 +35,10 @@ public final class VariantFamilyLoader extends SimpleJsonResourceReloadListener 
                          ProfilerFiller profiler) {
         List<LoadedVariantFamily> parsed = new ArrayList<>();
         for (var e : files.entrySet()) {
+            if (parsed.size() >= LoadedVariantFamily.MAX_FAMILIES) {
+                LoconauticsConstants.LOGGER.error("[VariantPicker] too many families, skipped {}", e.getKey());
+                continue;
+            }
             try {
                 parsed.add(LoadedVariantFamily.fromJson(GSON.fromJson(e.getValue(), JsonObject.class)));
             } catch (RuntimeException ex) {

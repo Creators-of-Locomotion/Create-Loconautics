@@ -9,6 +9,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record AnalogControllerScrollPacket(int delta, BlockPos pos)
@@ -33,7 +34,8 @@ public record AnalogControllerScrollPacket(int delta, BlockPos pos)
             AnalogControllerBlockEntity ace = PacketTargets.usable(
                     player, packet.pos(), AnalogControllerBlockEntity.class);
             if (ace != null)
-                ace.onScroll(player.getUUID(), packet.delta());
+                ace.onScroll(player.getUUID(), Mth.clamp(packet.delta(),
+                        -AnalogControllerBlockEntity.LIMIT_NOTCHES, AnalogControllerBlockEntity.LIMIT_NOTCHES));
         });
     }
 }
