@@ -15,7 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Objects;
 import java.util.UUID;
 
 public final class SteelCableTemplateKind implements StrandTemplateKind {
@@ -30,12 +29,12 @@ public final class SteelCableTemplateKind implements StrandTemplateKind {
     public CompoundTag snapshot(ServerLevel level, BlockEntity self, UUID strandId) {
         SteelCableStrandManager strands = SteelCableStrandManager.get(level);
         SteelCableStrand strand = strands == null ? null : strands.get(strandId);
-        if (strand == null || !Objects.equals(strand.subA, strand.subB)) {
+        if (strand == null) {
             return null;
         }
         boolean selfIsA = strand.localA.equals(self.getBlockPos());
         BlockPos far = selfIsA ? strand.localB : strand.localA;
-        if (far.equals(self.getBlockPos())) {
+        if (far.equals(self.getBlockPos()) || !StrandTemplates.linkable(self, far)) {
             return null;
         }
         CompoundTag data = new CompoundTag();

@@ -7,18 +7,26 @@ import com.lycoris.loconautics.common.light.LightTracker;
 import com.lycoris.loconautics.content.quadrant.QuadrantBlock;
 import com.lycoris.loconautics.content.quadrant.QuadrantBlockEntity;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
+import com.simibubi.create.api.schematic.nbt.PartialSafeNBT;
+import com.simibubi.create.api.schematic.requirement.SpecialBlockEntityItemRequirement;
+import com.simibubi.create.content.schematics.requirement.ItemRequirement;
+import com.simibubi.create.content.schematics.requirement.ItemRequirement.ItemUseType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 
-public class HeadlightBlockEntity extends QuadrantBlockEntity<HeadlightPart> {
+public class HeadlightBlockEntity extends QuadrantBlockEntity<HeadlightPart>
+        implements PartialSafeNBT, SpecialBlockEntityItemRequirement {
     public static final LightTracker<HeadlightBlockEntity> TRACKER = new LightTracker<>();
 
     private static final String PARTS_TAG = "Parts";
@@ -124,6 +132,25 @@ public class HeadlightBlockEntity extends QuadrantBlockEntity<HeadlightPart> {
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
+        writeParts(tag);
+    }
+
+    @Override
+    public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
+        super.writeSafe(tag, registries);
+        writeParts(tag);
+        links.write(tag, registries);
+    }
+
+    @Override
+    public ItemRequirement getRequiredItems(BlockState state) {
+        if (parts.size() < 2) return ItemRequirement.NONE;
+        List<ItemStack> needed = new ArrayList<>();
+        for (int i = 1; i < parts.size(); i++) needed.add(new ItemStack(state.getBlock()));
+        return new ItemRequirement(ItemUseType.CONSUME, needed);
+    }
+
+    private void writeParts(CompoundTag tag) {
         CompoundTag slots = new CompoundTag();
         parts.forEach((slot, part) -> {
             CompoundTag entry = new CompoundTag();

@@ -4,6 +4,8 @@ import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.client.ClientAccess;
+import com.lycoris.loconautics.common.sable.SchematicLinks;
+import com.lycoris.loconautics.common.strand.StrandTemplates;
 import com.lycoris.loconautics.content.controls.panellever.LeverHoldInteraction;
 import com.lycoris.loconautics.content.quadrant.QuadrantBlockEntity;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
@@ -25,6 +27,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -36,6 +40,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
@@ -62,6 +67,8 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
 
     private static final String OFFSET_SUFFIX = "Offset";
 
+    private static final String FAR_KEY = "FarTargets";
+
     private static final double BULB_CHASE_SPEED = 0.7;
 
     private static final long SETTLED_MILLIS = 100_000L;
@@ -75,6 +82,8 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
     private final Map<QuadrantSlot, PanelLinkTransmitter> transmitters = new EnumMap<>(QuadrantSlot.class);
 
     private final Map<QuadrantSlot, Component> labels = new EnumMap<>(QuadrantSlot.class);
+
+    private final Map<QuadrantSlot, ListTag> farTargets = new EnumMap<>(QuadrantSlot.class);
 
     private final Set<QuadrantSlot> inverted = EnumSet.noneOf(QuadrantSlot.class);
 
@@ -354,7 +363,7 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
             CompoundTag entry = new CompoundTag();
             entry.putString(TYPE_KEY, part.type().getSerializedName());
             part.write(entry);
-            writeTargetsRelative(entry);
+            writeTargetsRelative(entry, slot);
             slots.put(slot.getSerializedName(), entry);
         });
         tag.put(PARTS_TAG, slots);
@@ -375,13 +384,16 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
         tag.putBoolean("Centered", centered);
     }
 
-    private void writeTargetsRelative(CompoundTag entry) {
+    private void writeTargetsRelative(CompoundTag entry, QuadrantSlot slot) {
         SubLevelSchematicSerializationContext context = SubLevelSchematicSerializationContext.getCurrentContext();
         boolean saving = context != null && context.getType() == SubLevelSchematicSerializationContext.Type.SAVE && level != null;
+        ListTag far = new ListTag();
         if (entry.contains(PanelTargets.KEY)) {
-            List<PanelTarget> kept = PanelTargets.read(entry, PanelTargets.KEY).stream()
-                    .filter(target -> !saving || sameBody(target.pos()))
-                    .toList();
+            List<PanelTarget> kept = new ArrayList<>();
+            for (PanelTarget target : PanelTargets.read(entry, PanelTargets.KEY)) {
+                if (!saving || sameBody(target.pos())) kept.add(target);
+                else addFar(far, target.pos(), PanelTargets.KEY, target.slotIndex());
+            }
             int[] offsets = kept.stream()
                     .map(target -> target.pos().subtract(worldPosition))
                     .flatMapToInt(offset -> IntStream.of(offset.getX(), offset.getY(), offset.getZ()))
@@ -394,10 +406,53 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
             if (!entry.contains(key)) continue;
             BlockPos target = BlockPos.of(entry.getLong(key));
             entry.remove(key);
-            if (saving && !sameBody(target)) continue;
+            if (saving && !sameBody(target)) {
+                addFar(far, target, key, 0);
+                continue;
+            }
             BlockPos offset = target.subtract(worldPosition);
             entry.putIntArray(key + OFFSET_SUFFIX, new int[] {offset.getX(), offset.getY(), offset.getZ()});
         }
+        if (saving) {
+            if (!far.isEmpty()) entry.put(FAR_KEY, far);
+        } else if (context != null && farTargets.containsKey(slot)) {
+            // the fake print copy hands links on
+            entry.put(FAR_KEY, farTargets.get(slot).copy());
+        }
+    }
+
+    private void addFar(ListTag far, BlockPos target, String key, int slotIndex) {
+        CompoundTag saved = SchematicLinks.target(level, worldPosition, target);
+        if (saved == null) return;
+        saved.putString("Key", key);
+        saved.putByte("Slot", (byte) slotIndex);
+        far.add(saved);
+    }
+
+    // no bodies exist yet, keep the list
+    private void resolveFar(QuadrantSlot slot, CompoundTag source, CompoundTag entry) {
+        farTargets.remove(slot);
+        entry.remove(FAR_KEY);
+        ListTag pending = new ListTag();
+        List<PanelTarget> targets = new ArrayList<>(PanelTargets.read(entry, PanelTargets.KEY));
+        boolean added = false;
+        for (Tag item : source.getList(FAR_KEY, Tag.TAG_COMPOUND)) {
+            CompoundTag saved = (CompoundTag) item;
+            BlockPos pos = SchematicLinks.place(saved);
+            if (pos == null) {
+                if (StrandTemplates.isPlacing()) pending.add(saved);
+            } else if (PanelTargets.KEY.equals(saved.getString("Key"))) {
+                if (targets.size() < PanelTargets.MAX) targets.add(PanelTarget.of(pos, saved.getByte("Slot")));
+                added = true;
+            } else if (TARGET_KEYS.contains(saved.getString("Key"))) {
+                entry.putLong(saved.getString("Key"), pos.asLong());
+            }
+        }
+        if (added) {
+            entry.remove(PanelTargets.KEY);
+            PanelTargets.write(entry, targets);
+        }
+        if (!pending.isEmpty()) farTargets.put(slot, pending);
     }
 
     private boolean sameBody(BlockPos target) {
@@ -508,11 +563,13 @@ public class PanelBlockEntity extends QuadrantBlockEntity<PanelPart> implements 
 
         centered = tag.getBoolean("Centered");
         parts.clear();
+        farTargets.clear();
         CompoundTag slots = tag.getCompound(PARTS_TAG);
         for (QuadrantSlot slot : QuadrantSlot.values()) {
             String key = slot.getSerializedName();
             if (!slots.contains(key)) continue;
             CompoundTag entry = readTargetsRelative(slots.getCompound(key));
+            resolveFar(slot, slots.getCompound(key), entry);
             PanelPartType partType = PanelPartType.byName(entry.getString(TYPE_KEY));
             if (partType == null) continue;
             PanelPart part = partType.read(entry);

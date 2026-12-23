@@ -70,6 +70,8 @@
 - Cars of a coupled train no longer load in inside each other, untested.
 - Derailed cars land and stay down instead of bouncing off their wheels.
 - Scheduled trains keep their throttle limit after a world reload.
+- Printed headlights keep their lenses, settings and link frequencies.
+- Panel links to another train survive a schematic print.
 
 ### Added
 - Small engines take fuel through the nozzle face, the same as the bottom.

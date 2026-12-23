@@ -16,7 +16,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Objects;
 import java.util.UUID;
 
 public final class HoseTemplateKind implements StrandTemplateKind {
@@ -43,7 +42,7 @@ public final class HoseTemplateKind implements StrandTemplateKind {
         } else {
             return null;
         }
-        if (!Objects.equals(subIdAt(level, pos), subIdAt(level, far))) {
+        if (!StrandTemplates.linkable(self, far)) {
             return null;
         }
         CompoundTag data = new CompoundTag();
