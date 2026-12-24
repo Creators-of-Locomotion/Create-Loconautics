@@ -238,7 +238,7 @@ public final class SableTrainDriver {
 
     static void advancePinned(ServerSubLevel sub, Car car, SableTrain train, double dt) {
         double slide = train.speed() * 20.0 * dt;
-        if (slide == 0.0) {
+        if (slide == 0.0 || train.isRestoreHold()) {
             return;
         }
         slide = Math.max(-MAX_SUBSTEP_SLIDE, Math.min(MAX_SUBSTEP_SLIDE, slide));

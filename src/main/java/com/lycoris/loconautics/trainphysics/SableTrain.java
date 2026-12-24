@@ -81,6 +81,7 @@ public final class SableTrain {
     private double ghostCruise;
     private double axleSign = 1.0;
     private int poseSettle;
+    private boolean restoreHold;
     private Vector3d pendingKnockback;
     // bogeys that ran off the rail end while the car is still otherwise railed driving state only, deliberately not persisted, rederived each tick
     private final Set<BlockPos> offTrackBogeys = new HashSet<>();
@@ -800,9 +801,19 @@ public final class SableTrain {
         this.poseSettle = ticks;
     }
 
+    public boolean isRestoreHold() {
+        return restoreHold;
+    }
+
+    // a restored rake stands still until every car is back, one rolling early leaves its neighbors behind
+    public void holdForRestore() {
+        this.restoreHold = true;
+    }
+
     public void tickPoseSettle() {
         if (poseSettle > 0) {
             poseSettle--;
+            restoreHold &= poseSettle > 0;
         }
     }
 

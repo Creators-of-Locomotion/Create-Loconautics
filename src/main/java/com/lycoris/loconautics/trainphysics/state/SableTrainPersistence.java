@@ -2,6 +2,7 @@ package com.lycoris.loconautics.trainphysics.state;
 
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.trainphysics.SableTrain;
+import com.lycoris.loconautics.trainphysics.drive.TrainRailAdvance;
 import com.lycoris.loconautics.common.sable.SubLevelData;
 import com.lycoris.loconautics.trainphysics.portal.PortalTwins;
 import com.lycoris.loconautics.trainphysics.rail.RailCarriage;
@@ -245,7 +246,7 @@ public final class SableTrainPersistence {
                 continue;
             }
             ServerSubLevel sub = SubLevelData.resolve(train.level(), train.car().subLevelId());
-            if (sub == null) {
+            if (sub == null || TrainRailAdvance.railsValid(train)) {
                 continue;
             }
             SableTrainSpawner.reseatOnRail(train, sub);

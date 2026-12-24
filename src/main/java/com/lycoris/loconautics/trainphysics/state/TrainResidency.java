@@ -17,6 +17,7 @@ import com.lycoris.loconautics.trainphysics.TrainLength;
 import com.lycoris.loconautics.trainphysics.debug.GhostConsistTrace;
 import com.lycoris.loconautics.trainphysics.debug.HostThrashTrace;
 import com.lycoris.loconautics.trainphysics.drive.ConsistPower;
+import com.lycoris.loconautics.trainphysics.drive.TrainRailAdvance;
 import com.lycoris.loconautics.trainphysics.drive.ExternalForceDerail;
 import com.lycoris.loconautics.trainphysics.drive.SableTrainDriver;
 import com.lycoris.loconautics.trainphysics.drive.observer.TrainObservers;
@@ -159,6 +160,9 @@ public final class TrainResidency {
     public static void queueReconcile(SableTrain train) {
         if (train != null) {
             state(train).reconcile = true;
+            train.setResidency(Residency.GHOST);
+            train.beginPoseSettle(POSE_SETTLE_TICKS);
+            train.holdForRestore();
             setPhase(train, Phase.LOADING, "restored from save");
         }
     }
@@ -1044,7 +1048,7 @@ public final class TrainResidency {
             if (sub == null) {
                 continue;
             }
-            if (!car.isDerailed() && !car.isPhysics()) {
+            if (!car.isDerailed() && !car.isPhysics() && !TrainRailAdvance.railsValid(car)) {
                 SableTrainSpawner.reseatOnRail(car, sub);
             }
             cacheEmbodiedState(car, sub);

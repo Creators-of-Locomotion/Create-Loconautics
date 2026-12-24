@@ -112,18 +112,9 @@ public final class GhostCreateStep {
         SableTrain leader = GhostConsist.leader(cars);
         BoilerGhost.step(leader, cars);
         leader.tickMotion();
-        double[] sense = new double[cars.size()];
-        for (int i = 0; i < sense.length; i++) {
-            sense[i] = CreateTrainShadow.senseOf(cars.get(i), layout.get(i).reversed());
-        }
+        double[] sense = matchLeader(cars, layout, leader);
         int lead = cars.indexOf(leader);
         double shadowTarget = leader.targetSpeed() * sense[lead];
-        for (int i = 0; i < sense.length; i++) {
-            if (i != lead) {
-                cars.get(i).setTargetSpeed(shadowTarget * sense[i]);
-                cars.get(i).setSpeed(leader.speed() * sense[lead] * sense[i]);
-            }
-        }
         double speedIn = leader.speed();
         double ds = TrainSpacing.ghostStep(leader);
         boolean portalWait = now - state.portalHeldAt < LoconauticsConstants.GHOSTCREATE_PORTAL_RETRY_TICKS;
@@ -148,6 +139,22 @@ public final class GhostCreateStep {
             CartMoveTrace.step(cars.get(i), ds * relative);
         }
         return new Outcome(cars, state.held);
+    }
+
+    private static double[] matchLeader(List<SableTrain> cars, List<CreateTrainShadow.Member> layout,
+                                        SableTrain leader) {
+        double[] sense = new double[cars.size()];
+        for (int i = 0; i < sense.length; i++) {
+            sense[i] = CreateTrainShadow.senseOf(cars.get(i), layout.get(i).reversed());
+        }
+        int lead = cars.indexOf(leader);
+        for (int i = 0; i < sense.length; i++) {
+            if (i != lead) {
+                cars.get(i).setTargetSpeed(leader.targetSpeed() * sense[lead] * sense[i]);
+                cars.get(i).setSpeed(leader.speed() * sense[lead] * sense[i]);
+            }
+        }
+        return sense;
     }
 
     // only a body that unloaded while live, a refiled body went to disk from a ghost and its reading is the ghosts
@@ -220,7 +227,9 @@ public final class GhostCreateStep {
         }
         SETTLED.put(shadow.id, level.getGameTime());
         CreateTrainShadow.refreshFromCars(shadow, cars);
-        Settled settled = settleGaps(shadow, cars, CreateTrainShadow.membersOf(shadow), level, false);
+        List<CreateTrainShadow.Member> layout = CreateTrainShadow.membersOf(shadow);
+        matchLeader(cars, layout, GhostConsist.leader(cars));
+        Settled settled = settleGaps(shadow, cars, layout, level, false);
         if (settled.moved()) {
             CreateTrainShadow.copyBack(shadow, cars);
         }
