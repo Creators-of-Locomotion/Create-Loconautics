@@ -514,13 +514,13 @@ public final class SableTrainPersistence {
         if (tag.contains("Boiler")) {
             train.setBoilerSummary(com.lycoris.loconautics.content.boiler.BoilerSummary.load(tag.getCompound("Boiler")));
         }
-        train.setTargetSpeed(tag.getDouble("TargetSpeed"));
-        train.setSpeed(tag.getDouble("Speed"));
+        train.setTargetSpeed(finite(tag, "TargetSpeed"));
+        train.setSpeed(finite(tag, "Speed"));
         if (tag.contains("Accel")) {
-            train.setAccel(tag.getDouble("Accel"));
+            train.setAccel(finite(tag, "Accel"));
         }
         train.setScheduleDriven(tag.getBoolean("ScheduleDriven"));
-        train.setGhostCruise(tag.getDouble("GhostCruise"));
+        train.setGhostCruise(finite(tag, "GhostCruise"));
         if (tag.contains("AxleSign")) {
             train.setAxleSign(tag.getDouble("AxleSign"));
         }
@@ -603,5 +603,10 @@ public final class SableTrainPersistence {
         }
         CompoundTag t = tag.getCompound(key);
         return new Vector3d(t.getDouble("x"), t.getDouble("y"), t.getDouble("z"));
+    }
+
+    private static double finite(CompoundTag tag, String key) {
+        double value = tag.getDouble(key);
+        return Double.isFinite(value) ? value : 0.0;
     }
 }

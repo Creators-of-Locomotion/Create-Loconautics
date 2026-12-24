@@ -42,6 +42,7 @@ import com.simibubi.create.content.trains.station.GlobalStation;
 import dan200.computercraft.api.lua.IArguments;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
+import dan200.computercraft.api.lua.LuaValues;
 import dan200.computercraft.api.lua.ILuaContext;
 import dan200.computercraft.api.lua.MethodResult;
 import dan200.computercraft.api.peripheral.IComputerAccess;
@@ -757,17 +758,17 @@ public class LoconauticsTrainPeripheral implements IPeripheral, CcEvents.Target 
         SableTrain train = train();
         CcControl control = held(train);
         requireDrivetrain();
-        control.setTargetSpeed(speed);
+        control.setTargetSpeed(LuaValues.checkFinite(0, speed));
     }
 
     @LuaFunction(mainThread = true)
     public void setAccel(double accel) throws LuaException {
-        held(train()).setAccel(Math.abs(accel));
+        held(train()).setAccel(Math.abs(LuaValues.checkFinite(0, accel)));
     }
 
     @LuaFunction(mainThread = true)
     public void setBrakeScale(double scale) throws LuaException {
-        if (scale < 0.0 || scale > 1.0) throw new LuaException("brake scale must be 0 to 1");
+        if (!(scale >= 0.0 && scale <= 1.0)) throw new LuaException("brake scale must be 0 to 1");
         held(train()).setBrakeScale(scale);
     }
 

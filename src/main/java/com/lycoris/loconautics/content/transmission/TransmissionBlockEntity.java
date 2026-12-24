@@ -197,7 +197,7 @@ public class TransmissionBlockEntity extends SplitShaftBlockEntity implements Me
     }
 
     public void setComputerDrive(float rpm, boolean reversed) {
-        float clamped = Math.max(0f, Math.min(256f, rpm));
+        float clamped = Float.isNaN(rpm) ? 0f : Math.max(0f, Math.min(256f, rpm));
         if (computerRpm != null && computerRpm == clamped && computerReversed == reversed) return;
         computerRpm = clamped;
         computerReversed = reversed;
