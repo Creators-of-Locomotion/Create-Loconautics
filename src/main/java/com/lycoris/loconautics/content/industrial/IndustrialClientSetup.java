@@ -1,13 +1,14 @@
 package com.lycoris.loconautics.content.industrial;
 
 import com.simibubi.create.CreateClient;
+import java.util.function.Function;
 import net.createmod.catnip.registry.RegisteredObjectsHelper;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.level.block.Block;
 
 public final class IndustrialClientSetup {
-
     private IndustrialClientSetup() {}
 
     public static void register() {
@@ -25,8 +26,8 @@ public final class IndustrialClientSetup {
     }
 
     private static void swap(Block block,
-                             java.util.function.Function<net.minecraft.client.resources.model.BakedModel,
-                                     net.minecraft.client.resources.model.BakedModel> factory) {
+                             Function<BakedModel,
+                                     BakedModel> factory) {
         CreateClient.MODEL_SWAPPER.getCustomBlockModels()
                 .register(RegisteredObjectsHelper.getKeyOrThrow(block), factory::apply);
     }

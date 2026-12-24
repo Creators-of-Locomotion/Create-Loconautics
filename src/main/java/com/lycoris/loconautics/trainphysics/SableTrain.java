@@ -3,6 +3,7 @@ package com.lycoris.loconautics.trainphysics;
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.compat.computercraft.CcEvents;
 import com.lycoris.loconautics.common.train.TrainStatusChat;
+import com.lycoris.loconautics.content.boiler.BoilerSummary;
 import com.lycoris.loconautics.trainphysics.rail.RailCarriage;
 import com.lycoris.loconautics.trainphysics.spacing.CarExtent;
 import com.lycoris.loconautics.trainphysics.state.CartEvent;
@@ -10,9 +11,19 @@ import com.lycoris.loconautics.trainphysics.state.CartLifecycle;
 import com.lycoris.loconautics.trainphysics.state.SableTrainPersistence;
 import com.simibubi.create.content.trains.station.GlobalStation;
 import dev.ryanhcode.sable.sublevel.storage.holding.GlobalSavedSubLevelPointer;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
@@ -20,12 +31,10 @@ import java.util.List;
 import java.util.UUID;
 
 public final class SableTrain {
-
     public record Bogey(BlockPos localPos, RailCarriage rail) {}
 
     public record Car(UUID subLevelId, RailCarriage carriage, List<Bogey> bogeys,
                       Vector3dc localLead, Vector3dc localTrail) {
-
         public List<Bogey> chain() {
             List<Bogey> railed = bogeys.stream().filter(b -> b.rail() != null).toList();
             List<Bogey> chain = railed.stream().filter(b -> !b.rail().isIndependent()).toList();
@@ -47,12 +56,12 @@ public final class SableTrain {
     private final boolean physics;
 
     private UUID owner;
-    private com.lycoris.loconautics.content.boiler.BoilerSummary boilerSummary;
+    private BoilerSummary boilerSummary;
     private double speed;
     private double targetSpeed;
     private double accel = 0.01;
     private double measuredAccel;
-    private net.minecraft.core.Direction steerIntent;
+    private Direction steerIntent;
     private double brakeScale = 1.0;
     private double handbrake;
     private boolean powered;
@@ -61,10 +70,10 @@ public final class SableTrain {
     private Residency residency = Residency.EMBODIED;
     // only readable while the body is live, so it is grabbed at unload and persisted, without it a ghost cannot find its body again
     private GlobalSavedSubLevelPointer bodyPointer;
-    private net.minecraft.world.level.ChunkPos bodyChunk;
+    private ChunkPos bodyChunk;
     private Vector3d lastKnownPos;
     // the coupled sub levels as of the last embodied tick, the coupler block entities sit inside the body and a ghost cannot ask them
-    private final java.util.Set<UUID> consistCache = new java.util.LinkedHashSet<>();
+    private final Set<UUID> consistCache = new LinkedHashSet<>();
     private UUID consistId;
     private boolean scheduleDriven;
     // measured off the body while it is loaded, a ghost has no body to measure
@@ -74,10 +83,10 @@ public final class SableTrain {
     private int poseSettle;
     private Vector3d pendingKnockback;
     // bogeys that ran off the rail end while the car is still otherwise railed driving state only, deliberately not persisted, rederived each tick
-    private final java.util.Set<BlockPos> offTrackBogeys = new java.util.HashSet<>();
+    private final Set<BlockPos> offTrackBogeys = new HashSet<>();
     // creates bogey block has no front, only an axis, so a player set front lives here keyed by bogey local position
-    private final java.util.Map<BlockPos, net.minecraft.core.Direction> bogeyFront = new java.util.HashMap<>();
-    private final java.util.Map<BlockPos, Long> offTrackSince = new java.util.HashMap<>();
+    private final Map<BlockPos, Direction> bogeyFront = new HashMap<>();
+    private final Map<BlockPos, Long> offTrackSince = new HashMap<>();
     private double wheelDrive;
     private final PoseTweak poseTweak = new PoseTweak();
     private int mapColorIndex;
@@ -209,11 +218,11 @@ public final class SableTrain {
         return owner;
     }
 
-    public com.lycoris.loconautics.content.boiler.BoilerSummary boilerSummary() {
+    public BoilerSummary boilerSummary() {
         return boilerSummary;
     }
 
-    public void setBoilerSummary(com.lycoris.loconautics.content.boiler.BoilerSummary summary) {
+    public void setBoilerSummary(BoilerSummary summary) {
         this.boilerSummary = summary;
     }
 
@@ -268,8 +277,8 @@ public final class SableTrain {
         derailReason = derailed ? reason : null;
         if (derailed) {
             TrainStatusChat.derailed(this, reason.statusKey());
-            com.lycoris.loconautics.trainphysics.state.CartLifecycle.fire(this,
-                    com.lycoris.loconautics.trainphysics.state.CartEvent.DERAILED);
+            CartLifecycle.fire(this,
+                    CartEvent.DERAILED);
         } else {
             TrainStatusChat.backOnTrack(this);
         }
@@ -326,7 +335,6 @@ public final class SableTrain {
         return since == null || level == null || level.getGameTime() - since >= cooldownTicks;
     }
 
-
     public void clearOffTrackBogeys() {
         offTrackBogeys.clear();
         dropReasonWhenRailed();
@@ -345,11 +353,11 @@ public final class SableTrain {
         }
     }
 
-    public net.minecraft.core.Direction bogeyFrontOverride(BlockPos localPos) {
+    public Direction bogeyFrontOverride(BlockPos localPos) {
         return bogeyFront.get(localPos);
     }
 
-    public void setBogeyFrontOverride(BlockPos localPos, net.minecraft.core.Direction front) {
+    public void setBogeyFrontOverride(BlockPos localPos, Direction front) {
         if (front == null) {
             bogeyFront.remove(localPos);
         } else {
@@ -358,13 +366,13 @@ public final class SableTrain {
         SableTrainPersistence.persist(this);
     }
 
-    public void restoreBogeyFrontOverrides(java.util.Map<BlockPos, net.minecraft.core.Direction> fronts) {
+    public void restoreBogeyFrontOverrides(Map<BlockPos, Direction> fronts) {
         bogeyFront.clear();
         bogeyFront.putAll(fronts);
     }
 
-    public java.util.Map<BlockPos, net.minecraft.core.Direction> bogeyFrontOverrides() {
-        return java.util.Collections.unmodifiableMap(bogeyFront);
+    public Map<BlockPos, Direction> bogeyFrontOverrides() {
+        return Collections.unmodifiableMap(bogeyFront);
     }
 
     public int offTrackBogeyCount() {
@@ -375,11 +383,11 @@ public final class SableTrain {
         return !offTrackBogeys.isEmpty();
     }
 
-    private final java.util.Map<BlockPos, Double> drivenBogeys = new java.util.LinkedHashMap<>();
+    private final Map<BlockPos, Double> drivenBogeys = new LinkedHashMap<>();
 
-    private final java.util.Map<BlockPos, Double> wheelSurface = new java.util.LinkedHashMap<>();
+    private final Map<BlockPos, Double> wheelSurface = new LinkedHashMap<>();
 
-    private final java.util.Map<BlockPos, Integer> wheelStall = new java.util.LinkedHashMap<>();
+    private final Map<BlockPos, Integer> wheelStall = new LinkedHashMap<>();
 
     private double lastCarSpeed;
     private long lastCarSpeedTick = Long.MIN_VALUE;
@@ -395,19 +403,19 @@ public final class SableTrain {
         return gainingSpeed;
     }
 
-    private final java.util.Set<BlockPos> slippingBogeys = new java.util.LinkedHashSet<>();
+    private final Set<BlockPos> slippingBogeys = new LinkedHashSet<>();
 
     private Vector3d lastBodyPos;
 
-    public java.util.Map<BlockPos, Double> wheelSurface() {
+    public Map<BlockPos, Double> wheelSurface() {
         return wheelSurface;
     }
 
-    public java.util.Map<BlockPos, Integer> wheelStall() {
+    public Map<BlockPos, Integer> wheelStall() {
         return wheelStall;
     }
 
-    public java.util.Set<BlockPos> slippingBogeys() {
+    public Set<BlockPos> slippingBogeys() {
         return slippingBogeys;
     }
 
@@ -419,11 +427,11 @@ public final class SableTrain {
         this.lastBodyPos = pos;
     }
 
-    public java.util.Map<BlockPos, Double> drivenBogeys() {
+    public Map<BlockPos, Double> drivenBogeys() {
         return drivenBogeys;
     }
 
-    public void setDrivenBogeys(java.util.Map<BlockPos, Double> driven) {
+    public void setDrivenBogeys(Map<BlockPos, Double> driven) {
         drivenBogeys.clear();
         if (driven != null) {
             drivenBogeys.putAll(driven);
@@ -521,11 +529,11 @@ public final class SableTrain {
         this.brakeHard = hard;
     }
 
-    public net.minecraft.core.Direction steerIntent() {
+    public Direction steerIntent() {
         return steerIntent;
     }
 
-    public void setSteerIntent(net.minecraft.core.Direction intent) {
+    public void setSteerIntent(Direction intent) {
         this.steerIntent = intent;
     }
 
@@ -721,11 +729,11 @@ public final class SableTrain {
         this.bodyPointer = pointer;
     }
 
-    public net.minecraft.world.level.ChunkPos bodyChunk() {
+    public ChunkPos bodyChunk() {
         return bodyChunk;
     }
 
-    public void setBodyChunk(net.minecraft.world.level.ChunkPos chunk) {
+    public void setBodyChunk(ChunkPos chunk) {
         this.bodyChunk = chunk;
     }
 
@@ -737,11 +745,11 @@ public final class SableTrain {
         this.lastKnownPos = pos == null ? null : new Vector3d(pos);
     }
 
-    public java.util.Set<UUID> consistCache() {
-        return java.util.Collections.unmodifiableSet(consistCache);
+    public Set<UUID> consistCache() {
+        return Collections.unmodifiableSet(consistCache);
     }
 
-    public void setConsistCache(java.util.Collection<UUID> ids) {
+    public void setConsistCache(Collection<UUID> ids) {
         consistCache.clear();
         if (ids != null) {
             consistCache.addAll(ids);
