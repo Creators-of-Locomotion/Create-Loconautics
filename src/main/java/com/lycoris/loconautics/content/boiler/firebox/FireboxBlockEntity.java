@@ -196,30 +196,6 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
 
     private int displayCooldown;
     private int jitterCooldown;
-    private boolean dispValid;
-    private float dispSu;
-    private float dispRpm;
-    private float dispEfficiency;
-    private boolean dispOverfired;
-    private int dispWater;
-    private int dispWasteGas;
-    private int dispRemainingSeconds;
-    private float dispTemperatureJitter;
-    private float dispWaterJitter;
-    private float dispPressure;
-    private float dispMaxSu;
-    private float dispBogeyDemand;
-    private float dispFire;
-    private boolean dispNoStack;
-    private int dispWaterCapacity;
-    private int dispSizeLevels;
-    private int dispFireLevels;
-    private int dispLevel;
-    private int dispMaxLevel = 12;
-    private boolean dispBogeys;
-    @Nullable private String dispStep;
-    @Nullable private String dispOptionalStep;
-    private String dispBogeyStep = "";
 
     private float steamPressure;
     private boolean lastBurning;
@@ -239,6 +215,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     private boolean manualDoorsOpen;
     private BlockPos controllerPos;
     private final FireboxEffects effects = new FireboxEffects();
+    private final FireboxDisplay display = new FireboxDisplay();
 
     public FireboxBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -262,15 +239,15 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     public void clientTick() {
         if (level == null) return;
         BlockState state = getBlockState();
-        effects.tickParticles(level, worldPosition, state, boilerState, dispFire);
+        effects.tickParticles(level, worldPosition, state, boilerState, display.fire);
 
         if (--jitterCooldown <= 0) {
             jitterCooldown = DISPLAY_TICKS;
-            dispWaterJitter = rollWaterJitter();
+            display.waterJitter = rollWaterJitter();
         }
 
         boolean open = manualDoorsOpen || stoker() != null;
-        effects.tickDoors(level, worldPosition, state, open, dispNoStack, dispWasteGas);
+        effects.tickDoors(level, worldPosition, state, open, display.noStack, display.wasteGas);
     }
 
     public float getDoorOpenTime(float partialTicks) {
@@ -389,7 +366,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
 
     @Nullable
     public String nextStepKey() {
-        return dispStep == null || dispStep.isEmpty() ? null : dispStep;
+        return display.step == null || display.step.isEmpty() ? null : display.step;
     }
 
     @Nullable
@@ -484,7 +461,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         return outputFraction();
     }
 
-    public float getDisplayFire() { return dispFire; }
+    public float getDisplayFire() { return display.fire; }
 
     private boolean tickPressure(boolean fed, boolean watered) {
         float burst = (float) (double) LoconauticsConfig.BURST_PRESSURE.get();
@@ -564,7 +541,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
 
     @Nullable
     public String optionalStepKey() {
-        return dispOptionalStep == null || dispOptionalStep.isEmpty() ? null : dispOptionalStep;
+        return display.optionalStep == null || display.optionalStep.isEmpty() ? null : display.optionalStep;
     }
 
     private void forceCold() {
@@ -876,8 +853,8 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         double ambient = LoconauticsConfig.AMBIENT_TEMPERATURE_C.get();
         double working = LoconauticsConfig.WORKING_TEMPERATURE_C.get();
         double curve = Math.sqrt(Math.max(0f, temperatureFraction()));
-        double lowWaterHeat = 1.0 + LOW_WATER_HEAT_SHARE * lowWater(dispWater, dispWaterCapacity);
-        return (float) (ambient + (working - ambient) * curve * lowWaterHeat) + dispTemperatureJitter;
+        double lowWaterHeat = 1.0 + LOW_WATER_HEAT_SHARE * lowWater(display.water, display.waterCapacity);
+        return (float) (ambient + (working - ambient) * curve * lowWaterHeat) + display.temperatureJitter;
     }
 
     private float rollTemperatureJitter() {
@@ -890,7 +867,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     private float rollWaterJitter() {
         float amplitude = (float) WATER_JITTER_MB;
         if (amplitude <= 0f || level == null) return 0f;
-        if (dispWater <= 0 || inflowCooldown <= 0) return 0f;
+        if (display.water <= 0 || inflowCooldown <= 0) return 0f;
         float triangular = level.random.nextFloat() - level.random.nextFloat();
         return triangular * amplitude * temperatureFraction();
     }
@@ -934,25 +911,25 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     }
 
     public int getWaterCapacity() {
-        return Math.max(0, dispWaterCapacity);
+        return Math.max(0, display.waterCapacity);
     }
 
-    public boolean isDisplayValid() { return dispValid; }
-    public float getDisplayPressure() { return dispPressure; }
-    public float getDisplayMaxSu() { return dispMaxSu; }
+    public boolean isDisplayValid() { return display.valid; }
+    public float getDisplayPressure() { return display.pressure; }
+    public float getDisplayMaxSu() { return display.maxSu; }
     public boolean isIgnited() { return ignited; }
-    public int getDisplayLevel() { return dispLevel; }
-    public int getDisplayMaxLevel() { return dispMaxLevel; }
-    public float getDisplayBogeyDemand() { return dispBogeyDemand; }
-    public float getDisplaySu() { return dispSu; }
-    public float getDisplayRpm() { return dispRpm; }
-    public float getDisplayEfficiency() { return dispEfficiency; }
+    public int getDisplayLevel() { return display.boilerLevel; }
+    public int getDisplayMaxLevel() { return display.maxLevel; }
+    public float getDisplayBogeyDemand() { return display.bogeyDemand; }
+    public float getDisplaySu() { return display.su; }
+    public float getDisplayRpm() { return display.rpm; }
+    public float getDisplayEfficiency() { return display.efficiency; }
     public int getDisplayWater() {
         int capacity = getWaterCapacity();
-        return Math.max(0, Math.min(capacity, Math.round(dispWater + dispWaterJitter)));
+        return Math.max(0, Math.min(capacity, Math.round(display.water + display.waterJitter)));
     }
-    public int getDisplayRemaining() { return dispRemainingSeconds; }
-    public int getDisplayWasteGas() { return dispWasteGas; }
+    public int getDisplayRemaining() { return display.remainingSeconds; }
+    public int getDisplayWasteGas() { return display.wasteGas; }
     public float getLastStressRatio() { return lastStressRatio; }
     public double getLastTrainMass() { return lastTrainMass; }
     public boolean onATrain() { return lastTrainMass >= 0.0; }
@@ -996,30 +973,30 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
 
         BoilerWaterSource injector = water();
 
-        dispValid = structure != null;
-        dispSu = suOutput();
-        dispRpm = shaftRpm();
-        dispEfficiency = structure == null ? 0f : Math.min(1f, structure.heatRatio()) * warmthEfficiency();
-        dispOverfired = structure != null && structure.isOverfired();
-        dispWater = injector == null ? 0 : injector.getWaterAmount();
-        dispWasteGas = wasteGas;
-        dispStep = computeNextStep();
-        dispOptionalStep = computeOptionalStep();
-        dispBogeyStep = computeBogeyStep();
-        dispRemainingSeconds = remainingSeconds();
-        dispTemperatureJitter = rollTemperatureJitter();
+        display.valid = structure != null;
+        display.su = suOutput();
+        display.rpm = shaftRpm();
+        display.efficiency = structure == null ? 0f : Math.min(1f, structure.heatRatio()) * warmthEfficiency();
+        display.overfired = structure != null && structure.isOverfired();
+        display.water = injector == null ? 0 : injector.getWaterAmount();
+        display.wasteGas = wasteGas;
+        display.step = computeNextStep();
+        display.optionalStep = computeOptionalStep();
+        display.bogeyStep = computeBogeyStep();
+        display.remainingSeconds = remainingSeconds();
+        display.temperatureJitter = rollTemperatureJitter();
         float burstPressure = (float) (double) LoconauticsConfig.BURST_PRESSURE.get();
-        dispPressure = burstPressure <= 0f ? 0f : steamPressure / burstPressure;
-        dispMaxSu = maxPossibleSu();
-        dispBogeyDemand = bogeyDemand();
-        dispFire = lastBurning ? masterFraction() : 0f;
-        dispNoStack = structure != null && !structure.hasStack();
-        dispWaterCapacity = injector == null ? 0 : injector.getWaterCapacity();
-        dispSizeLevels = structure == null ? 0 : structure.sizeLevels();
-        dispFireLevels = structure == null ? 0 : structure.fireLevels(fireGrade());
-        dispLevel = structure == null ? 0 : structure.level(fireGrade());
-        dispMaxLevel = LoconauticsConfig.BOILER_MAX_LEVEL.get();
-        dispBogeys = !bogeyDemands.isEmpty();
+        display.pressure = burstPressure <= 0f ? 0f : steamPressure / burstPressure;
+        display.maxSu = maxPossibleSu();
+        display.bogeyDemand = bogeyDemand();
+        display.fire = lastBurning ? masterFraction() : 0f;
+        display.noStack = structure != null && !structure.hasStack();
+        display.waterCapacity = injector == null ? 0 : injector.getWaterCapacity();
+        display.sizeLevels = structure == null ? 0 : structure.sizeLevels();
+        display.fireLevels = structure == null ? 0 : structure.fireLevels(fireGrade());
+        display.boilerLevel = structure == null ? 0 : structure.level(fireGrade());
+        display.maxLevel = LoconauticsConfig.BOILER_MAX_LEVEL.get();
+        display.bogeys = !bogeyDemands.isEmpty();
 
         pushTakeoff();
         pushSmokestack();
@@ -1521,7 +1498,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
                 return owner.addToGoggleTooltip(tooltip, isPlayerSneaking);
             }
         }
-        if (!dispValid) {
+        if (!display.valid) {
             LoconauticsLang.translate("gui.goggles.boiler_stats").forGoggles(tooltip);
             addFuelSlot(tooltip);
             addFailureWarning(tooltip);
@@ -1531,11 +1508,11 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
             return true;
         }
 
-        int sizeLevels = dispSizeLevels;
-        int fireLevels = ignited ? dispFireLevels : 0;
-        int waterLevels = dispWaterCapacity <= 0 ? 0 : Math.round((float) dispMaxLevel * dispWater / dispWaterCapacity);
-        int boilerLevel = ignited ? dispLevel : 0;
-        boolean producing = ignited || dispPressure > 0f || dispSu > 0f;
+        int sizeLevels = display.sizeLevels;
+        int fireLevels = ignited ? display.fireLevels : 0;
+        int waterLevels = display.waterCapacity <= 0 ? 0 : Math.round((float) display.maxLevel * display.water / display.waterCapacity);
+        int boilerLevel = ignited ? display.boilerLevel : 0;
+        boolean producing = ignited || display.pressure > 0f || display.su > 0f;
 
         boolean fireOut = boilerState == BoilerState.COLD;
         MutableComponent status;
@@ -1546,7 +1523,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         } else if (fireOut || boilerLevel <= 0) {
             status = LoconauticsLang.translate("gui.goggles.boiler_state_cold").component().withStyle(ChatFormatting.GRAY);
         } else {
-            MutableComponent level = boilerLevel >= dispMaxLevel
+            MutableComponent level = boilerLevel >= display.maxLevel
                     ? LoconauticsLang.translate("gui.goggles.boiler_max").component()
                     : LoconauticsLang.translate("gui.goggles.boiler_lvl", boilerLevel).component();
             status = LoconauticsLang.translate("gui.goggles.boiler_state_" + boilerState.name().toLowerCase(Locale.ROOT))
@@ -1555,7 +1532,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         }
         LoconauticsLang.translate("gui.goggles.boiler_status", status).forGoggles(tooltip);
 
-        BoilerGoggleBars bars = new BoilerGoggleBars(dispMaxLevel, sizeLevels, fireLevels, waterLevels);
+        BoilerGoggleBars bars = new BoilerGoggleBars(display.maxLevel, sizeLevels, fireLevels, waterLevels);
         LoconauticsLang.builder().add(bars.row("size", sizeLevels)).forGoggles(tooltip, 1);
         LoconauticsLang.builder().add(bars.row("water", waterLevels)).forGoggles(tooltip, 1);
         LoconauticsLang.builder().add(bars.row("fire", fireLevels)).forGoggles(tooltip, 1);
@@ -1563,9 +1540,9 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         addFuelSlot(tooltip);
         addFailureWarning(tooltip);
 
-        if (dispBogeys) {
+        if (display.bogeys) {
             LoconauticsLang.translate("gui.goggles.boiler_bar_bogey").style(ChatFormatting.WHITE).forGoggles(tooltip);
-            LoconauticsLang.builder().add(bars.powerRow("power", dispBogeyDemand, dispMaxSu)).forGoggles(tooltip, 1);
+            LoconauticsLang.builder().add(bars.powerRow("power", display.bogeyDemand, display.maxSu)).forGoggles(tooltip, 1);
         }
 
         addNextStep(tooltip);
@@ -1604,15 +1581,15 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
 
     private void addNextStep(List<Component> tooltip) {
         String step = nextStepKey();
-        if (step == null && dispBogeyStep.isEmpty()) return;
+        if (step == null && display.bogeyStep.isEmpty()) return;
         LoconauticsLang.translate("gui.goggles.boiler_next_step")
                 .style(ChatFormatting.GRAY).forGoggles(tooltip);
         if (step != null) {
             LoconauticsLang.translate("gui.goggles.boiler_step_" + step)
                     .style(ChatFormatting.YELLOW).forGoggles(tooltip, 1);
         }
-        if (!dispBogeyStep.isEmpty()) {
-            LoconauticsLang.translate("gui.goggles.bogey_step_" + dispBogeyStep)
+        if (!display.bogeyStep.isEmpty()) {
+            LoconauticsLang.translate("gui.goggles.bogey_step_" + display.bogeyStep)
                     .style(ChatFormatting.YELLOW).forGoggles(tooltip, 1);
         }
     }
@@ -1770,36 +1747,14 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         tag.putInt("DryTicks", dryTicks);
         tag.putInt("WasteGas", wasteGas);
         tag.putString("LastFailure", lastFailure == null ? "" : lastFailure.name());
-        tag.putBoolean("DispValid", dispValid);
-        tag.putFloat("DispSu", dispSu);
-        tag.putFloat("DispRpm", dispRpm);
-        tag.putFloat("DispEfficiency", dispEfficiency);
-        tag.putBoolean("DispOverfired", dispOverfired);
-        tag.putInt("DispWater", dispWater);
-        tag.putInt("DispWasteGas", dispWasteGas);
-        tag.putInt("DispRemaining", dispRemainingSeconds);
-        tag.putFloat("DispTempJitter", dispTemperatureJitter);
+        display.save(tag);
         tag.putInt("DispWaterDrawn", lastWaterDrawn);
-        tag.putFloat("DispPressure", dispPressure);
         tag.putFloat("SteamPressure", steamPressure);
-        tag.putFloat("DispMaxSu", dispMaxSu);
-        tag.putFloat("DispBogeyDemand", dispBogeyDemand);
-        tag.putFloat("DispFire", dispFire);
-        tag.putBoolean("DispNoStack", dispNoStack);
-        tag.putInt("DispWaterCapacity", dispWaterCapacity);
-        tag.putInt("DispSizeLevels", dispSizeLevels);
-        tag.putInt("DispFireLevels", dispFireLevels);
-        tag.putInt("DispLevel", dispLevel);
-        tag.putInt("DispMaxLevel", dispMaxLevel);
-        tag.putBoolean("DispBogeys", dispBogeys);
         tag.putFloat("DispBurnRate", lastBurnRate);
         tag.putFloat("DispStress", lastStressRatio);
         tag.putDouble("DispMass", lastTrainMass);
         tag.putFloat("DispSubSpeed", lastSubSpeed);
         tag.putBoolean("DispInSubLevel", inSubLevel);
-        tag.putString("DispStep", dispStep == null ? "" : dispStep);
-        tag.putString("DispOptionalStep", dispOptionalStep == null ? "" : dispOptionalStep);
-        tag.putString("DispBogeyStep", dispBogeyStep);
         tag.putBoolean("DoorsOpen", manualDoorsOpen);
         if (controllerPos != null) tag.putLong("Controller", controllerPos.asLong());
         ListTag barrels = new ListTag();
@@ -1838,36 +1793,14 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         scheduleSignal = tag.getInt("ScheduleSignal");
         wasteGas = tag.getInt("WasteGas");
         lastFailure = readFailure(tag.getString("LastFailure"));
-        dispValid = tag.getBoolean("DispValid");
-        dispSu = tag.getFloat("DispSu");
-        dispRpm = tag.getFloat("DispRpm");
-        dispEfficiency = tag.getFloat("DispEfficiency");
-        dispOverfired = tag.getBoolean("DispOverfired");
-        dispWater = tag.getInt("DispWater");
-        dispWasteGas = tag.getInt("DispWasteGas");
-        dispRemainingSeconds = tag.getInt("DispRemaining");
-        dispTemperatureJitter = tag.getFloat("DispTempJitter");
+        display.load(tag);
         lastWaterDrawn = tag.getInt("DispWaterDrawn");
-        dispPressure = tag.getFloat("DispPressure");
         steamPressure = tag.getFloat("SteamPressure");
-        dispMaxSu = tag.getFloat("DispMaxSu");
-        dispBogeyDemand = tag.getFloat("DispBogeyDemand");
-        dispFire = tag.getFloat("DispFire");
-        dispNoStack = tag.getBoolean("DispNoStack");
-        dispWaterCapacity = tag.getInt("DispWaterCapacity");
-        dispSizeLevels = tag.getInt("DispSizeLevels");
-        dispFireLevels = tag.getInt("DispFireLevels");
-        dispLevel = tag.getInt("DispLevel");
-        dispMaxLevel = tag.contains("DispMaxLevel") ? tag.getInt("DispMaxLevel") : 12;
-        dispBogeys = tag.getBoolean("DispBogeys");
         lastBurnRate = tag.getFloat("DispBurnRate");
         lastStressRatio = tag.getFloat("DispStress");
         lastTrainMass = tag.contains("DispMass") ? tag.getDouble("DispMass") : NO_TRAIN;
         lastSubSpeed = tag.getFloat("DispSubSpeed");
         inSubLevel = tag.getBoolean("DispInSubLevel");
-        dispStep = tag.getString("DispStep");
-        dispOptionalStep = tag.getString("DispOptionalStep");
-        dispBogeyStep = tag.getString("DispBogeyStep");
         manualDoorsOpen = tag.getBoolean("DoorsOpen");
         trackedBarrels.clear();
         ListTag barrels = tag.getList("TrackedBarrels", Tag.TAG_COMPOUND);
@@ -1878,7 +1811,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         if (StrandTemplates.isPlacing()) {
             trackedBarrels.clear();
             steamPressure = 0f;
-            dispPressure = 0f;
+            display.pressure = 0f;
         }
 
         if (level != null && level.isClientSide
