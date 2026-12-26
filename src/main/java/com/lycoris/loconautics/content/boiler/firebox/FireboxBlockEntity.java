@@ -16,8 +16,6 @@ import com.lycoris.loconautics.content.boiler.BoilerBurn;
 import com.lycoris.loconautics.content.boiler.BoilerLevel;
 import com.lycoris.loconautics.content.boiler.BoilerPool;
 import com.lycoris.loconautics.content.boiler.BoilerPressure;
-import com.lycoris.loconautics.content.boiler.FuelGrade;
-import com.lycoris.loconautics.content.boiler.FuelGrades;
 import com.lycoris.loconautics.content.boiler.BoilerMultiblockValidator;
 import com.lycoris.loconautics.common.advancement.TrainAdvancements;
 import com.lycoris.loconautics.content.boiler.BoilerState;
@@ -54,12 +52,10 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.Containers;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
@@ -72,7 +68,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
@@ -96,32 +91,17 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
 
     public static final double NO_TRAIN = -1.0;
 
-    private final ItemStackHandler inventory = new ItemStackHandler(FUEL_SLOTS) {
-        @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
-            return isFuel(stack);
-        }
-
-        @Override
-        protected void onContentsChanged(int slot) {
-            setChanged();
-            if (level != null && !level.isClientSide) refreshGroup();
-        }
-    };
-
+    private final FireboxFuel fuel = new FireboxFuel(this);
     private final FireboxWater water = new FireboxWater(this);
 
     private BoilerState boilerState = BoilerState.COLD;
     private int warmupTicks;
-    private float burnTimeRemaining;
-    private FuelGrade burningGrade = FuelGrade.NORMAL;
     private int rescanCooldown;
 
     private int dryTicks;
     private int wasteGas;
     private boolean doorsOpenNow;
     private int doorCheck;
-    private boolean ignited;
     @Nullable
     private final BoilerWhistles whistles = new BoilerWhistles();
 
@@ -277,7 +257,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         } else {
             water.setCapacity(structure.waterCapacity());
             water.reclaim();
-            resizeFuel(Math.max(1, structure.fireboxPositions().size()));
+            fuel.resize(Math.max(1, structure.fireboxPositions().size()));
         }
 
         if (wasValid == (structure == null)) {
@@ -295,8 +275,8 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         if (!structure.hasStack()) return "add_smokestack";
         BoilerWaterSource injector = water.source();
         if (injector == null || injector.getWaterAmount() <= 0) return "add_water";
-        if (burnTimeRemaining <= 0f && firstFuelSlot() < 0) return "add_fuel";
-        if (!ignited) return "light_fire";
+        if (!fuel.hasFuel()) return "add_fuel";
+        if (!fuel.ignited) return "light_fire";
         return null;
     }
 
@@ -352,7 +332,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     }
 
     private boolean canWhistle() {
-        return ignited && BoilerPressure.canWhistle(pressureFraction());
+        return fuel.ignited && BoilerPressure.canWhistle(pressureFraction());
     }
 
     private float whistleStrength() {
@@ -401,7 +381,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
 
     public float poolMax() {
         if (structure == null) return 0f;
-        return BoilerLevel.poolSu(structure.level(fireGrade()), (float) (double) LoconauticsConfig.SU_PER_LEVEL.get(),
+        return BoilerLevel.poolSu(structure.level(fuel.fireGrade()), (float) (double) LoconauticsConfig.SU_PER_LEVEL.get(),
                 drivePressure());
     }
 
@@ -492,7 +472,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     private void forceCold() {
         steamPressure = BoilerPressure.bledOff(steamPressure, idleBleed());
         lastBurning = false;
-        ignited = false;
+        fuel.ignited = false;
         ventWasteGas();
         tickDisplay();
         if (boilerState == BoilerState.COLD && warmupTicks == 0) return;
@@ -531,45 +511,14 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     }
 
     private boolean consumeFuel() {
-        if (!ignited) {
+        if (!fuel.ignited) {
             lastBurning = false;
             return false;
         }
         lastBurnRate = burnRate();
-        lastBurning = burnFuel(lastBurnRate);
+        lastBurning = fuel.burn(lastBurnRate);
         setChanged();
         return lastBurning;
-    }
-
-    private boolean burnFuel(float amount) {
-        boolean burned = false;
-        while (amount > 0f) {
-            if (burnTimeRemaining > 0f) {
-                float used = Math.min(amount, burnTimeRemaining);
-                burnTimeRemaining -= used;
-                amount -= used;
-                burned = true;
-                continue;
-            }
-            int slot = firstFuelSlot();
-            if (slot < 0) {
-                ignited = false;
-                break;
-            }
-            burnTimeRemaining = takeFuel(slot);
-        }
-        if (burnTimeRemaining <= 0f && firstFuelSlot() < 0) ignited = false;
-        return burned;
-    }
-
-    private int takeFuel(int slot) {
-        ItemStack stack = inventory.getStackInSlot(slot);
-        int burnTime = stack.getBurnTime(RecipeType.SMELTING);
-        burningGrade = FuelGrades.of(stack);
-        ItemStack remainder = stack.getCraftingRemainingItem();
-        inventory.extractItem(slot, 1, false);
-        spill(remainder);
-        return BoilerBurn.fuelTicks(burnTime);
     }
 
     public FluidTank getWaterTank() {
@@ -629,12 +578,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
 
     public int remainingSeconds() {
         if (structure == null || lastBurnRate <= 0f) return 0;
-        float queued = 0f;
-        for (int slot = 0; slot < inventory.getSlots(); slot++) {
-            ItemStack fuel = inventory.getStackInSlot(slot);
-            if (isFuel(fuel)) queued += (float) fuel.getBurnTime(RecipeType.SMELTING) * fuel.getCount();
-        }
-        int fuelSeconds = BoilerBurn.fuelSeconds(burnTimeRemaining, queued, lastBurnRate);
+        int fuelSeconds = BoilerBurn.fuelSeconds(fuel.burnTimeRemaining, fuel.queued(), lastBurnRate);
         int waterSeconds = waterSecondsLeft();
         return waterSeconds < 0 ? fuelSeconds : Math.min(fuelSeconds, waterSeconds);
     }
@@ -714,16 +658,10 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         return suPerRpm() * (float) TAKEOFF_MAX_RPM;
     }
 
-    // the grade of what burns now decides the fire limit, with no fire it is the grade of the next fuel in the slot
-    private FuelGrade fireGrade() {
-        if (burnTimeRemaining > 0f || firstFuel().isEmpty()) return burningGrade;
-        return FuelGrades.of(firstFuel());
-    }
-
     // create counts stress capacity per rpm, so the pool at full pressure is spread over the top rpm
     public float suPerRpm() {
         if (structure == null) return 0f;
-        return BoilerLevel.poolSu(structure.level(fireGrade()), (float) (double) LoconauticsConfig.SU_PER_LEVEL.get(), 1f)
+        return BoilerLevel.poolSu(structure.level(fuel.fireGrade()), (float) (double) LoconauticsConfig.SU_PER_LEVEL.get(), 1f)
                 / (float) TAKEOFF_MAX_RPM;
     }
 
@@ -734,7 +672,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     public boolean isDisplayValid() { return display.valid; }
     public float getDisplayPressure() { return display.pressure; }
     public float getDisplayMaxSu() { return display.maxSu; }
-    public boolean isIgnited() { return ignited; }
+    public boolean isIgnited() { return fuel.ignited; }
     public int getDisplayLevel() { return display.boilerLevel; }
     public int getDisplayMaxLevel() { return display.maxLevel; }
     public float getDisplayBogeyDemand() { return display.bogeyDemand; }
@@ -809,8 +747,8 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         display.noStack = structure != null && !structure.hasStack();
         display.waterCapacity = injector == null ? 0 : injector.getWaterCapacity();
         display.sizeLevels = structure == null ? 0 : structure.sizeLevels();
-        display.fireLevels = structure == null ? 0 : structure.fireLevels(fireGrade());
-        display.boilerLevel = structure == null ? 0 : structure.level(fireGrade());
+        display.fireLevels = structure == null ? 0 : structure.fireLevels(fuel.fireGrade());
+        display.boilerLevel = structure == null ? 0 : structure.level(fuel.fireGrade());
         display.maxLevel = LoconauticsConfig.BOILER_MAX_LEVEL.get();
         display.bogeys = !bogeyDemands.isEmpty();
 
@@ -839,7 +777,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
             }
             if (away > AWAY_TICKS && old.fireOut()) coolWhileAway(cooling);
         }
-        BoilerSummary fresh = new BoilerSummary(ignited, fuelLeft(), lastBurnRate,
+        BoilerSummary fresh = new BoilerSummary(fuel.ignited, fuelLeft(), lastBurnRate,
                 water.source() == null ? 0 : water.source().getWaterAmount(), netWaterPerTick(), pool().bogeysOverdrawn());
         fresh.stamp(level.getGameTime());
         train.setBoilerSummary(fresh);
@@ -855,12 +793,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     }
 
     private float fuelLeft() {
-        float queued = 0f;
-        for (int slot = 0; slot < inventory.getSlots(); slot++) {
-            ItemStack fuel = inventory.getStackInSlot(slot);
-            if (isFuel(fuel)) queued += (float) fuel.getBurnTime(RecipeType.SMELTING) * fuel.getCount();
-        }
-        return burnTimeRemaining + queued;
+        return fuel.burnTimeRemaining + fuel.queued();
     }
 
     private float netWaterPerTick() {
@@ -870,7 +803,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
 
     // the same burn and water the loaded tick would have used, taken in one go when the car loads back in
     private void applySpent(float burn, int waterUsed) {
-        burnFuel(burn);
+        fuel.burn(burn);
         BoilerWaterSource injector = water.source();
         if (injector != null && waterUsed > 0) injector.drawWater(waterUsed);
         setChanged();
@@ -970,8 +903,8 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         dryTicks = 0;
         warmupTicks = 0;
         boilerState = BoilerState.COLD;
-        ignited = false;
-        burnTimeRemaining = 0f;
+        fuel.ignited = false;
+        fuel.burnTimeRemaining = 0f;
         updateLit(false);
         setChanged();
         sendData();
@@ -1024,9 +957,9 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     }
 
     public boolean ignite(Player player, ItemStack igniter, InteractionHand hand) {
-        if (structure == null || ignited) return false;
-        if (burnTimeRemaining <= 0f && firstFuelSlot() < 0) return false;
-        ignited = true;
+        if (structure == null || fuel.ignited) return false;
+        if (!fuel.hasFuel()) return false;
+        fuel.ignited = true;
         if (!player.isCreative()) {
             if (igniter.isDamageableItem()) {
                 igniter.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
@@ -1043,63 +976,19 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     }
 
     public boolean insertFuel(Player player, ItemStack held) {
-        if (!isFuel(held)) return false;
-        ItemStack leftover = ItemHandlerHelper.insertItem(inventory, held.copy(), false);
-        if (leftover.getCount() == held.getCount()) return false;
-        if (!player.isCreative()) held.setCount(leftover.getCount());
-        return true;
-    }
-
-    private void resizeFuel(int slots) {
-        if (inventory.getSlots() == slots) return;
-        List<ItemStack> kept = new ArrayList<>();
-        for (int slot = 0; slot < inventory.getSlots(); slot++) {
-            kept.add(inventory.getStackInSlot(slot));
-        }
-        inventory.setSize(slots);
-        for (int slot = 0; slot < kept.size(); slot++) {
-            ItemStack stack = kept.get(slot);
-            if (stack.isEmpty()) continue;
-            if (slot < slots) {
-                inventory.setStackInSlot(slot, stack);
-            } else {
-                spill(stack);
-            }
-        }
-        setChanged();
-    }
-
-    private void spill(ItemStack stack) {
-        if (level == null || stack.isEmpty()) return;
-        Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY() + 1,
-                worldPosition.getZ(), stack);
-    }
-
-    private int firstFuelSlot() {
-        for (int slot = 0; slot < inventory.getSlots(); slot++) {
-            if (isFuel(inventory.getStackInSlot(slot))) return slot;
-        }
-        return -1;
+        return fuel.insert(player, held);
     }
 
     public ItemStack firstFuel() {
-        int slot = firstFuelSlot();
-        return slot < 0 ? ItemStack.EMPTY : inventory.getStackInSlot(slot);
+        return fuel.first();
     }
 
     public int fuelCapacity() {
-        ItemStack fuel = firstFuel();
-        int perSlot = Math.min(inventory.getSlotLimit(0),
-                fuel.isEmpty() ? Item.DEFAULT_MAX_STACK_SIZE : fuel.getMaxStackSize());
-        return inventory.getSlots() * perSlot;
+        return fuel.capacity();
     }
 
     public int fuelHeld() {
-        int held = 0;
-        for (int slot = 0; slot < inventory.getSlots(); slot++) {
-            held += inventory.getStackInSlot(slot).getCount();
-        }
-        return held;
+        return fuel.held();
     }
 
     public void refreshGroup() {
@@ -1113,9 +1002,9 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     }
 
     public boolean extinguish() {
-        if (!ignited) return false;
-        ignited = false;
-        burnTimeRemaining = 0f;
+        if (!fuel.ignited) return false;
+        fuel.ignited = false;
+        fuel.burnTimeRemaining = 0f;
         lastBurning = false;
         playAt(SoundEvents.FIRE_EXTINGUISH, 0.8f);
         setChanged();
@@ -1124,32 +1013,11 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     }
 
     public void dropFuel() {
-        if (level == null) return;
-        List<ItemStack> merged = new ArrayList<>();
-        for (int slot = 0; slot < inventory.getSlots(); slot++) {
-            ItemStack held = inventory.getStackInSlot(slot).copy();
-            inventory.setStackInSlot(slot, ItemStack.EMPTY);
-            if (held.isEmpty()) continue;
-            ItemStack same = merged.stream()
-                    .filter(stack -> ItemStack.isSameItemSameComponents(stack, held))
-                    .findFirst().orElse(null);
-            if (same == null) {
-                merged.add(held);
-            } else {
-                same.grow(held.getCount());
-            }
-        }
-        for (ItemStack stack : merged) {
-            while (!stack.isEmpty()) {
-                spill(stack.split(stack.getMaxStackSize()));
-            }
-        }
+        fuel.drop();
     }
 
     public void dropOneFuel() {
-        int slot = firstFuelSlot();
-        if (level == null || slot < 0) return;
-        spill(inventory.extractItem(slot, 1, false));
+        fuel.dropOne();
     }
 
     public void parkWaterInBarrels() {
@@ -1169,16 +1037,10 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     }
 
     private void copyControllerDataFrom(FireboxBlockEntity other) {
-        inventory.setSize(other.inventory.getSlots());
-        for (int slot = 0; slot < other.inventory.getSlots(); slot++) {
-            inventory.setStackInSlot(slot, other.inventory.getStackInSlot(slot).copy());
-        }
+        fuel.copyFrom(other.fuel);
         water.copyFrom(other.water);
         boilerState = other.boilerState;
         warmupTicks = other.warmupTicks;
-        burnTimeRemaining = other.burnTimeRemaining;
-        burningGrade = other.burningGrade;
-        ignited = other.ignited;
         scheduleSignal = other.scheduleSignal;
         wasteGas = other.wasteGas;
         dryTicks = other.dryTicks;
@@ -1190,14 +1052,10 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     }
 
     private void resetControllerData() {
-        inventory.setSize(FUEL_SLOTS);
-        inventory.setStackInSlot(0, ItemStack.EMPTY);
+        fuel.reset();
         water.reset();
         boilerState = BoilerState.COLD;
         warmupTicks = 0;
-        burnTimeRemaining = 0f;
-        burningGrade = FuelGrade.NORMAL;
-        ignited = false;
         scheduleSignal = 0;
         wasteGas = 0;
         dryTicks = 0;
@@ -1259,10 +1117,10 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         }
 
         int sizeLevels = display.sizeLevels;
-        int fireLevels = ignited ? display.fireLevels : 0;
+        int fireLevels = fuel.ignited ? display.fireLevels : 0;
         int waterLevels = BoilerWater.levels(display.maxLevel, display.water, display.waterCapacity);
-        int boilerLevel = ignited ? display.boilerLevel : 0;
-        boolean producing = ignited || display.pressure > 0f || display.su > 0f;
+        int boilerLevel = fuel.ignited ? display.boilerLevel : 0;
+        boolean producing = fuel.ignited || display.pressure > 0f || display.su > 0f;
 
         boolean fireOut = boilerState == BoilerState.COLD;
         MutableComponent status;
@@ -1364,23 +1222,20 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
 
     public BoilerState getBoilerState() { return boilerState; }
     public int getWarmupTicks() { return warmupTicks; }
-    public float getBurnTimeRemaining() { return burnTimeRemaining; }
+    public float getBurnTimeRemaining() { return fuel.burnTimeRemaining; }
     public float getLastBurnRate() { return lastBurnRate; }
     public int getLastWaterDrawn() { return water.lastDrawn; }
     public boolean hasValidStructure() { return structure != null; }
     @Nullable public BoilerStructure getStructure() { return structure; }
-    public ItemStackHandler getInventory() { return inventory; }
+    public ItemStackHandler getInventory() { return fuel.inventory(); }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put("Inventory", inventory.serializeNBT(registries));
+        fuel.save(tag, registries);
         water.save(tag, registries);
         tag.putString("BoilerState", boilerState.name());
         tag.putInt("WarmupTicks", warmupTicks);
-        tag.putFloat("BurnTimeRemaining", burnTimeRemaining);
-        tag.putString("BurningGrade", burningGrade.name());
-        tag.putBoolean("Ignited", ignited);
         tag.putInt("ScheduleSignal", scheduleSignal);
         tag.putInt("DryTicks", dryTicks);
         tag.putInt("WasteGas", wasteGas);
@@ -1400,9 +1255,9 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        ItemStack fuelBefore = inventory.getStackInSlot(0).copy();
+        ItemStack fuelBefore = fuel.inventory().getStackInSlot(0).copy();
         BlockPos ownerBefore = controllerPos;
-        inventory.deserializeNBT(registries, tag.getCompound("Inventory"));
+        fuel.load(tag, registries);
         controllerPos = tag.contains("Controller") ? BlockPos.of(tag.getLong("Controller")) : null;
         water.load(tag, registries);
         try {
@@ -1411,14 +1266,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
             boilerState = BoilerState.COLD;
         }
         warmupTicks = tag.getInt("WarmupTicks");
-        burnTimeRemaining = tag.getFloat("BurnTimeRemaining");
-        try {
-            burningGrade = FuelGrade.valueOf(tag.getString("BurningGrade"));
-        } catch (IllegalArgumentException e) {
-            burningGrade = FuelGrade.NORMAL;
-        }
         dryTicks = tag.getInt("DryTicks");
-        ignited = tag.contains("Ignited") ? tag.getBoolean("Ignited") : burnTimeRemaining > 0f;
         scheduleSignal = tag.getInt("ScheduleSignal");
         wasteGas = tag.getInt("WasteGas");
         lastFailure = readFailure(tag.getString("LastFailure"));
@@ -1438,7 +1286,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         }
 
         if (level != null && level.isClientSide
-                && (!ItemStack.matches(fuelBefore, inventory.getStackInSlot(0))
+                && (!ItemStack.matches(fuelBefore, fuel.inventory().getStackInSlot(0))
                 || !Objects.equals(ownerBefore, controllerPos))) {
             refreshGroup();
         }
