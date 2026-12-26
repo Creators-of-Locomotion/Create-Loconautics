@@ -13,9 +13,11 @@ import com.lycoris.loconautics.trainphysics.state.SableTrainRegistry;
 import com.lycoris.loconautics.trainphysics.drive.DriveSources;
 import com.lycoris.loconautics.trainphysics.drive.TrainDriveSource;
 import com.lycoris.loconautics.content.controls.panel.PanelDriveBus;
+import com.lycoris.loconautics.content.boiler.BoilerBurn;
 import com.lycoris.loconautics.content.boiler.BoilerContributions;
 import com.lycoris.loconautics.content.boiler.BoilerLevel;
 import com.lycoris.loconautics.content.boiler.BoilerPool;
+import com.lycoris.loconautics.content.boiler.BoilerPressure;
 import com.lycoris.loconautics.content.boiler.FuelGrade;
 import com.lycoris.loconautics.content.boiler.FuelGrades;
 import com.lycoris.loconautics.content.boiler.BoilerMultiblockValidator;
@@ -23,6 +25,7 @@ import com.lycoris.loconautics.common.advancement.TrainAdvancements;
 import com.lycoris.loconautics.content.boiler.BoilerState;
 import com.lycoris.loconautics.content.boiler.BoilerStructure;
 import com.lycoris.loconautics.content.boiler.BoilerTags;
+import com.lycoris.loconautics.content.boiler.BoilerWater;
 import com.lycoris.loconautics.content.boiler.BoilerWaterSource;
 import com.lycoris.loconautics.content.boiler.slant.SlantSide;
 import com.lycoris.loconautics.content.boiler.barrel.BarrelConnectorBlockEntity;
@@ -92,21 +95,14 @@ import java.util.Objects;
 import java.util.Set;
 
 public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInformation {
-    static final float WATER_PER_BODY_PER_TICK = 2.0f;
-    static final float WATER_RECYCLE_FRACTION = 0.65f;
     static final float TEMPERATURE_JITTER_C = 10.0f;
-    static final float WATER_JITTER_MB = 120.0f;
     static final float TAKEOFF_MIN_RPM = 4.0f;
     public static final float TAKEOFF_MAX_RPM = 128.0f;
-    static final float PRESSURE_VENT_PER_TICK = 0.004f;
-    static final float PRESSURE_IDLE_BLEED_PER_TICK = 0.002f;
 
 
     public static final int FUEL_SLOTS = 1;
 
     public static final int RESCAN_TICKS = 20;
-
-    private static final int DEFAULT_BURN_TICKS = 1600;
 
     public static final double NO_TRAIN = -1.0;
 
@@ -136,11 +132,6 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
 
     private final Map<BlockPos, Integer> trackedBarrels = new HashMap<>();
 
-    private static final float WHISTLE_MIN_PRESSURE = 0.3f;
-
-    private static final double BOILING_C = 100.0;
-    private static final float COLD_FIRE_EFFICIENCY = 0.15f;
-
     private BoilerState boilerState = BoilerState.COLD;
     private int warmupTicks;
     private float burnTimeRemaining;
@@ -158,19 +149,10 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
 
     private FailureCause lastFailure;
 
-    private static final float POOL_DRAW_MULTIPLIER = 2.5f;
-    private static final float BOGEY_TARGET_PRESSURE = 0.7f;
-    private static final float BOGEY_TRIM_PER_TICK = 0.0008f;
-    private static final float BOGEY_TRIM_EASE = 0.05f;
-    private static final float COAST_RISE_MULTIPLIER = 2f;
     private static final int COOLING_STEAM_COLOR = 0xD6D6D6;
 
     private static final int DOOR_FUME_RELEASE = 6;
     private static final int DOOR_CHECK_TICKS = 5;
-
-    private static final float LOW_WATER_RISE_BOOST = 1.0f;
-
-    private static final float LOW_WATER_HEAT_SHARE = 0.25f;
 
     public enum FailureCause {
         CROWN_SHEET, OVERPRESSURE;
@@ -393,16 +375,16 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     }
 
     private boolean canWhistle() {
-        return ignited && pressureFraction() >= WHISTLE_MIN_PRESSURE;
+        return ignited && BoilerPressure.canWhistle(pressureFraction());
     }
 
     private float whistleStrength() {
-        return Math.min(1f, (pressureFraction() - WHISTLE_MIN_PRESSURE) / (1f - WHISTLE_MIN_PRESSURE));
+        return BoilerPressure.whistleStrength(pressureFraction());
     }
 
     private float pressureFraction() {
         float burst = (float) (double) LoconauticsConfig.BURST_PRESSURE.get();
-        return burst <= 0f ? 1f : Math.min(1f, steamPressure / burst);
+        return BoilerPressure.fraction(steamPressure, burst);
     }
 
     public float steamPressure() {
@@ -471,18 +453,19 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
             valve.setVenting(steamPressure > 0f);
         }
         if (valve instanceof SmartSafetyValveBlockEntity smart) {
-            smart.updateFromBoiler(burst <= 0f ? 0f : steamPressure / burst);
+            smart.updateFromBoiler(BoilerPressure.burstShare(steamPressure, burst));
         }
         float rise = fed
-                ? (float) (double) LoconauticsConfig.PRESSURE_RISE_PER_TICK.get()
-                        * structure.temperatureCap() * draftChoke() * warmthEfficiency() * masterFraction()
-                        * (1f + LOW_WATER_RISE_BOOST * lowWater(waterTank.getFluidAmount(), waterTank.getCapacity()))
-                : coastRise(watered);
-        float vent = (float) PRESSURE_VENT_PER_TICK * valveOpening();
-        float bleed = fed ? 0f : idleBleed() * (1f - temperatureFraction());
+                ? BoilerPressure.rise((float) (double) LoconauticsConfig.PRESSURE_RISE_PER_TICK.get(),
+                        structure.temperatureCap(), draftChoke(), warmthEfficiency(), masterFraction(),
+                        BoilerWater.low(waterTank.getFluidAmount(), waterTank.getCapacity()))
+                : BoilerPressure.coastRise((float) (double) LoconauticsConfig.PRESSURE_RISE_PER_TICK.get(),
+                        steamPressure, temperatureFraction(), watered);
+        float vent = BoilerPressure.vent(valveOpening());
+        float bleed = fed ? 0f : BoilerPressure.coolingBleed(idleBleed(), temperatureFraction());
         float draw = poolDraw() + bogeyTrim(burst);
-        lastVented = Math.min(vent, steamPressure + rise);
-        steamPressure = Math.max(0f, steamPressure + rise - vent - bleed - draw);
+        lastVented = BoilerPressure.vented(steamPressure, rise, vent);
+        steamPressure = BoilerPressure.next(steamPressure, rise, vent, bleed, draw);
 
         if (steamPressure >= (float) (double) LoconauticsConfig.BURST_PRESSURE.get()) {
             steamPressure = 0f;
@@ -493,17 +476,9 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         return false;
     }
 
-    // a fire that went out leaves a hot shell, it keeps the steam up to what its warmth can hold while it cools
-    private float coastRise(boolean watered) {
-        float warmth = temperatureFraction();
-        if (!watered || steamPressure >= warmth) return 0f;
-        return (float) (double) LoconauticsConfig.PRESSURE_RISE_PER_TICK.get() * COAST_RISE_MULTIPLIER * warmth;
-    }
-
-    // steam that went out of the valve was water too, full use is the same as pressure drain of 2.5 rises
     private float ventedFraction() {
-        float full = (float) (double) LoconauticsConfig.PRESSURE_RISE_PER_TICK.get() * POOL_DRAW_MULTIPLIER;
-        return full <= 0f ? 0f : Math.min(1f, lastVented / full);
+        return BoilerPressure.ventedFraction(lastVented,
+                (float) (double) LoconauticsConfig.PRESSURE_RISE_PER_TICK.get());
     }
 
     // same 1 to 2 times as the fuel burn
@@ -518,25 +493,18 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     }
 
     private float bogeyTrim(float burst) {
-        if (pool().bogeyDraw() <= 0f) return 0f;
-        float excess = steamPressure - BOGEY_TARGET_PRESSURE * burst;
-        return Math.max(0f, Math.min(excess * BOGEY_TRIM_EASE, BOGEY_TRIM_PER_TICK));
+        return pool().bogeyDraw() <= 0f ? 0f : BoilerPressure.bogeyTrim(steamPressure, burst);
     }
 
     private float poolDraw() {
-        return (float) (double) LoconauticsConfig.PRESSURE_RISE_PER_TICK.get() * poolUsedFraction()
-                * POOL_DRAW_MULTIPLIER;
-    }
-
-    private static float lowWater(int amount, int capacity) {
-        if (capacity <= 0) return 0f;
-        return 1f - Math.min(1f, Math.max(0, amount) / (float) capacity);
+        return BoilerPressure.poolDraw((float) (double) LoconauticsConfig.PRESSURE_RISE_PER_TICK.get(),
+                poolUsedFraction());
     }
 
     private float idleBleed() {
         boolean canLose = structure != null
                 && (structure.hasTakeoff() || structure.hasSafetyValve() || hasBoundValve());
-        return canLose ? (float) PRESSURE_IDLE_BLEED_PER_TICK : 0f;
+        return BoilerPressure.idleBleed(canLose);
     }
 
     @Nullable
@@ -545,7 +513,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     }
 
     private void forceCold() {
-        steamPressure = Math.max(0f, steamPressure - idleBleed());
+        steamPressure = BoilerPressure.bledOff(steamPressure, idleBleed());
         lastBurning = false;
         ignited = false;
         ventWasteGas();
@@ -581,8 +549,8 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     }
 
     private float burnRate() {
-        return (1f + poolUsedFraction()) * structure.burnMultiplier() * masterFraction()
-                * (float) (double) LoconauticsConfig.BURN_RATE_SCALE.get();
+        return BoilerBurn.rate(poolUsedFraction(), structure.burnMultiplier(), masterFraction(),
+                (float) (double) LoconauticsConfig.BURN_RATE_SCALE.get());
     }
 
     private boolean consumeFuel() {
@@ -624,7 +592,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         ItemStack remainder = stack.getCraftingRemainingItem();
         inventory.extractItem(slot, 1, false);
         spill(remainder);
-        return burnTime <= 0 ? DEFAULT_BURN_TICKS : burnTime;
+        return BoilerBurn.fuelTicks(burnTime);
     }
 
     @Nullable
@@ -688,9 +656,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
             return false;
         }
 
-        float perTick = (float) WATER_PER_BODY_PER_TICK;
-        float steamLeaving = steamLeavingNow();
-        int wanted = Math.round(structure.boilerCapacity() * perTick * steamLeaving);
+        int wanted = BoilerWater.wanted(structure.boilerCapacity(), steamLeavingNow());
         if (wanted <= 0) {
             lastWaterDrawn = 0;
             return injector.getWaterAmount() > 0;
@@ -702,8 +668,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
             return false;
         }
 
-        float recycle = (float) WATER_RECYCLE_FRACTION;
-        injector.returnWater((int) (drawn * recycle));
+        injector.returnWater(BoilerWater.recycled(drawn));
         return true;
     }
 
@@ -715,38 +680,9 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
 
     private void tickStateMachine(boolean burning, boolean watered) {
         BoilerState prev = boilerState;
-        int warmupTarget = warmupTarget();
-        boolean fed = burning && watered;
-
-        switch (boilerState) {
-            case COLD -> {
-                if (fed) {
-                    boilerState = BoilerState.WARMING;
-                }
-            }
-            case WARMING -> {
-                if (fed) {
-                    warmupTicks = Math.min(warmupTarget, warmupTicks + 1);
-                    if (warmupTicks >= warmupTarget) boilerState = BoilerState.HOT;
-                } else if (burning || watered) {
-                    boilerState = BoilerState.STARVED;
-                } else {
-                    coolDown();
-                }
-            }
-            case HOT -> {
-                if (!fed) boilerState = BoilerState.STARVED;
-            }
-            case STARVED -> {
-                if (fed) {
-                    boilerState = BoilerState.WARMING;
-                } else if (burning) {
-                    warmupTicks = Math.min(warmupTarget, warmupTicks + 1);
-                } else {
-                    coolDown();
-                }
-            }
-        }
+        BoilerBurn.Warmth next = BoilerBurn.warm(boilerState, warmupTicks, warmupTarget(), burning, watered);
+        boilerState = next.state();
+        warmupTicks = next.ticks();
 
         if (boilerState != prev) {
             setChanged();
@@ -754,16 +690,9 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         }
     }
 
-    private void coolDown() {
-        warmupTicks = Math.max(0, warmupTicks - 1);
-        if (warmupTicks == 0) boilerState = BoilerState.COLD;
-    }
-
     public float outputFraction() {
         if (structure == null) return 0f;
-
-        float raw = Math.min(1f, steamPressure);
-        return Math.min(raw, structure.temperatureCap());
+        return BoilerPressure.drive(steamPressure, structure.temperatureCap());
     }
 
     private float draftChoke() {
@@ -797,8 +726,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
             ItemStack fuel = inventory.getStackInSlot(slot);
             if (isFuel(fuel)) queued += (float) fuel.getBurnTime(RecipeType.SMELTING) * fuel.getCount();
         }
-        float ticks = (burnTimeRemaining + queued) / lastBurnRate;
-        int fuelSeconds = Math.round(ticks / 20f);
+        int fuelSeconds = BoilerBurn.fuelSeconds(burnTimeRemaining, queued, lastBurnRate);
         int waterSeconds = waterSecondsLeft();
         return waterSeconds < 0 ? fuelSeconds : Math.min(fuelSeconds, waterSeconds);
     }
@@ -807,11 +735,8 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     private int waterSecondsLeft() {
         BoilerWaterSource injector = water();
         if (injector == null || inflowCooldown > 0) return -1;
-        float steamLeaving = steamLeavingNow();
-        float net = structure.boilerCapacity() * (float) WATER_PER_BODY_PER_TICK * steamLeaving
-                * (1f - (float) WATER_RECYCLE_FRACTION);
-        if (net <= 0f) return -1;
-        return Math.round(injector.getWaterAmount() / net / 20f);
+        return BoilerWater.secondsLeft(injector.getWaterAmount(),
+                BoilerWater.net(structure.boilerCapacity(), steamLeavingNow()));
     }
 
     public static String formatTime(int sec) {
@@ -828,33 +753,18 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     }
 
     public float temperatureFraction() {
-        int target = warmupTarget();
-        return target <= 0 ? 0f : warmupTicks / (float) target;
-    }
-
-    private static float boilingFraction() {
-        double ambient = LoconauticsConfig.AMBIENT_TEMPERATURE_C.get();
-        double working = LoconauticsConfig.WORKING_TEMPERATURE_C.get();
-        if (working <= BOILING_C) return 0f;
-        double ratio = Math.max(0.0, (BOILING_C - ambient) / (working - ambient));
-        return (float) (ratio * ratio);
+        return BoilerBurn.temperatureFraction(warmupTicks, warmupTarget());
     }
 
     private float warmthEfficiency() {
-        float boiling = boilingFraction();
-        float t = temperatureFraction();
-        if (t < boiling) return 0f;
-        if (boiling >= 1f) return 1f;
-        float span = Math.min(1f, (t - boiling) / (1f - boiling));
-        return COLD_FIRE_EFFICIENCY + (1f - COLD_FIRE_EFFICIENCY) * span;
+        return BoilerBurn.warmthEfficiency(LoconauticsConfig.AMBIENT_TEMPERATURE_C.get(),
+                LoconauticsConfig.WORKING_TEMPERATURE_C.get(), temperatureFraction());
     }
 
     public float steamTemperatureCelsius() {
-        double ambient = LoconauticsConfig.AMBIENT_TEMPERATURE_C.get();
-        double working = LoconauticsConfig.WORKING_TEMPERATURE_C.get();
-        double curve = Math.sqrt(Math.max(0f, temperatureFraction()));
-        double lowWaterHeat = 1.0 + LOW_WATER_HEAT_SHARE * lowWater(display.water, display.waterCapacity);
-        return (float) (ambient + (working - ambient) * curve * lowWaterHeat) + display.temperatureJitter;
+        return BoilerBurn.steamTemperature(LoconauticsConfig.AMBIENT_TEMPERATURE_C.get(),
+                LoconauticsConfig.WORKING_TEMPERATURE_C.get(), temperatureFraction(),
+                BoilerWater.low(display.water, display.waterCapacity), display.temperatureJitter);
     }
 
     private float rollTemperatureJitter() {
@@ -865,11 +775,10 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     }
 
     private float rollWaterJitter() {
-        float amplitude = (float) WATER_JITTER_MB;
-        if (amplitude <= 0f || level == null) return 0f;
+        if (level == null) return 0f;
         if (display.water <= 0 || inflowCooldown <= 0) return 0f;
         float triangular = level.random.nextFloat() - level.random.nextFloat();
-        return triangular * amplitude * temperatureFraction();
+        return BoilerWater.jitter(triangular, temperatureFraction());
     }
 
     public static String formattedTemperature(FireboxBlockEntity be) {
@@ -925,8 +834,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     public float getDisplayRpm() { return display.rpm; }
     public float getDisplayEfficiency() { return display.efficiency; }
     public int getDisplayWater() {
-        int capacity = getWaterCapacity();
-        return Math.max(0, Math.min(capacity, Math.round(display.water + display.waterJitter)));
+        return BoilerWater.shown(display.water, display.waterJitter, getWaterCapacity());
     }
     public int getDisplayRemaining() { return display.remainingSeconds; }
     public int getDisplayWasteGas() { return display.wasteGas; }
@@ -986,7 +894,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         display.remainingSeconds = remainingSeconds();
         display.temperatureJitter = rollTemperatureJitter();
         float burstPressure = (float) (double) LoconauticsConfig.BURST_PRESSURE.get();
-        display.pressure = burstPressure <= 0f ? 0f : steamPressure / burstPressure;
+        display.pressure = BoilerPressure.burstShare(steamPressure, burstPressure);
         display.maxSu = maxPossibleSu();
         display.bogeyDemand = bogeyDemand();
         display.fire = lastBurning ? masterFraction() : 0f;
@@ -1032,9 +940,9 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
 
     private void coolWhileAway(float ticks) {
         if (ticks <= 0f || warmupTicks <= 0) return;
-        warmupTicks = Math.max(0, warmupTicks - Math.round(ticks));
+        warmupTicks = BoilerBurn.coolWarmup(warmupTicks, ticks);
         if (warmupTicks == 0) boilerState = BoilerState.COLD;
-        steamPressure = Math.min(steamPressure, temperatureFraction());
+        steamPressure = BoilerPressure.cooled(steamPressure, temperatureFraction());
         setChanged();
     }
 
@@ -1049,9 +957,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
 
     private float netWaterPerTick() {
         if (structure == null) return 0f;
-        float steamLeaving = steamLeavingNow();
-        return structure.boilerCapacity() * (float) WATER_PER_BODY_PER_TICK * steamLeaving
-                * (1f - (float) WATER_RECYCLE_FRACTION);
+        return BoilerWater.net(structure.boilerCapacity(), steamLeavingNow());
     }
 
     // the same burn and water the loaded tick would have used, taken in one go when the car loads back in
@@ -1344,7 +1250,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         int water = waterTank.getFluidAmount();
         for (Map.Entry<BlockPos, Integer> barrel : trackedBarrels.entrySet()) {
             if (level.getBlockEntity(barrel.getKey()) instanceof BoilerBarrelBlockEntity be) {
-                be.storeWater(shareOf(water, barrel.getValue(), totalCapacity));
+                be.storeWater(BoilerWater.share(water, barrel.getValue(), totalCapacity));
             }
         }
         trackedBarrels.clear();
@@ -1361,7 +1267,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
             Map.Entry<BlockPos, Integer> barrel = it.next();
             BlockPos pos = barrel.getKey();
             if (current.contains(pos) || !level.isLoaded(pos)) continue;
-            int share = shareOf(water, barrel.getValue(), totalCapacity);
+            int share = BoilerWater.share(water, barrel.getValue(), totalCapacity);
             if (!level.getBlockState(pos).is(BoilerTags.BOILER_BODY)) {
                 leaving += share;
             } else if (level.getBlockEntity(pos) instanceof BoilerBarrelBlockEntity be) {
@@ -1381,10 +1287,6 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         int total = 0;
         for (int capacity : trackedBarrels.values()) total += capacity;
         return total;
-    }
-
-    private static int shareOf(int water, int capacity, int totalCapacity) {
-        return totalCapacity <= 0 ? 0 : (int) ((long) water * capacity / totalCapacity);
     }
 
     private void reclaimParkedWater() {
@@ -1510,7 +1412,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
 
         int sizeLevels = display.sizeLevels;
         int fireLevels = ignited ? display.fireLevels : 0;
-        int waterLevels = display.waterCapacity <= 0 ? 0 : Math.round((float) display.maxLevel * display.water / display.waterCapacity);
+        int waterLevels = BoilerWater.levels(display.maxLevel, display.water, display.waterCapacity);
         int boilerLevel = ignited ? display.boilerLevel : 0;
         boolean producing = ignited || display.pressure > 0f || display.su > 0f;
 
