@@ -2,7 +2,6 @@ package com.lycoris.loconautics.compat.computercraft;
 
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
-import com.lycoris.loconautics.content.controls.panel.PanelSlot;
 import com.lycoris.loconautics.content.controls.panel.RedstoneLinkedPart;
 import com.lycoris.loconautics.content.controls.panelbutton.ButtonPart;
 import com.lycoris.loconautics.content.controls.panelgauge.GaugeBlockEntity;
@@ -10,6 +9,7 @@ import com.lycoris.loconautics.content.controls.panellever.LeverPart;
 import com.lycoris.loconautics.content.controls.panelswitch.SwitchPart;
 import com.lycoris.loconautics.content.controls.panelvalve.ValvePart;
 import com.lycoris.loconautics.content.dashboard.DashboardBlock;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.dashboard.DashboardBlockEntity;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
@@ -36,7 +36,8 @@ public class DashboardPeripheral implements IPeripheral, DashboardWatcher.Pollab
 
     private static final Map<DashboardBlockEntity, DashboardPeripheral> CACHE = new WeakHashMap<>();
 
-    private static final PanelSlot[] LEFT_TO_RIGHT = {PanelSlot.TOP_LEFT, PanelSlot.TOP_RIGHT};
+    private static final QuadrantSlot[] LEFT_TO_RIGHT = {
+            QuadrantSlot.TOP_LEFT, QuadrantSlot.TOP_RIGHT, QuadrantSlot.BOTTOM_LEFT, QuadrantSlot.BOTTOM_RIGHT};
     private final DashboardBlockEntity dashboard;
     private final Set<IComputerAccess> attached = new HashSet<>();
     private final Map<PartKey, Object> lastValues = new HashMap<>();
@@ -191,7 +192,7 @@ public class DashboardPeripheral implements IPeripheral, DashboardWatcher.Pollab
         for (int i = run.size() - 1; i >= 0; i--) {
             BlockPos pos = run.get(i);
             if (!(level.getBlockEntity(pos) instanceof PanelBlockEntity panel)) continue;
-            for (PanelSlot slot : LEFT_TO_RIGHT) {
+            for (QuadrantSlot slot : LEFT_TO_RIGHT) {
                 PanelPart part = panel.getPart(slot);
                 if (part != null) controls.add(new Control(controls.size() + 1, pos, panel, slot, part));
             }
@@ -261,13 +262,13 @@ public class DashboardPeripheral implements IPeripheral, DashboardWatcher.Pollab
         }
         if (part instanceof LeverPart lever) {
             int power = Mth.clamp(strength, 0, LeverPart.MAX_POWER);
-            control.panel().replacePart(control.slot(), new LeverPart(power, lever.link(), lever.body(),
+            control.panel().replacePart(control.slot(), new LeverPart(power, lever.links(), lever.body(),
                     lever.knobColor(), lever.style(), lever.options()));
             return true;
         }
         if (part instanceof SwitchPart knob) {
             int power = on ? SwitchPart.MAX_POWER : 0;
-            control.panel().replacePart(control.slot(), new SwitchPart(power, knob.link(), knob.body(),
+            control.panel().replacePart(control.slot(), new SwitchPart(power, knob.links(), knob.body(),
                     knob.knobColor(), knob.style(), knob.options()));
             return true;
         }
@@ -276,7 +277,7 @@ public class DashboardPeripheral implements IPeripheral, DashboardWatcher.Pollab
             if (!on) return false;
             try (Level level = level()) {
                 control.panel().replacePart(control.slot(), new ButtonPart(
-                        level.getGameTime() + ButtonPart.PRESS_TICKS, button.link(), button.body(),
+                        level.getGameTime() + ButtonPart.PRESS_TICKS, button.links(), button.body(),
                         button.capColor(), button.style(), button.options()));
                 level.playSound(null, control.pos(), SoundEvents.STONE_BUTTON_CLICK_ON,
                         SoundSource.BLOCKS, 0.35f, 1.4f);
@@ -307,10 +308,10 @@ public class DashboardPeripheral implements IPeripheral, DashboardWatcher.Pollab
         return gauge.metric().read(source(control, gauge));
     }
 
-    private record Control(int index, BlockPos pos, PanelBlockEntity panel, PanelSlot slot, PanelPart part) {
+    private record Control(int index, BlockPos pos, PanelBlockEntity panel, QuadrantSlot slot, PanelPart part) {
     }
 
-    private record PartKey(BlockPos pos, PanelSlot slot) {
+    private record PartKey(BlockPos pos, QuadrantSlot slot) {
     }
 
 }
