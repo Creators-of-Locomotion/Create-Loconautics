@@ -9,8 +9,8 @@ import com.lycoris.loconautics.content.controls.panellever.LeverPart;
 import com.lycoris.loconautics.content.controls.panelswitch.SwitchPart;
 import com.lycoris.loconautics.content.controls.panelvalve.ValvePart;
 import com.lycoris.loconautics.content.dashboard.DashboardBlock;
-import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.dashboard.DashboardBlockEntity;
+import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.peripheral.IComputerAccess;
@@ -22,32 +22,48 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jspecify.annotations.NonNull;
 
-import java.io.IOException;
+import java.lang.ref.WeakReference;
 import java.util.*;
 
 /**
  * Exposes every part mounted on a dashboard run, so scripts can read the controls without going
  * through redstone link frequencies. The peripheral lives on one dashboard block but reports the
  * whole run it belongs to, ordered left to right as seen from the front.
+ *
+ * Only lever, switch and button parts are writable and fire {@code part_changed}. Gauges and
+ * valves return values from {@code getValue} but do not fire events.
  */
-public class DashboardPeripheral implements IPeripheral, DashboardWatcher.Pollable {
+public class DashboardPeripheral implements IPeripheral {
 
-    private static final Map<DashboardBlockEntity, DashboardPeripheral> CACHE = new WeakHashMap<>();
+    private static final Map<Level, Map<BlockPos, RunState>> RUNS = new WeakHashMap<>();
 
     private static final QuadrantSlot[] LEFT_TO_RIGHT = {
             QuadrantSlot.TOP_LEFT, QuadrantSlot.TOP_RIGHT, QuadrantSlot.BOTTOM_LEFT, QuadrantSlot.BOTTOM_RIGHT};
-    private final DashboardBlockEntity dashboard;
-    private final Set<IComputerAccess> attached = new HashSet<>();
-    private final Map<PartKey, Object> lastValues = new HashMap<>();
 
-    private DashboardPeripheral(DashboardBlockEntity dashboard) {
+    private final DashboardBlockEntity dashboard;
+    private final RunState state;
+
+    private DashboardPeripheral(DashboardBlockEntity dashboard, RunState state) {
         this.dashboard = dashboard;
+        this.state = state;
     }
 
     public static DashboardPeripheral of(DashboardBlockEntity dashboard) {
-        return CACHE.computeIfAbsent(dashboard, DashboardPeripheral::new);
+        Level level = dashboard.getLevel();
+        BlockPos pos = dashboard.getBlockPos();
+        BlockPos anchor = pos;
+        if (level != null) {
+            List<BlockPos> run = DashboardBlock.runPositions(level, pos);
+            if (!run.isEmpty()) anchor = run.getFirst();
+            Map<BlockPos, RunState> runs = RUNS.computeIfAbsent(level, k -> new HashMap<>());
+            BlockPos key = anchor;
+            RunState state = runs.computeIfAbsent(key, a -> new RunState(level, pos, a));
+            return new DashboardPeripheral(dashboard, state);
+        }
+        return new DashboardPeripheral(dashboard, new RunState(null, pos, anchor));
     }
 
     private static Map<String, Object> describe(Control control, Level level) {
@@ -90,7 +106,7 @@ public class DashboardPeripheral implements IPeripheral, DashboardWatcher.Pollab
         return part instanceof RedstoneLinkedPart;
     }
 
-    private static net.minecraft.world.level.block.entity.BlockEntity source(Control control, GaugeBlockEntity.Gauge gauge) {
+    private static BlockEntity source(Control control, GaugeBlockEntity.Gauge gauge) {
         return control.panel() instanceof GaugeBlockEntity panel ? panel.sourceOf(gauge) : null;
     }
 
@@ -102,6 +118,19 @@ public class DashboardPeripheral implements IPeripheral, DashboardWatcher.Pollab
         return out;
     }
 
+    private static List<Control> collect(Level level, List<BlockPos> run) {
+        List<Control> controls = new ArrayList<>();
+        for (int i = run.size() - 1; i >= 0; i--) {
+            BlockPos pos = run.get(i);
+            if (!(level.getBlockEntity(pos) instanceof PanelBlockEntity panel)) continue;
+            for (QuadrantSlot slot : LEFT_TO_RIGHT) {
+                PanelPart part = panel.getPart(slot);
+                if (part != null) controls.add(new Control(controls.size() + 1, pos, panel, slot, part));
+            }
+        }
+        return controls;
+    }
+
     @Override
     public @NonNull String getType() {
         return "loconautics:dashboard";
@@ -109,69 +138,17 @@ public class DashboardPeripheral implements IPeripheral, DashboardWatcher.Pollab
 
     @Override
     public boolean equals(IPeripheral other) {
-        return other instanceof DashboardPeripheral p && p.dashboard == dashboard;
+        return other instanceof DashboardPeripheral p && p.state == state;
     }
 
     @Override
     public void attach(@NonNull IComputerAccess computer) {
-        attached.add(computer);
-        DashboardWatcher.watch(this);
+        state.attach(computer);
     }
 
     @Override
     public void detach(@NonNull IComputerAccess computer) {
-        attached.remove(computer);
-        if (!attached.isEmpty()) return;
-        DashboardWatcher.unwatch(this);
-        lastValues.clear();
-    }
-
-    /**
-     * Fires a {@code part_changed} event when discrete parts change
-     * (may not be the best method?)
-     */
-    @Override
-    public void pollDashboard() {
-        if (attached.isEmpty()) {
-            DashboardWatcher.unwatch(this);
-            return;
-        }
-        if (dashboard.isRemoved() || dashboard.getLevel() == null) {
-            DashboardWatcher.unwatch(this);
-            attached.clear();
-            lastValues.clear();
-            return;
-        }
-        Level level = dashboard.getLevel();
-        List<Control> controls;
-        try {
-            controls = controls();
-        } catch (LuaException gone) {
-            lastValues.clear();
-            return;
-        }
-        Set<PartKey> seen = new HashSet<>();
-        for (Control control : controls) {
-            if (!writable(control.part())) continue;
-            Object value = value(control, level);
-            if (value == null) continue;
-            PartKey key = new PartKey(control.pos(), control.slot());
-            seen.add(key);
-            Object before = lastValues.put(key, value);
-            if (before == null || before.equals(value)) continue;
-            queue("part_changed", control.index(), control.part().type().getSerializedName(), value);
-        }
-        lastValues.keySet().retainAll(seen);
-    }
-
-    private void queue(String event, Object... arguments) {
-        for (IComputerAccess computer : List.copyOf(attached)) {
-            try {
-                computer.queueEvent(event, arguments);
-            } catch (NotAttachedException gone) {
-                attached.remove(computer);
-            }
-        }
+        state.detach(computer, dashboard.getLevel());
     }
 
     private DashboardBlockEntity live() throws LuaException {
@@ -187,23 +164,12 @@ public class DashboardPeripheral implements IPeripheral, DashboardWatcher.Pollab
 
     private List<Control> controls() throws LuaException {
         Level level = level();
-        List<BlockPos> run = DashboardBlock.runPositions(level, dashboard.getBlockPos());
-        List<Control> controls = new ArrayList<>();
-        for (int i = run.size() - 1; i >= 0; i--) {
-            BlockPos pos = run.get(i);
-            if (!(level.getBlockEntity(pos) instanceof PanelBlockEntity panel)) continue;
-            for (QuadrantSlot slot : LEFT_TO_RIGHT) {
-                PanelPart part = panel.getPart(slot);
-                if (part != null) controls.add(new Control(controls.size() + 1, pos, panel, slot, part));
-            }
-        }
-        return controls;
+        return collect(level, DashboardBlock.runPositions(level, dashboard.getBlockPos()));
     }
 
     private Control control(int index) throws LuaException {
         List<Control> controls = controls();
         if (index < 1 || index > controls.size()) {
-            // hint in case lol
             throw new LuaException(index < 1
                     ? "parts are numbered from 1"
                     : "there is no part " + index + ", this run has " + controls.size());
@@ -272,21 +238,17 @@ public class DashboardPeripheral implements IPeripheral, DashboardWatcher.Pollab
                     knob.knobColor(), knob.style(), knob.options()));
             return true;
         }
-        // does it make sense to trigger button from lua...?
         if (part instanceof ButtonPart button) {
             if (!on) return false;
-            try (Level level = level()) {
-                control.panel().replacePart(control.slot(), new ButtonPart(
-                        level.getGameTime() + ButtonPart.PRESS_TICKS, button.links(), button.body(),
-                        button.capColor(), button.style(), button.options()));
-                level.playSound(null, control.pos(), SoundEvents.STONE_BUTTON_CLICK_ON,
-                        SoundSource.BLOCKS, 0.35f, 1.4f);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
+            Level level = level();
+            control.panel().replacePart(control.slot(), new ButtonPart(
+                    level.getGameTime() + ButtonPart.PRESS_TICKS, button.links(), button.body(),
+                    button.capColor(), button.style(), button.options()));
+            level.playSound(null, control.pos(), SoundEvents.STONE_BUTTON_CLICK_ON,
+                    SoundSource.BLOCKS, 0.35f, 1.4f);
             return true;
         }
-        return false;
+        throw new LuaException("part " + index + " (" + part.type().getSerializedName() + ") can't be set");
     }
 
     @LuaFunction(mainThread = true)
@@ -314,4 +276,84 @@ public class DashboardPeripheral implements IPeripheral, DashboardWatcher.Pollab
     private record PartKey(BlockPos pos, QuadrantSlot slot) {
     }
 
+    private static final class RunState implements DashboardWatcher.Pollable {
+        private final WeakReference<Level> levelRef;
+        private final BlockPos position;
+        private final BlockPos anchor;
+        private final Set<IComputerAccess> attached = new HashSet<>();
+        private final Map<PartKey, Object> lastValues = new HashMap<>();
+
+        private RunState(Level level, BlockPos position, BlockPos anchor) {
+            this.levelRef = new WeakReference<>(level);
+            this.position = position;
+            this.anchor = anchor;
+        }
+
+        private void attach(IComputerAccess computer) {
+            attached.add(computer);
+            DashboardWatcher.watch(this);
+        }
+
+        private void detach(IComputerAccess computer, Level level) {
+            attached.remove(computer);
+            if (!attached.isEmpty()) return;
+            DashboardWatcher.unwatch(this);
+            lastValues.clear();
+            forget(level);
+        }
+
+        private void forget(Level level) {
+            if (level == null) return;
+            Map<BlockPos, RunState> runs = RUNS.get(level);
+            if (runs == null) return;
+            runs.remove(anchor, this);
+            if (runs.isEmpty()) RUNS.remove(level);
+        }
+
+        private List<BlockPos> run(Level level) {
+            List<BlockPos> run = DashboardBlock.runPositions(level, position);
+            if (run.isEmpty() && !anchor.equals(position)) run = DashboardBlock.runPositions(level, anchor);
+            return run;
+        }
+
+        @Override
+        public void pollDashboard() {
+            if (attached.isEmpty()) {
+                DashboardWatcher.unwatch(this);
+                lastValues.clear();
+                forget(levelRef.get());
+                return;
+            }
+            Level level = levelRef.get();
+            if (level == null) {
+                DashboardWatcher.unwatch(this);
+                attached.clear();
+                lastValues.clear();
+                return;
+            }
+            List<Control> controls = collect(level, run(level));
+            Set<PartKey> seen = new HashSet<>();
+            for (Control control : controls) {
+                if (!writable(control.part())) continue;
+                Object value = value(control, level);
+                if (value == null) continue;
+                PartKey key = new PartKey(control.pos(), control.slot());
+                seen.add(key);
+                Object before = lastValues.put(key, value);
+                if (before == null || before.equals(value)) continue;
+                queue("part_changed", control.index(), control.part().type().getSerializedName(), value);
+            }
+            lastValues.keySet().retainAll(seen);
+        }
+
+        private void queue(String event, Object... arguments) {
+            for (IComputerAccess computer : List.copyOf(attached)) {
+                try {
+                    computer.queueEvent(event, arguments);
+                } catch (NotAttachedException gone) {
+                    attached.remove(computer);
+                }
+            }
+        }
+    }
 }
