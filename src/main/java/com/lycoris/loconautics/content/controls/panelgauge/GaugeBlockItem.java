@@ -2,7 +2,7 @@ package com.lycoris.loconautics.content.controls.panelgauge;
 
 import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import java.util.List;
-import com.lycoris.loconautics.content.boiler.BoilerBlocks;
+import com.lycoris.loconautics.content.controls.ControlBlocks;
 import com.lycoris.loconautics.content.controls.panel.PanelFrequencyMenu;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockItem;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
@@ -35,7 +35,7 @@ public class GaugeBlockItem extends PanelBlockItem {
 
     public static ItemStack stackFor(GaugeBlockEntity.Gauge gauge) {
         ItemStack stack = new ItemStack(
-                BoilerBlocks.LOCOMOTIVE_GAUGE_ITEM.get());
+                ControlBlocks.LOCOMOTIVE_GAUGE_ITEM.get());
         if (gauge != null && gauge.bound()) {
             stack.set(LoconauticsRegistries.LOCOMOTIVE_GAUGE_TARGET.get(), gauge.firebox());
             stack.set(LoconauticsRegistries.LOCOMOTIVE_GAUGE_METRIC.get(), gauge.metric());

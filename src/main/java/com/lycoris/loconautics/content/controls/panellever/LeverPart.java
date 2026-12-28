@@ -2,7 +2,7 @@ package com.lycoris.loconautics.content.controls.panellever;
 
 import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import com.lycoris.loconautics.content.controls.panel.PanelFrequencyMenu;
-import com.lycoris.loconautics.content.boiler.BoilerBlocks;
+import com.lycoris.loconautics.content.controls.ControlBlocks;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
 import com.lycoris.loconautics.content.controls.panel.PanelPartNbt;
@@ -70,7 +70,7 @@ public record LeverPart(int power, List<PanelTarget> links, int body, int knobCo
 
     @Override
     public ItemStack asStack() {
-        ItemStack stack = new ItemStack(BoilerBlocks.GAUGE_LEVER_ITEM.get());
+        ItemStack stack = new ItemStack(ControlBlocks.GAUGE_LEVER_ITEM.get());
         if (!links.isEmpty()) stack.set(LoconauticsRegistries.LEVER_TARGET.get(), links);
         return stack;
     }

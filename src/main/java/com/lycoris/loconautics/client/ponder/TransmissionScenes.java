@@ -2,7 +2,7 @@ package com.lycoris.loconautics.client.ponder;
 
 import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import java.util.List;
-import com.lycoris.loconautics.content.boiler.BoilerBlocks;
+import com.lycoris.loconautics.content.controls.ControlBlocks;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
@@ -208,7 +208,7 @@ public class TransmissionScenes {
         scene.overlay().showControls(util.vector().topOf(TRANSMISSION), Pointing.DOWN, 40)
                 .rightClick()
                 .whileSneaking()
-                .withItem(new ItemStack(BoilerBlocks.GAUGE_LEVER_ITEM.get()));
+                .withItem(new ItemStack(ControlBlocks.GAUGE_LEVER_ITEM.get()));
         scene.idle(25);
         put(scene, QuadrantSlot.TOP_LEFT, lever(0));
         scene.overlay().showText(70)
@@ -231,7 +231,7 @@ public class TransmissionScenes {
         scene.overlay().showControls(util.vector().topOf(TRANSMISSION), Pointing.DOWN, 40)
                 .rightClick()
                 .whileSneaking()
-                .withItem(new ItemStack(BoilerBlocks.GAUGE_SWITCH_ITEM.get()));
+                .withItem(new ItemStack(ControlBlocks.GAUGE_SWITCH_ITEM.get()));
         scene.idle(25);
         put(scene, QuadrantSlot.TOP_RIGHT, toggle(false));
         scene.overlay().showText(60)

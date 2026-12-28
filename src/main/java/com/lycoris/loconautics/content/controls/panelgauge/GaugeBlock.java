@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.controls.panelgauge;
 
+import com.lycoris.loconautics.content.controls.ControlBlocks;
 import com.lycoris.loconautics.content.controls.panel.PanelBlock;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
@@ -108,6 +109,6 @@ public class GaugeBlock extends PanelBlock implements IBE<GaugeBlockEntity> {
 
     @Override
     public BlockEntityType<? extends GaugeBlockEntity> getBlockEntityType() {
-        return com.lycoris.loconautics.content.boiler.BoilerBlocks.LOCOMOTIVE_GAUGE_BE.get();
+        return ControlBlocks.LOCOMOTIVE_GAUGE_BE.get();
     }
 }

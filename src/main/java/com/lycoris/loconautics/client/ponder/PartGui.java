@@ -4,7 +4,7 @@ import com.lycoris.loconautics.client.gui.gauge.GaugePartColumn;
 import com.lycoris.loconautics.client.gui.selector.ButtonModelViewer;
 import com.lycoris.loconautics.client.gui.selector.SelectorOptionButtons;
 import com.lycoris.loconautics.client.gui.selector.SelectorPanel;
-import com.lycoris.loconautics.content.boiler.BoilerBlocks;
+import com.lycoris.loconautics.content.controls.ControlBlocks;
 import com.lycoris.loconautics.content.controls.panel.PanelPartLayout;
 import com.lycoris.loconautics.content.controls.panel.PanelPartType;
 import com.lycoris.loconautics.content.controls.panel.style.PanelStyleSet;
@@ -143,7 +143,7 @@ public final class PartGui extends AnimatedOverlayElementBase implements Deferre
         int x = Math.max(4, ui.width * 2 / 5 - SelectorPanel.PANEL_W / 2);
         int y = (ui.height - SelectorPanel.PANEL_H) / 2 - 10;
         Font font = Minecraft.getInstance().font;
-        BlockState state = BoilerBlocks.LOCOMOTIVE_GAUGE.get().defaultBlockState();
+        BlockState state = ControlBlocks.LOCOMOTIVE_GAUGE.get().defaultBlockState();
         PanelStyleSet set = PanelStyles.BUTTON;
         boolean optionsShown = set.hasOptions(style);
         int shownOptions = set.effectiveOptions(options, style);

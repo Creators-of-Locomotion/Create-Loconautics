@@ -2,7 +2,7 @@ package com.lycoris.loconautics.client.ponder;
 
 import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import java.util.List;
-import com.lycoris.loconautics.content.boiler.BoilerBlocks;
+import com.lycoris.loconautics.content.controls.ControlBlocks;
 import com.lycoris.loconautics.content.cerisene.CeriseneBlocks;
 import com.lycoris.loconautics.content.combustion.EnginePart;
 import com.lycoris.loconautics.content.combustion.SmallEngineBlock;
@@ -326,7 +326,7 @@ public class SmallEngineScenes {
 
         scene.overlay().showControls(util.vector().topOf(FRONT), Pointing.DOWN, 40)
                 .rightClick()
-                .withItem(new ItemStack(BoilerBlocks.GAUGE_LEVER_ITEM.get()));
+                .withItem(new ItemStack(ControlBlocks.GAUGE_LEVER_ITEM.get()));
         scene.idle(25);
         scene.overlay().showText(50)
                 .text("Right click an Engine with a Gauge Lever to bind it")
@@ -364,7 +364,7 @@ public class SmallEngineScenes {
         scene.idle(10);
         scene.overlay().showControls(util.vector().topOf(FRONT), Pointing.DOWN, 40)
                 .rightClick()
-                .withItem(new ItemStack(BoilerBlocks.VALVE_ITEM.get()));
+                .withItem(new ItemStack(ControlBlocks.VALVE_ITEM.get()));
         scene.idle(25);
         put(scene, QuadrantSlot.BOTTOM_LEFT, new ValvePart(360f, List.of(new PanelTarget(FRONT)), ValvePart.DEFAULT_WHEEL_COLOR));
         drive(scene, util, 0, turningRow(util), BACK, MIDDLE, FRONT);

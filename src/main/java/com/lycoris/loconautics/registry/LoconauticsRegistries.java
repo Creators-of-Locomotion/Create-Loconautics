@@ -14,6 +14,7 @@ import com.lycoris.loconautics.content.ball.BallBlockEntity;
 import com.lycoris.loconautics.content.bearingaxle.BearingAxleBlock;
 import com.lycoris.loconautics.content.bearingaxle.BearingAxleBlockEntity;
 import com.lycoris.loconautics.content.bearingaxle.BearingAxleMenu;
+import com.lycoris.loconautics.content.controls.ControlBlocks;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.boiler.bogey.BogeyPieceItem;
 import com.lycoris.loconautics.content.boiler.bogey.BogeyPieces;
@@ -589,11 +590,11 @@ public final class LoconauticsRegistries {
                                                 ? CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
                                                 : CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
 
-                        output.accept(BoilerBlocks.LOCOMOTIVE_GAUGE_ITEM.get());
-                        output.accept(BoilerBlocks.VALVE_ITEM.get());
-                        output.accept(BoilerBlocks.GAUGE_BUTTON_ITEM.get());
-                        output.accept(BoilerBlocks.GAUGE_LEVER_ITEM.get());
-                        output.accept(BoilerBlocks.GAUGE_SWITCH_ITEM.get());
+                        output.accept(ControlBlocks.LOCOMOTIVE_GAUGE_ITEM.get());
+                        output.accept(ControlBlocks.VALVE_ITEM.get());
+                        output.accept(ControlBlocks.GAUGE_BUTTON_ITEM.get());
+                        output.accept(ControlBlocks.GAUGE_LEVER_ITEM.get());
+                        output.accept(ControlBlocks.GAUGE_SWITCH_ITEM.get());
 
                         output.accept(AllBlocks.TRACK_STATION.asStack());
                         output.accept(AllBlocks.TRACK_SIGNAL.asStack());

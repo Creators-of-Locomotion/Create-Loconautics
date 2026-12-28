@@ -91,6 +91,7 @@ import com.lycoris.loconautics.content.bearingaxle.BearingAxleScreen;
 import com.lycoris.loconautics.content.bearingaxle.DrivenBogeyModel;
 import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyBlock;
 import com.lycoris.loconautics.content.boiler.BoilerAttach;
+import com.lycoris.loconautics.content.controls.ControlBlocks;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.boiler.RaisedBoilerModel;
 import com.lycoris.loconautics.content.boiler.barrel.BarrelConnectorBlock;
@@ -292,7 +293,7 @@ public final class LoconauticsClient {
                 BoilerBlocks.BARREL_PIPE_CONNECTOR.get());
         event.registerBlock(
                 GaugeBlock.clientExtensions(),
-                BoilerBlocks.LOCOMOTIVE_GAUGE.get());
+                ControlBlocks.LOCOMOTIVE_GAUGE.get());
         event.registerBlock(
                 GhostWheelBlock.clientExtensions(),
                 LoconauticsRegistries.GHOST_WHEEL.get());
@@ -408,7 +409,7 @@ public final class LoconauticsClient {
                 .apply();
 
         SimpleBlockEntityVisualizer
-                .builder(BoilerBlocks.LOCOMOTIVE_GAUGE_BE.get())
+                .builder(ControlBlocks.LOCOMOTIVE_GAUGE_BE.get())
                 .factory(PanelVisual::new)
                 .apply();
 
@@ -478,7 +479,7 @@ public final class LoconauticsClient {
                 new VariableStressTooltip(true, "tooltip.stress.up_to",
                         "tooltip.stress.winch_note",
                         (int) HoseWinchBlockEntity.FREE_SPIN_CAPACITY));
-        registerTooltip(BoilerBlocks.LOCOMOTIVE_GAUGE_ITEM.get(),
+        registerTooltip(ControlBlocks.LOCOMOTIVE_GAUGE_ITEM.get(),
                 "block.loconautics.locomotive_gauge");
         registerTooltip(BoilerBlocks.SMART_SAFETY_VALVE_ITEM.get(),
                 "block.loconautics.smart_safety_valve");
@@ -486,13 +487,13 @@ public final class LoconauticsClient {
                 .forEach((color, item) -> registerTooltip(item.get(), "block.loconautics.dashboard"));
         registerTooltip(LoconauticsRegistries.SMOKESTACK_ITEM.get(), "block.loconautics.smokestack");
         SmokestackTypes.ITEMS.values().forEach(item -> registerTooltip(item.get(), "block.loconautics.smokestack"));
-        registerTooltip(BoilerBlocks.VALVE_ITEM.get(),
+        registerTooltip(ControlBlocks.VALVE_ITEM.get(),
                 "item.loconautics.locomotive_valve");
-        registerTooltip(BoilerBlocks.GAUGE_BUTTON_ITEM.get(),
+        registerTooltip(ControlBlocks.GAUGE_BUTTON_ITEM.get(),
                 "item.loconautics.gauge_button");
-        registerTooltip(BoilerBlocks.GAUGE_LEVER_ITEM.get(),
+        registerTooltip(ControlBlocks.GAUGE_LEVER_ITEM.get(),
                 "item.loconautics.gauge_lever");
-        registerTooltip(BoilerBlocks.GAUGE_SWITCH_ITEM.get(),
+        registerTooltip(ControlBlocks.GAUGE_SWITCH_ITEM.get(),
                 "item.loconautics.gauge_switch");
         registerTooltip(IndustrialBlocks.TANK_ITEM.get(),
                 "block.loconautics.industrial_fluid_tank");
@@ -558,7 +559,7 @@ public final class LoconauticsClient {
                 BarrelConnectorRenderer::new
         );
         event.registerBlockEntityRenderer(
-                BoilerBlocks.LOCOMOTIVE_GAUGE_BE.get(),
+                ControlBlocks.LOCOMOTIVE_GAUGE_BE.get(),
                 PanelRenderer::new
         );
         event.registerBlockEntityRenderer(

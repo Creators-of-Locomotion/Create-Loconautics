@@ -1,6 +1,11 @@
 package com.lycoris.loconautics.content.boiler;
 
 import com.lycoris.loconautics.LoconauticsConstants;
+import com.lycoris.loconautics.content.boiler.barrel.BarrelConnectorBlock;
+import com.lycoris.loconautics.content.boiler.barrel.BarrelConnectorBlockEntity;
+import com.lycoris.loconautics.content.boiler.barrel.BoilerBarrelBlockEntity;
+import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyBlock;
+import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyBlockEntity;
 import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyItem;
 import com.lycoris.loconautics.compat.Mods;
 import com.lycoris.loconautics.common.track.Gauge;
@@ -13,9 +18,6 @@ import com.lycoris.loconautics.content.boiler.safetyvalve.SmartSafetyValveBlock;
 import com.lycoris.loconautics.content.boiler.safetyvalve.SmartSafetyValveBlockEntity;
 import com.lycoris.loconautics.content.boiler.steamtakeoff.SteamTakeoffBlock;
 import com.lycoris.loconautics.content.boiler.steamtakeoff.SteamTakeoffBlockEntity;
-import com.lycoris.loconautics.content.controls.panelgauge.GaugeBlock;
-import com.lycoris.loconautics.content.controls.panelgauge.GaugeBlockEntity;
-import com.lycoris.loconautics.content.controls.panelgauge.GaugeBlockItem;
 import com.lycoris.loconautics.foundation.LoconauticsBlockProperties;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import net.minecraft.core.BlockPos;
@@ -44,7 +46,6 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 
 public final class BoilerBlocks {
-
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, LoconauticsConstants.MOD_ID);
 
@@ -105,7 +106,7 @@ public final class BoilerBlocks {
             registerExtraBodyItems();
 
     public static final DeferredHolder<BlockEntityType<?>,
-            BlockEntityType<com.lycoris.loconautics.content.boiler.barrel.BoilerBarrelBlockEntity>>
+            BlockEntityType<BoilerBarrelBlockEntity>>
             BOILER_BARREL_BE = BLOCK_ENTITIES.register("boiler_barrel", () ->
             BlockEntityType.Builder
                     .of(BoilerBlocks::createBoilerBarrelBE, barrelBlocks())
@@ -308,19 +309,19 @@ public final class BoilerBlocks {
         return Collections.unmodifiableMap(all);
     }
 
-    static com.lycoris.loconautics.content.boiler.barrel.BoilerBarrelBlockEntity createBoilerBarrelBE(
+    static BoilerBarrelBlockEntity createBoilerBarrelBE(
             BlockPos pos, BlockState state) {
-        return new com.lycoris.loconautics.content.boiler.barrel.BoilerBarrelBlockEntity(
+        return new BoilerBarrelBlockEntity(
                 BOILER_BARREL_BE.get(), pos, state);
     }
 
     public static final DeferredHolder<Block,
-            com.lycoris.loconautics.content.boiler.barrel.BarrelConnectorBlock> BARREL_PIPE_CONNECTOR =
+            BarrelConnectorBlock> BARREL_PIPE_CONNECTOR =
             LoconauticsRegistries.BLOCKS.register("barrel_pipe_connector", () ->
-                    new com.lycoris.loconautics.content.boiler.barrel.BarrelConnectorBlock(barrel()));
+                    new BarrelConnectorBlock(barrel()));
 
     public static final DeferredHolder<BlockEntityType<?>,
-            BlockEntityType<com.lycoris.loconautics.content.boiler.barrel.BarrelConnectorBlockEntity>>
+            BlockEntityType<BarrelConnectorBlockEntity>>
             BARREL_PIPE_CONNECTOR_BE = BLOCK_ENTITIES.register("barrel_pipe_connector", () ->
             BlockEntityType.Builder
                     .of(BoilerBlocks::createBarrelConnectorBE, BARREL_PIPE_CONNECTOR.get())
@@ -339,14 +340,14 @@ public final class BoilerBlocks {
                     .of(BoilerBlocks::createSteamTakeoffBE, STEAM_TAKEOFF.get())
                     .build(null));
 
-    public static final DeferredHolder<Block, com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyBlock>
+    public static final DeferredHolder<Block, BoilerBogeyBlock>
             BOILER_BOGEY = LoconauticsRegistries.BLOCKS.register("boiler_bogey", () ->
-            new com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyBlock(
+            new BoilerBogeyBlock(
                     LoconauticsBlockProperties.metallic().noOcclusion()));
 
-    public static final DeferredHolder<Item, com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyItem> BOILER_BOGEY_ITEM =
+    public static final DeferredHolder<Item, BoilerBogeyItem> BOILER_BOGEY_ITEM =
             LoconauticsRegistries.ITEMS.register("boiler_bogey", () ->
-                    new com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyItem(BOILER_BOGEY.get(), new Item.Properties().stacksTo(64)));
+                    new BoilerBogeyItem(BOILER_BOGEY.get(), new Item.Properties().stacksTo(64)));
 
     public static final DeferredHolder<Item, BoilerBogeyItem> BOILER_BOGEY_NARROW_ITEM = gaugedBogeyItem(Gauge.NARROW);
 
@@ -381,7 +382,7 @@ public final class BoilerBlocks {
     }
 
     public static final DeferredHolder<BlockEntityType<?>,
-            BlockEntityType<com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyBlockEntity>>
+            BlockEntityType<BoilerBogeyBlockEntity>>
             BOILER_BOGEY_BE = BLOCK_ENTITIES.register("boiler_bogey", () ->
             BlockEntityType.Builder
                     .of(BoilerBlocks::createBoilerBogeyBE, BOILER_BOGEY.get())
@@ -424,60 +425,13 @@ public final class BoilerBlocks {
         return new FireboxStockerBlockEntity(FIREBOX_STOCKER_BE.get(), pos, state);
     }
 
-    public static final DeferredHolder<Block, GaugeBlock>
-            LOCOMOTIVE_GAUGE = LoconauticsRegistries.BLOCKS.register("locomotive_gauge", () ->
-            new GaugeBlock(
-                    BlockBehaviour.Properties.of()
-                            .mapColor(MapColor.METAL)
-                            .strength(1.5f)
-                            .sound(SoundType.NETHERITE_BLOCK)
-                            .noOcclusion()));
-
-    public static final DeferredHolder<Item, GaugeBlockItem>
-            LOCOMOTIVE_GAUGE_ITEM = LoconauticsRegistries.ITEMS.register("locomotive_gauge", () ->
-            new GaugeBlockItem(
-                    LOCOMOTIVE_GAUGE.get(), new Item.Properties().stacksTo(64)));
-
-    public static final DeferredHolder<Item, com.lycoris.loconautics.content.controls.panelvalve.ValveBlockItem>
-            VALVE_ITEM = LoconauticsRegistries.ITEMS.register("locomotive_valve", () ->
-            new com.lycoris.loconautics.content.controls.panelvalve.ValveBlockItem(
-                    LOCOMOTIVE_GAUGE.get(), new Item.Properties().stacksTo(64)));
-
-    public static final DeferredHolder<Item, com.lycoris.loconautics.content.controls.panelbutton.ButtonBlockItem>
-            GAUGE_BUTTON_ITEM = LoconauticsRegistries.ITEMS.register("gauge_button", () ->
-            new com.lycoris.loconautics.content.controls.panelbutton.ButtonBlockItem(
-                    LOCOMOTIVE_GAUGE.get(), new Item.Properties().stacksTo(64)));
-
-    public static final DeferredHolder<Item, com.lycoris.loconautics.content.controls.panellever.LeverBlockItem>
-            GAUGE_LEVER_ITEM = LoconauticsRegistries.ITEMS.register("gauge_lever", () ->
-            new com.lycoris.loconautics.content.controls.panellever.LeverBlockItem(
-                    LOCOMOTIVE_GAUGE.get(), new Item.Properties().stacksTo(64)));
-
-    public static final DeferredHolder<Item, com.lycoris.loconautics.content.controls.panelswitch.SwitchBlockItem>
-            GAUGE_SWITCH_ITEM = LoconauticsRegistries.ITEMS.register("gauge_switch", () ->
-            new com.lycoris.loconautics.content.controls.panelswitch.SwitchBlockItem(
-                    LOCOMOTIVE_GAUGE.get(), new Item.Properties().stacksTo(64)));
-
-    public static final DeferredHolder<BlockEntityType<?>,
-            BlockEntityType<GaugeBlockEntity>>
-            LOCOMOTIVE_GAUGE_BE = BLOCK_ENTITIES.register("locomotive_gauge", () ->
-            BlockEntityType.Builder
-                    .of(BoilerBlocks::createLocomotiveGaugeBE, LOCOMOTIVE_GAUGE.get())
-                    .build(null));
-
-    static GaugeBlockEntity createLocomotiveGaugeBE(
-            BlockPos pos, BlockState state) {
-        return new GaugeBlockEntity(
-                LOCOMOTIVE_GAUGE_BE.get(), pos, state);
-    }
-
     static SteamTakeoffBlockEntity createSteamTakeoffBE(BlockPos pos, BlockState state) {
         return new SteamTakeoffBlockEntity(STEAM_TAKEOFF_BE.get(), pos, state);
     }
 
-    static com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyBlockEntity createBoilerBogeyBE(
+    static BoilerBogeyBlockEntity createBoilerBogeyBE(
             BlockPos pos, BlockState state) {
-        return new com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyBlockEntity(
+        return new BoilerBogeyBlockEntity(
                 BOILER_BOGEY_BE.get(), pos, state);
     }
 
@@ -485,9 +439,9 @@ public final class BoilerBlocks {
         return new FireboxBlockEntity(FIREBOX_BE.get(), pos, state);
     }
 
-    public static com.lycoris.loconautics.content.boiler.barrel.BarrelConnectorBlockEntity createBarrelConnectorBE(
+    public static BarrelConnectorBlockEntity createBarrelConnectorBE(
             BlockPos pos, BlockState state) {
-        return new com.lycoris.loconautics.content.boiler.barrel.BarrelConnectorBlockEntity(
+        return new BarrelConnectorBlockEntity(
                 BARREL_PIPE_CONNECTOR_BE.get(), pos, state);
     }
 

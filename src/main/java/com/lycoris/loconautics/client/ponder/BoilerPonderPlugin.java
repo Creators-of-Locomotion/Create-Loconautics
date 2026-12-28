@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.client.ponder;
 
 import com.lycoris.loconautics.LoconauticsConstants;
+import com.lycoris.loconautics.content.controls.ControlBlocks;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
 import com.lycoris.loconautics.content.dashboard.DashboardBlocks;
 import net.createmod.ponder.api.registration.PonderPlugin;
@@ -42,7 +43,7 @@ public class BoilerPonderPlugin implements PonderPlugin {
                 .addStoryBoard("boiler/barrel", BoilerScenes::pressure);
 
         helper.forComponents(BoilerBlocks.SMART_SAFETY_VALVE.getId(),
-                        BoilerBlocks.VALVE_ITEM.getId())
+                        ControlBlocks.VALVE_ITEM.getId())
                 .addStoryBoard("boiler/barrel", BoilerScenes::pressure)
                 .addStoryBoard("boiler/barrel", BoilerScenes::failure);
 
@@ -54,12 +55,12 @@ public class BoilerPonderPlugin implements PonderPlugin {
                 .addStoryBoard("boiler/bogey_control", BoilerBogeyScenes::control)
                 .addStoryBoard("boiler/bogey_boiler", BoilerBogeyScenes::boiler);
 
-        helper.forComponents(BoilerBlocks.LOCOMOTIVE_GAUGE.getId())
+        helper.forComponents(ControlBlocks.LOCOMOTIVE_GAUGE.getId())
                 .addStoryBoard("boiler/barrel", BoilerScenes::gauge)
                 .addStoryBoard("panel/panel", PanelScenes::parts);
 
-        helper.forComponents(BoilerBlocks.GAUGE_BUTTON_ITEM.getId(), BoilerBlocks.GAUGE_LEVER_ITEM.getId(),
-                        BoilerBlocks.GAUGE_SWITCH_ITEM.getId())
+        helper.forComponents(ControlBlocks.GAUGE_BUTTON_ITEM.getId(), ControlBlocks.GAUGE_LEVER_ITEM.getId(),
+                        ControlBlocks.GAUGE_SWITCH_ITEM.getId())
                 .addStoryBoard("panel/panel", PanelScenes::parts)
                 .addStoryBoard("panel/panel", PanelScenes::controls)
                 .addStoryBoard("panel/panel", PanelScenes::gui)

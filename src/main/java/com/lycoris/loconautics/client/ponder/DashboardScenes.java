@@ -2,7 +2,7 @@ package com.lycoris.loconautics.client.ponder;
 
 import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import java.util.List;
-import com.lycoris.loconautics.content.boiler.BoilerBlocks;
+import com.lycoris.loconautics.content.controls.ControlBlocks;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
@@ -47,7 +47,7 @@ public class DashboardScenes {
 
         scene.overlay().showControls(util.vector().topOf(MIDDLE), Pointing.DOWN, 40)
                 .rightClick()
-                .withItem(new ItemStack(BoilerBlocks.GAUGE_LEVER_ITEM.get()));
+                .withItem(new ItemStack(ControlBlocks.GAUGE_LEVER_ITEM.get()));
         scene.idle(25);
         put(scene, MIDDLE, QuadrantSlot.TOP_LEFT, new LeverPart(0, List.of(new PanelTarget(LINK)), LeverPart.DEFAULT_BODY,
                 LeverPart.DEFAULT_KNOB_COLOR, LeverPart.DEFAULT_STYLE, LeverPart.DEFAULT_OPTIONS));

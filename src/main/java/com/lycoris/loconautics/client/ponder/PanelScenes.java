@@ -3,7 +3,7 @@ package com.lycoris.loconautics.client.ponder;
 import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import java.util.List;
 import com.lycoris.loconautics.client.ponder.PartGui.Region;
-import com.lycoris.loconautics.content.boiler.BoilerBlocks;
+import com.lycoris.loconautics.content.controls.ControlBlocks;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
@@ -68,7 +68,7 @@ public class PanelScenes {
                 .pointAt(face);
         scene.idle(70);
 
-        click(scene, face, new ItemStack(BoilerBlocks.GAUGE_LEVER_ITEM.get()), false,
+        click(scene, face, new ItemStack(ControlBlocks.GAUGE_LEVER_ITEM.get()), false,
                 () -> putCentered(scene, QuadrantSlot.BOTTOM_LEFT, new LeverPart(0, List.of(new PanelTarget(LEFT_LINK)), LeverPart.DEFAULT_BODY,
                         LeverPart.DEFAULT_KNOB_COLOR, LeverPart.DEFAULT_STYLE, LeverPart.DEFAULT_OPTIONS)));
         scene.overlay().showText(70)
@@ -78,9 +78,9 @@ public class PanelScenes {
                 .pointAt(face);
         scene.idle(80);
 
-        click(scene, face, new ItemStack(BoilerBlocks.GAUGE_BUTTON_ITEM.get()), false,
+        click(scene, face, new ItemStack(ControlBlocks.GAUGE_BUTTON_ITEM.get()), false,
                 () -> addButton(scene, QuadrantSlot.TOP_LEFT, LEFT_LINK));
-        click(scene, face, new ItemStack(BoilerBlocks.GAUGE_SWITCH_ITEM.get()), false,
+        click(scene, face, new ItemStack(ControlBlocks.GAUGE_SWITCH_ITEM.get()), false,
                 () -> addSwitch(scene, QuadrantSlot.TOP_RIGHT, RIGHT_LINK, false));
         scene.overlay().showText(60)
                 .text("Aim at a free quadrant to place the next part there")
@@ -123,7 +123,7 @@ public class PanelScenes {
         scene.world().showSection(util.select().fromTo(RIGHT_LAMP, RIGHT_LINK), Direction.DOWN);
         scene.idle(15);
 
-        click(scene, leftLinkTop, new ItemStack(BoilerBlocks.GAUGE_BUTTON_ITEM.get()), false,
+        click(scene, leftLinkTop, new ItemStack(ControlBlocks.GAUGE_BUTTON_ITEM.get()), false,
                 () -> addButton(scene, QuadrantSlot.TOP_LEFT, LEFT_LINK));
         scene.overlay().showText(60)
                 .text("Controls are bound to a Redstone Link receiver first")
@@ -142,7 +142,7 @@ public class PanelScenes {
                 .pointAt(face);
         scene.idle(70);
 
-        click(scene, face, new ItemStack(BoilerBlocks.GAUGE_SWITCH_ITEM.get()), false,
+        click(scene, face, new ItemStack(ControlBlocks.GAUGE_SWITCH_ITEM.get()), false,
                 () -> addSwitch(scene, QuadrantSlot.TOP_RIGHT, RIGHT_LINK, false));
         click(scene, face, ItemStack.EMPTY, false, () -> {
             addSwitch(scene, QuadrantSlot.TOP_RIGHT, RIGHT_LINK, true);
@@ -155,7 +155,7 @@ public class PanelScenes {
                 .pointAt(face);
         scene.idle(70);
 
-        click(scene, face, new ItemStack(BoilerBlocks.GAUGE_LEVER_ITEM.get()), false,
+        click(scene, face, new ItemStack(ControlBlocks.GAUGE_LEVER_ITEM.get()), false,
                 () -> addLever(scene, QuadrantSlot.BOTTOM_LEFT, LEFT_LINK, 0));
         scene.overlay().showControls(face, Pointing.RIGHT, 50).rightClick();
         for (int power = 3; power <= 15; power += 4) {
@@ -363,7 +363,7 @@ public class PanelScenes {
         CreateSceneBuilder scene = open(builder, "panel_targets", "Connecting Panel Parts to Blocks");
         Vec3 face = util.vector().blockSurface(PANEL, Direction.NORTH);
         Vec3 targetTop = util.vector().blockSurface(TARGET, Direction.NORTH);
-        ItemStack button = new ItemStack(BoilerBlocks.GAUGE_BUTTON_ITEM.get());
+        ItemStack button = new ItemStack(ControlBlocks.GAUGE_BUTTON_ITEM.get());
 
         scene.world().showSection(util.select().fromTo(CASING_LOW, CASING_HIGH), Direction.DOWN);
         scene.idle(10);

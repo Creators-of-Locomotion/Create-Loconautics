@@ -30,6 +30,7 @@ import com.lycoris.loconautics.content.block.boltedcasing.BoltedCasings;
 import com.lycoris.loconautics.content.block.grate.Grates;
 import com.lycoris.loconautics.content.block.seam.SeamToggles;
 import com.lycoris.loconautics.content.boiler.BoilerBlocks;
+import com.lycoris.loconautics.content.controls.ControlBlocks;
 import com.lycoris.loconautics.content.boiler.BoilerBodyInlet;
 import com.lycoris.loconautics.content.boiler.BoilerContributions;
 import com.lycoris.loconautics.content.boiler.BoilerTags;
@@ -154,6 +155,7 @@ public final class Loconautics {
         LoconauticsRegistries.register(modEventBus);
         ExperimentalCondition.register(modEventBus);
         BoilerBlocks.register(modEventBus);
+        ControlBlocks.init();
         BoilerBogeyStyles.init();
         BogeyPieces.init();
         CeriseneBlocks.register(modEventBus);

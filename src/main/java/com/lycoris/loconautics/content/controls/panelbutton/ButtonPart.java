@@ -3,7 +3,7 @@ package com.lycoris.loconautics.content.controls.panelbutton;
 import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import com.lycoris.loconautics.content.controls.panel.PanelGlass;
 import com.lycoris.loconautics.content.controls.panel.PanelFrequencyMenu;
-import com.lycoris.loconautics.content.boiler.BoilerBlocks;
+import com.lycoris.loconautics.content.controls.ControlBlocks;
 import com.lycoris.loconautics.content.controls.panel.PanelBlockEntity;
 import com.lycoris.loconautics.content.controls.panel.PanelPart;
 import com.lycoris.loconautics.content.controls.panel.PanelPartNbt;
@@ -77,7 +77,7 @@ public record ButtonPart(long pressedUntil, List<PanelTarget> links,
 
     @Override
     public ItemStack asStack() {
-        ItemStack stack = new ItemStack(BoilerBlocks.GAUGE_BUTTON_ITEM.get());
+        ItemStack stack = new ItemStack(ControlBlocks.GAUGE_BUTTON_ITEM.get());
         if (!links.isEmpty()) stack.set(LoconauticsRegistries.BUTTON_TARGET.get(), links);
         return stack;
     }

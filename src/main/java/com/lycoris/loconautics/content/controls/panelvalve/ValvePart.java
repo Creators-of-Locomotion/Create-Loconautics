@@ -4,7 +4,7 @@ import com.lycoris.loconautics.content.controls.panel.PanelTarget;
 import java.util.ArrayList;
 import com.lycoris.loconautics.content.controls.panel.PanelTargets;
 import com.lycoris.loconautics.content.controls.panel.PanelFrequencyMenu;
-import com.lycoris.loconautics.content.boiler.BoilerBlocks;
+import com.lycoris.loconautics.content.controls.ControlBlocks;
 import com.lycoris.loconautics.content.boiler.safetyvalve.SafetyValveBlockEntity;
 import com.lycoris.loconautics.content.boiler.safetyvalve.SmartSafetyValveBlockEntity;
 import com.lycoris.loconautics.content.boiler.steamtakeoff.SteamTakeoffBlockEntity;
@@ -77,7 +77,7 @@ public record ValvePart(float degrees, List<PanelTarget> targets, int wheelColor
 
     @Override
     public ItemStack asStack() {
-        ItemStack stack = new ItemStack(BoilerBlocks.VALVE_ITEM.get());
+        ItemStack stack = new ItemStack(ControlBlocks.VALVE_ITEM.get());
         if (!targets.isEmpty()) stack.set(LoconauticsRegistries.VALVE_TARGET.get(), targets);
         return stack;
     }

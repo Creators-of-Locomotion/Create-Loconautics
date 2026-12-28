@@ -1,6 +1,6 @@
 package com.lycoris.loconautics.client.ponder;
 
-import com.lycoris.loconautics.content.boiler.BoilerBlocks;
+import com.lycoris.loconautics.content.controls.ControlBlocks;
 import com.lycoris.loconautics.content.hatch.NozzleSocketBlockEntity;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import com.lycoris.loconautics.content.controls.panelgauge.GaugeBlockEntity;
@@ -300,7 +300,7 @@ public class BoilerScenes {
 
         scene.overlay().showControls(util.vector().blockSurface(SAFETY_VALVE, Direction.NORTH), Pointing.RIGHT, 40)
                 .rightClick()
-                .withItem(new ItemStack(BoilerBlocks.VALVE_ITEM.get()));
+                .withItem(new ItemStack(ControlBlocks.VALVE_ITEM.get()));
         scene.idle(25);
         scene.overlay().showText(70)
                 .text("A bound Valve on a panel sets the opening point from 5 to 100 percent")
@@ -385,7 +385,7 @@ public class BoilerScenes {
 
         scene.overlay().showControls(util.vector().blockSurface(FIREBOX, Direction.WEST), Pointing.RIGHT, 40)
                 .rightClick()
-                .withItem(new ItemStack(BoilerBlocks.LOCOMOTIVE_GAUGE_ITEM.get()));
+                .withItem(new ItemStack(ControlBlocks.LOCOMOTIVE_GAUGE_ITEM.get()));
         scene.idle(25);
         scene.overlay().showText(60)
                 .text("Right click a Firebox with a Locomotive Gauge to bind it")
