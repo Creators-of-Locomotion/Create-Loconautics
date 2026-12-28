@@ -9,8 +9,6 @@ import com.lycoris.loconautics.content.boiler.BoilerSummary;
 import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyBlockEntity;
 import com.lycoris.loconautics.trainphysics.SableTrain;
 import com.lycoris.loconautics.trainphysics.state.SableTrainRegistry;
-import com.lycoris.loconautics.trainphysics.drive.DriveSources;
-import com.lycoris.loconautics.trainphysics.drive.TrainDriveSource;
 import com.lycoris.loconautics.content.controls.panel.PanelDriveBus;
 import com.lycoris.loconautics.content.boiler.BoilerBurn;
 import com.lycoris.loconautics.content.boiler.BoilerLevel;
@@ -34,7 +32,6 @@ import com.lycoris.loconautics.foundation.LoconauticsLang;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
-import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -78,7 +75,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import org.joml.Vector3d;
 
 public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInformation {
     static final float TEMPERATURE_JITTER_C = 10.0f;
@@ -91,6 +87,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
 
     public static final double NO_TRAIN = -1.0;
 
+    private final FireboxTrainLink link = new FireboxTrainLink(this);
     private final FireboxFuel fuel = new FireboxFuel(this);
     private final FireboxWater water = new FireboxWater(this);
 
@@ -142,10 +139,6 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     private float lastBurnRate;
     private float lastVented;
     private int scheduleSignal;
-    private float lastStressRatio;
-    private double lastTrainMass = NO_TRAIN;
-    private float lastSubSpeed;
-    private boolean inSubLevel;
 
     public static final int DOOR_SWING_TICKS = 10;
 
@@ -214,7 +207,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
             rescan();
         }
 
-        readSubLevelSpeed();
+        link.readSubLevelSpeed();
         tickWhistles();
 
         if (structure == null) {
@@ -222,7 +215,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
             return;
         }
 
-        readAxle();
+        link.readAxle();
 
         water.drainInlets();
         boolean burning = consumeFuel();
@@ -445,7 +438,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
 
     // bogeys and outputs together, as a share of what the pool holds right now
     private float poolUsedFraction() {
-        float outputUsed = suOutput() * Math.max(0f, Math.min(1f, lastStressRatio));
+        float outputUsed = suOutput() * Math.max(0f, Math.min(1f, link.stressRatio));
         return new BoilerPool(poolMax(), bogeyDemand(), outputUsed).usedFraction();
     }
 
@@ -684,11 +677,11 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     }
     public int getDisplayRemaining() { return display.remainingSeconds; }
     public int getDisplayWasteGas() { return display.wasteGas; }
-    public float getLastStressRatio() { return lastStressRatio; }
-    public double getLastTrainMass() { return lastTrainMass; }
-    public boolean onATrain() { return lastTrainMass >= 0.0; }
-    public float getSubLevelSpeed() { return lastSubSpeed; }
-    public boolean inSubLevel() { return inSubLevel; }
+    public float getLastStressRatio() { return link.stressRatio; }
+    public double getLastTrainMass() { return link.trainMass; }
+    public boolean onATrain() { return link.trainMass >= 0.0; }
+    public float getSubLevelSpeed() { return link.subSpeed; }
+    public boolean inSubLevel() { return link.inSubLevel; }
 
     public float suOutput() {
         if (structure == null) return 0f;
@@ -908,39 +901,6 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         updateLit(false);
         setChanged();
         sendData();
-    }
-
-    private void readSubLevelSpeed() {
-        SubLevel sub = Sable.HELPER.getContaining(this);
-        inSubLevel = sub != null;
-        if (sub == null) {
-            lastSubSpeed = 0f;
-            return;
-        }
-        Vector3d center = new Vector3d(
-                worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5);
-        Vector3d now = sub.logicalPose().transformPosition(center, new Vector3d());
-        Vector3d before = sub.lastPose().transformPosition(center, new Vector3d());
-        lastSubSpeed = (float) (now.sub(before).length() * 20.0);
-    }
-
-    private void readAxle() {
-        lastStressRatio = readNetworkStress();
-        lastTrainMass = readTrainMass();
-    }
-
-    private float readNetworkStress() {
-        if (structure == null || structure.takeoffPos() == null) return 0f;
-        return level.getBlockEntity(structure.takeoffPos()) instanceof SteamTakeoffBlockEntity takeoff
-                ? takeoff.networkStressRatio() : 0f;
-    }
-
-    private double readTrainMass() {
-        if (!(level instanceof ServerLevel)) return NO_TRAIN;
-        var sub = Sable.HELPER.getContaining(this);
-        if (!(sub instanceof ServerSubLevel serverSub)) return NO_TRAIN;
-        TrainDriveSource source = DriveSources.resolve(serverSub);
-        return source == null ? NO_TRAIN : source.trainMass();
     }
 
     @Nullable
@@ -1244,10 +1204,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         tag.putInt("DispWaterDrawn", water.lastDrawn);
         tag.putFloat("SteamPressure", steamPressure);
         tag.putFloat("DispBurnRate", lastBurnRate);
-        tag.putFloat("DispStress", lastStressRatio);
-        tag.putDouble("DispMass", lastTrainMass);
-        tag.putFloat("DispSubSpeed", lastSubSpeed);
-        tag.putBoolean("DispInSubLevel", inSubLevel);
+        link.save(tag);
         tag.putBoolean("DoorsOpen", manualDoorsOpen);
         if (controllerPos != null) tag.putLong("Controller", controllerPos.asLong());
     }
@@ -1274,10 +1231,7 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         water.lastDrawn = tag.getInt("DispWaterDrawn");
         steamPressure = tag.getFloat("SteamPressure");
         lastBurnRate = tag.getFloat("DispBurnRate");
-        lastStressRatio = tag.getFloat("DispStress");
-        lastTrainMass = tag.contains("DispMass") ? tag.getDouble("DispMass") : NO_TRAIN;
-        lastSubSpeed = tag.getFloat("DispSubSpeed");
-        inSubLevel = tag.getBoolean("DispInSubLevel");
+        link.load(tag);
         manualDoorsOpen = tag.getBoolean("DoorsOpen");
         if (StrandTemplates.isPlacing()) {
             water.forgetBarrels();
