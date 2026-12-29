@@ -80,6 +80,7 @@
 - Colored blocks share one slot in the creative tab, right click it to see every color.
 - Nozzle sockets come in all 16 colors, craft one with a dye to recolor it.
 - Dashboards hold two items like an item frame, sneak right click takes one out.
+- A computer can read and drive every part on a dashboard run through a dashboard peripheral, and gets a `part_changed` event when a lever, switch or button moves.
 - Fluid tanks touching a boiler or firebox join its water supply and only take water.
 - Bolted Casing can encase glass fluid pipes too.
 - Bolted Casing encases shafts, cogwheels and fluid pipes in 17 colors.

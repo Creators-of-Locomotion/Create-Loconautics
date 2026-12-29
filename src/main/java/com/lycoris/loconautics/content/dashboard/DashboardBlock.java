@@ -101,6 +101,33 @@ public class DashboardBlock extends HorizontalDirectionalBlock
     }
 
     @Override
+    public void applyPaint(Level level, BlockPos pos, BlockState painted) {
+        DashboardBlock block = (DashboardBlock) painted.getBlock();
+        Direction facing = painted.getValue(FACING);
+        int leftLength = block.freeEndLength(level, pos.relative(facing.getCounterClockWise()), facing, JOIN_CW);
+        int rightLength = block.freeEndLength(level, pos.relative(facing.getClockWise()), facing, JOIN_CCW);
+        boolean joinLeft = leftLength > 0 && leftLength < MAX_RUN;
+        boolean joinRight = rightLength > 0 && (joinLeft ? leftLength + 1 : 1) + rightLength <= MAX_RUN;
+        DyedBlock.super.applyPaint(level, pos, painted
+                .setValue(JOIN_CCW, joinLeft).setValue(JOIN_CW, joinRight));
+        updateJoin(level, pos.relative(facing.getCounterClockWise()), facing, JOIN_CW, block, joinLeft);
+        updateJoin(level, pos.relative(facing.getClockWise()), facing, JOIN_CCW, block, joinRight);
+    }
+
+    private static void updateJoin(Level level, BlockPos pos, Direction facing, BooleanProperty property,
+                                   Block block, boolean joined) {
+        BlockState neighbor = level.getBlockState(pos);
+        if (!(neighbor.getBlock() instanceof DashboardBlock) || neighbor.getValue(FACING) != facing) return;
+        boolean target = joined && neighbor.is(block);
+        if (neighbor.getValue(property) == target) return;
+        level.setBlock(pos, neighbor.setValue(property, target), Block.UPDATE_ALL);
+    }
+
+    private static boolean matchesBlock(BlockState state, Block block, Direction facing) {
+        return state.is(block) && state.getValue(FACING) == facing;
+    }
+
+    @Override
     protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
         return simpleCodec(properties -> new DashboardBlock(properties, color));
     }
@@ -275,6 +302,18 @@ public class DashboardBlock extends HorizontalDirectionalBlock
         return length;
     }
 
+    public static List<BlockPos> runPositions(BlockGetter level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof DashboardBlock dashboard)) return List.of();
+        BlockPos anchor = dashboard.runAnchor(level, state, pos);
+        BlockState anchorState = level.getBlockState(anchor);
+        int length = dashboard.runLength(level, anchor, anchorState);
+        Direction facing = anchorState.getValue(FACING);
+        List<BlockPos> positions = new ArrayList<>(length);
+        for (int i = 0; i < length; i++) positions.add(anchor.relative(facing.getClockWise(), i));
+        return positions;
+    }
+
     private int freeEndLength(BlockGetter level, BlockPos pos, Direction facing, BooleanProperty towardUs) {
         BlockState state = level.getBlockState(pos);
         if (!matches(state, facing) || state.getValue(towardUs)) return 0;
@@ -282,7 +321,7 @@ public class DashboardBlock extends HorizontalDirectionalBlock
     }
 
     private boolean matches(BlockState state, Direction facing) {
-        return state.is(this) && state.getValue(FACING) == facing;
+        return matchesBlock(state, this, facing);
     }
 
     @Override
