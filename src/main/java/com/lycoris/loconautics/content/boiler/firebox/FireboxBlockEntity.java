@@ -9,7 +9,7 @@ import com.lycoris.loconautics.content.boiler.BoilerSummary;
 import com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyBlockEntity;
 import com.lycoris.loconautics.trainphysics.SableTrain;
 import com.lycoris.loconautics.trainphysics.state.SableTrainRegistry;
-import com.lycoris.loconautics.content.controls.panel.PanelDriveBus;
+import com.lycoris.loconautics.content.controls.panel.PanelDriven;
 import com.lycoris.loconautics.content.boiler.BoilerBurn;
 import com.lycoris.loconautics.content.boiler.BoilerLevel;
 import com.lycoris.loconautics.content.boiler.BoilerPool;
@@ -76,7 +76,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
-public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInformation {
+public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInformation, PanelDriven {
     static final float TEMPERATURE_JITTER_C = 10.0f;
     static final float TAKEOFF_MIN_RPM = 4.0f;
     public static final float TAKEOFF_MAX_RPM = 128.0f;
@@ -139,6 +139,9 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     private float lastBurnRate;
     private float lastVented;
     private int scheduleSignal;
+    private long panelBidTick;
+    private float panelBid;
+    private float panelBidPrevious;
 
     public static final int DOOR_SWING_TICKS = 10;
 
@@ -484,8 +487,20 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
         setChanged();
     }
 
+    @Override
+    public float drive(float value) {
+        long now = level.getGameTime();
+        if (panelBidTick != now) {
+            panelBidPrevious = panelBid;
+            panelBid = 0f;
+            panelBidTick = now;
+        }
+        panelBid = Math.max(panelBid, value);
+        return Math.max(panelBid, panelBidPrevious);
+    }
+
     private int masterSignal() {
-        int signal = Math.max(scheduleSignal, Math.round(PanelDriveBus.report(level, worldPosition, 0f)));
+        int signal = Math.max(scheduleSignal, Math.round(drive(0f)));
         if (structure != null) {
             for (BlockPos pos : structure.fireboxPositions()) {
                 signal = Math.max(signal, level.getBestNeighborSignal(pos));
@@ -1038,7 +1053,6 @@ public class FireboxBlockEntity extends BlockEntity implements IHaveGoggleInform
     public void setRemoved() {
         if (level instanceof ServerLevel server) {
             whistles.stopAll(server);
-            PanelDriveBus.release(server, worldPosition);
         }
         whistles.forget();
         super.setRemoved();

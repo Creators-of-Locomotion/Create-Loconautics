@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 
 public interface RedstoneLinkedPart extends PanelPart {
-
     int MAX_SIGNAL = 15;
 
     List<PanelTarget> links();
@@ -70,7 +69,9 @@ public interface RedstoneLinkedPart extends PanelPart {
         }
         RedstoneTarget target = RedstoneTargets.of(level.getBlockState(pos));
         if (target != null && level instanceof ServerLevel server) {
-            int driven = Math.round(PanelDriveBus.report(level, link, panel.outputSignal(slot, signal)));
+            float bid = panel.outputSignal(slot, signal);
+            int driven = Math.round(level.getBlockEntity(pos) instanceof PanelDriven drivenBlock
+                    ? drivenBlock.drive(bid) : PanelDriveBus.report(level, link, bid));
             PanelSignals.set(server, link, target.level(driven));
             return true;
         }
