@@ -222,7 +222,7 @@ public class DashboardPeripheral implements IPeripheral {
         } else if (value instanceof Number number) {
             double amount = number.doubleValue();
             on = amount > 0;
-            strength = (int) Math.round(amount);
+            strength = (int) Math.round(Mth.clamp(amount, 0, LeverPart.MAX_POWER));
         } else {
             throw new LuaException("part " + index + " takes a number or a boolean");
         }
