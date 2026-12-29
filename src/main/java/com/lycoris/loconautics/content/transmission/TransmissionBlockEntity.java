@@ -37,6 +37,8 @@ public class TransmissionBlockEntity extends SplitShaftBlockEntity implements Me
 
     private boolean kineticRefreshQueued;
 
+    private boolean stressRefreshQueued;
+
     private boolean reattachPending;
 
     private Float computerRpm;
@@ -68,6 +70,7 @@ public class TransmissionBlockEntity extends SplitShaftBlockEntity implements Me
         TransmissionTrace.note(this, "initialize before links");
         links.register(level);
         TransmissionTrace.note(this, "initialize after links");
+        stressRefreshQueued = true;
     }
 
     @Override
@@ -113,6 +116,10 @@ public class TransmissionBlockEntity extends SplitShaftBlockEntity implements Me
     @Override
     public void onSpeedChanged(float previousSpeed) {
         super.onSpeedChanged(previousSpeed);
+        stressRefreshQueued = true;
+    }
+
+    private void recomputeStress() {
         if (level == null || level.isClientSide || !hasNetwork()) return;
         getOrCreateNetwork().updateStressFor(this, calculateStressApplied());
     }
@@ -234,6 +241,7 @@ public class TransmissionBlockEntity extends SplitShaftBlockEntity implements Me
     public void tick() {
         if (reattachPending && level != null && !level.isClientSide) {
             reattachPending = false;
+            stressRefreshQueued = true;
             TransmissionTrace.note(this, "reattach");
             try {
                 RotationPropagator.handleAdded(level, worldPosition, this);
@@ -247,6 +255,10 @@ public class TransmissionBlockEntity extends SplitShaftBlockEntity implements Me
         }
         super.tick();
         if (level == null || level.isClientSide) return;
+        if (stressRefreshQueued) {
+            stressRefreshQueued = false;
+            recomputeStress();
+        }
         long age = level.getGameTime();
         if (age - panelSpeedTick == PANEL_HOLD_TICKS + 1 || age - panelDirectionTick == PANEL_HOLD_TICKS + 1) {
             kineticRefreshQueued = true;
