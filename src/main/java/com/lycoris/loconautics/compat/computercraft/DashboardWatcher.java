@@ -12,23 +12,32 @@ import java.util.Set;
 @EventBusSubscriber(modid = LoconauticsConstants.MOD_ID)
 public final class DashboardWatcher {
 
+    private static final Object LOCK = new Object();
     private static final Set<Pollable> WATCHED = new LinkedHashSet<>();
 
     private DashboardWatcher() {
     }
 
     public static void watch(Pollable pollable) {
-        WATCHED.add(pollable);
+        synchronized (LOCK) {
+            WATCHED.add(pollable);
+        }
     }
 
     public static void unwatch(Pollable pollable) {
-        WATCHED.remove(pollable);
+        synchronized (LOCK) {
+            WATCHED.remove(pollable);
+        }
     }
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
-        if (WATCHED.isEmpty()) return;
-        for (Pollable pollable : new ArrayList<>(WATCHED)) pollable.pollDashboard();
+        ArrayList<Pollable> pollables;
+        synchronized (LOCK) {
+            if (WATCHED.isEmpty()) return;
+            pollables = new ArrayList<>(WATCHED);
+        }
+        for (Pollable pollable : pollables) pollable.pollDashboard();
     }
 
     public interface Pollable {

@@ -13,6 +13,7 @@ import com.lycoris.loconautics.content.dashboard.DashboardBlockEntity;
 import com.lycoris.loconautics.content.quadrant.QuadrantSlot;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
+import dan200.computercraft.api.peripheral.AttachedComputerSet;
 import dan200.computercraft.api.peripheral.IComputerAccess;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.api.peripheral.NotAttachedException;
@@ -29,15 +30,18 @@ import java.lang.ref.WeakReference;
 import java.util.*;
 
 /**
- * Exposes every part mounted on a dashboard run, so scripts can read the controls without going
- * through redstone link frequencies. The peripheral lives on one dashboard block but reports the
- * whole run it belongs to, ordered left to right as seen from the front.
+ * Peripheral {@code loconautics:dashboard}: reports every part on a dashboard run, left to right
+ * as seen from the front.
  *
- * Only lever, switch and button parts are writable and fire {@code part_changed}. Gauges and
- * valves return values from {@code getValue} but do not fire events.
+ * Only levers, switches and buttons are writable. {@code part_changed} fires with
+ * {@code attachmentName}, {@code index}, {@code type}, {@code value}.
+ * When the run layout changes, {@code run_changed} will fire with {@code attachmentName},
+ * {@code dashboardCount}, {@code partCount}, then {@code part_changed} should fire again for each
+ * writable part.
  */
 public class DashboardPeripheral implements IPeripheral {
 
+    private static final Object RUNS_LOCK = new Object();
     private static final Map<Level, Map<BlockPos, RunState>> RUNS = new WeakHashMap<>();
 
     private static final QuadrantSlot[] LEFT_TO_RIGHT = {
@@ -58,12 +62,15 @@ public class DashboardPeripheral implements IPeripheral {
         if (level != null) {
             List<BlockPos> run = DashboardBlock.runPositions(level, pos);
             if (!run.isEmpty()) anchor = run.getFirst();
-            Map<BlockPos, RunState> runs = RUNS.computeIfAbsent(level, k -> new HashMap<>());
             BlockPos key = anchor;
-            RunState state = runs.computeIfAbsent(key, a -> new RunState(level, pos, a));
+            RunState state;
+            synchronized (RUNS_LOCK) {
+                Map<BlockPos, RunState> runs = RUNS.computeIfAbsent(level, k -> new HashMap<>());
+                state = runs.computeIfAbsent(key, a -> new RunState(level, a));
+            }
             return new DashboardPeripheral(dashboard, state);
         }
-        return new DashboardPeripheral(dashboard, new RunState(null, pos, anchor));
+        return new DashboardPeripheral(dashboard, new RunState(null, anchor));
     }
 
     private static Map<String, Object> describe(Control control, Level level) {
@@ -143,12 +150,12 @@ public class DashboardPeripheral implements IPeripheral {
 
     @Override
     public void attach(@NonNull IComputerAccess computer) {
-        state.attach(computer);
+        state.attach(computer, dashboard.getBlockPos());
     }
 
     @Override
     public void detach(@NonNull IComputerAccess computer) {
-        state.detach(computer, dashboard.getLevel());
+        state.detach(computer);
     }
 
     private DashboardBlockEntity live() throws LuaException {
@@ -214,6 +221,9 @@ public class DashboardPeripheral implements IPeripheral {
     public final boolean setValue(int index, Object value) throws LuaException {
         Control control = control(index);
         PanelPart part = control.part();
+        if (!(part instanceof LeverPart || part instanceof SwitchPart || part instanceof ButtonPart)) {
+            throw new LuaException("part " + index + " (" + part.type().getSerializedName() + ") can't be set");
+        }
         boolean on;
         int strength;
         if (value instanceof Boolean pressed) {
@@ -278,80 +288,145 @@ public class DashboardPeripheral implements IPeripheral {
 
     private static final class RunState implements DashboardWatcher.Pollable {
         private final WeakReference<Level> levelRef;
-        private final BlockPos position;
-        private final BlockPos anchor;
-        private final Set<IComputerAccess> attached = new HashSet<>();
-        private final Map<PartKey, Object> lastValues = new HashMap<>();
+        private BlockPos anchor;
+        private final AttachedComputerSet attached = new AttachedComputerSet();
+        private final Object lock = new Object();
+        private final Map<IComputerAccess, BlockPos> positions = new HashMap<>();
+        private final Map<IComputerAccess, Map<PartKey, Object>> lastValues = new HashMap<>();
+        private final Map<IComputerAccess, List<PartKey>> layouts = new HashMap<>();
 
-        private RunState(Level level, BlockPos position, BlockPos anchor) {
+        private RunState(Level level, BlockPos anchor) {
             this.levelRef = new WeakReference<>(level);
-            this.position = position;
             this.anchor = anchor;
         }
 
-        private void attach(IComputerAccess computer) {
+        private void attach(IComputerAccess computer, BlockPos position) {
+            synchronized (lock) {
+                positions.put(computer, position);
+            }
             attached.add(computer);
             DashboardWatcher.watch(this);
         }
 
-        private void detach(IComputerAccess computer, Level level) {
-            attached.remove(computer);
-            if (!attached.isEmpty()) return;
+        private void detach(IComputerAccess computer) {
+            boolean empty;
+            synchronized (lock) {
+                attached.remove(computer);
+                positions.remove(computer);
+                lastValues.remove(computer);
+                layouts.remove(computer);
+                empty = !attached.hasComputers();
+                if (empty) {
+                    lastValues.clear();
+                    layouts.clear();
+                }
+            }
+            if (!empty) return;
             DashboardWatcher.unwatch(this);
-            lastValues.clear();
-            forget(level);
+            forget(levelRef.get());
         }
 
         private void forget(Level level) {
             if (level == null) return;
-            Map<BlockPos, RunState> runs = RUNS.get(level);
-            if (runs == null) return;
-            runs.remove(anchor, this);
-            if (runs.isEmpty()) RUNS.remove(level);
+            synchronized (RUNS_LOCK) {
+                Map<BlockPos, RunState> runs = RUNS.get(level);
+                if (runs == null) return;
+                runs.remove(anchor, this);
+                if (runs.isEmpty()) RUNS.remove(level);
+            }
         }
 
-        private List<BlockPos> run(Level level) {
-            List<BlockPos> run = DashboardBlock.runPositions(level, position);
-            if (run.isEmpty() && !anchor.equals(position)) run = DashboardBlock.runPositions(level, anchor);
-            return run;
+        private void rekey(Level level, BlockPos newAnchor) {
+            if (level == null || newAnchor.equals(anchor)) return;
+            synchronized (RUNS_LOCK) {
+                Map<BlockPos, RunState> runs = RUNS.get(level);
+                if (runs != null) {
+                    runs.remove(anchor, this);
+                    if (!runs.containsKey(newAnchor)) runs.put(newAnchor, this);
+                    if (runs.isEmpty()) RUNS.remove(level);
+                }
+                anchor = newAnchor;
+            }
         }
 
         @Override
         public void pollDashboard() {
-            if (attached.isEmpty()) {
+            if (!attached.hasComputers()) {
                 DashboardWatcher.unwatch(this);
-                lastValues.clear();
+                synchronized (lock) {
+                    positions.clear();
+                    lastValues.clear();
+                    layouts.clear();
+                }
                 forget(levelRef.get());
                 return;
             }
             Level level = levelRef.get();
+            List<IComputerAccess> computers = new ArrayList<>();
+            attached.forEach(computers::add);
             if (level == null) {
                 DashboardWatcher.unwatch(this);
-                attached.clear();
-                lastValues.clear();
+                for (IComputerAccess computer : computers) attached.remove(computer);
+                synchronized (lock) {
+                    positions.clear();
+                    lastValues.clear();
+                    layouts.clear();
+                }
                 return;
             }
-            List<Control> controls = collect(level, run(level));
-            Set<PartKey> seen = new HashSet<>();
-            for (Control control : controls) {
-                if (!writable(control.part())) continue;
-                Object value = value(control, level);
-                if (value == null) continue;
-                PartKey key = new PartKey(control.pos(), control.slot());
-                seen.add(key);
-                Object before = lastValues.put(key, value);
-                if (before == null || before.equals(value)) continue;
-                queue("part_changed", control.index(), control.part().type().getSerializedName(), value);
+            for (IComputerAccess computer : computers) {
+                BlockPos position;
+                synchronized (lock) {
+                    position = positions.get(computer);
+                }
+                if (position == null || !level.isLoaded(position)) continue;
+                List<BlockPos> run = DashboardBlock.runPositions(level, position);
+                if (run.isEmpty()) {
+                    forget(level);
+                    continue;
+                }
+                rekey(level, run.getFirst());
+                List<Control> controls = collect(level, run);
+                List<PartKey> layout = new ArrayList<>(controls.size());
+                for (Control control : controls) layout.add(new PartKey(control.pos(), control.slot()));
+                List<Object[]> events = new ArrayList<>();
+                boolean layoutChanged;
+                synchronized (lock) {
+                    List<PartKey> previous = layouts.put(computer, layout);
+                    layoutChanged = previous != null && !previous.equals(layout);
+                    Map<PartKey, Object> values = lastValues.computeIfAbsent(computer, k -> new HashMap<>());
+                    if (layoutChanged) values.clear();
+                    Set<PartKey> seen = new HashSet<>();
+                    for (Control control : controls) {
+                        if (!writable(control.part())) continue;
+                        Object value = value(control, level);
+                        if (value == null) continue;
+                        PartKey key = new PartKey(control.pos(), control.slot());
+                        seen.add(key);
+                        Object before = values.put(key, value);
+                        if (before == null ? !layoutChanged : before.equals(value)) continue;
+                        events.add(new Object[]{control.index(),
+                                control.part().type().getSerializedName(), value});
+                    }
+                    values.keySet().retainAll(seen);
+                }
+                if (layoutChanged) queue(computer, "run_changed", run.size(), controls.size());
+                for (Object[] event : events) queue(computer, "part_changed", event);
             }
-            lastValues.keySet().retainAll(seen);
         }
 
-        private void queue(String event, Object... arguments) {
-            for (IComputerAccess computer : List.copyOf(attached)) {
-                try {
-                    computer.queueEvent(event, arguments);
-                } catch (NotAttachedException gone) {
-                    attached.remove(computer);
+        private void queue(IComputerAccess computer, String event, Object... arguments) {
+            Object[] args = new Object[arguments.length + 1];
+            args[0] = computer.getAttachmentName();
+            System.arraycopy(arguments, 0, args, 1, arguments.length);
+            try {
+                computer.queueEvent(event, args);
+            } catch (NotAttachedException gone) {
+                attached.remove(computer);
+                synchronized (lock) {
+                    positions.remove(computer);
+                    lastValues.remove(computer);
+                    layouts.remove(computer);
                 }
             }
         }
