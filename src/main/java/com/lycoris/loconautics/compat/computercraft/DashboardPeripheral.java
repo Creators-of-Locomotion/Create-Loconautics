@@ -138,7 +138,7 @@ public class DashboardPeripheral implements IPeripheral {
 
     @Override
     public boolean equals(IPeripheral other) {
-        return other instanceof DashboardPeripheral p && p.state == state;
+        return other instanceof DashboardPeripheral p && p.dashboard == dashboard && p.state == state;
     }
 
     @Override
