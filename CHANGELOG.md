@@ -1,5 +1,10 @@
 # Loconautics Changelog
 
+## Ver 0.1.6BETA
+
+### Bug Fixes
+- Copycat blocks beside a Create copycat panel no longer crash the game.
+
 ## Ver 0.1.5BETA
 
 ### Bug Fixes

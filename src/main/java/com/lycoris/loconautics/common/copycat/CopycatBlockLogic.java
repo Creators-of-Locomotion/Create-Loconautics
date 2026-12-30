@@ -192,10 +192,13 @@ public final class CopycatBlockLogic {
         BlockState state = level.getBlockState(from);
         Direction facing = facingOf(state);
         BlockState other = level.getBlockState(to);
-        if (facing == null || !(level.getBlockEntity(to) instanceof CopycatMaterialHolder)
+        if (facing == null || !(level.getBlockEntity(from) instanceof CopycatMaterialHolder)
+                || !(level.getBlockEntity(to) instanceof CopycatMaterialHolder)
                 || facingOf(other) != facing
+                || !state.hasProperty(CopycatPlacement.PLACEMENT)
                 || !other.hasProperty(CopycatPlacement.PLACEMENT)
-                || facing.getAxis() == Direction.Axis.Y && !other.hasProperty(CopycatPlacement.SPIN)) {
+                || facing.getAxis() == Direction.Axis.Y
+                        && !(state.hasProperty(CopycatPlacement.SPIN) && other.hasProperty(CopycatPlacement.SPIN))) {
             return false;
         }
         BlockPos diff = to.subtract(from);
